@@ -87,10 +87,10 @@ function ClearCheckReport({ report }) {
       <div className="flex items-center justify-between gap-4">
         <div>
           <p className="font-display text-xs uppercase tracking-wide text-ink/50">
-            Full ClearCheck report
+            ClearCheck™ Deterministic Account Consistency Report
           </p>
           <p className="mt-0.5 break-all font-display text-[11px] text-ink/35">
-            {report.check_id}
+            SHA-256-derived Check ID: {report.check_id}
           </p>
         </div>
         <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-risk-low/30 bg-risk-low/10 px-3 py-1 font-display text-xs font-medium uppercase tracking-wide text-risk-low">
@@ -108,7 +108,7 @@ function ClearCheckReport({ report }) {
 
       {report.findings.length === 0 ? (
         <p className="mt-4 border-t border-ink/10 pt-4 text-sm text-ink/55">
-          No consistency issues detected across the submitted accounts.
+          No inconsistencies detected by the configured account-data checks.
         </p>
       ) : (
         <div className="mt-4 space-y-3 border-t border-ink/10 pt-4">

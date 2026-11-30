@@ -6,10 +6,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-export async function loadComponents() {
+export async function loadComponents(extraExports = "") {
   const result = await build({
     stdin: {
-      contents: 'export { default as App } from "./src/App.jsx"; export { default as GovernanceCheckPage } from "./src/pages/GovernanceCheckPage.jsx"; export { api, API_BASE_URL } from "./src/utils/apiClient.js";',
+      contents: 'export { default as App } from "./src/App.jsx"; export { default as GovernanceCheckPage } from "./src/pages/GovernanceCheckPage.jsx"; export { api, API_BASE_URL } from "./src/utils/apiClient.js";' + extraExports,
       resolveDir: process.cwd(),
     },
     bundle: true,

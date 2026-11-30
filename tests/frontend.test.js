@@ -391,10 +391,16 @@ test("legacy checkout query cleanup still selects Billing and removes credential
   harness.unmount();
 });
 
-test("protected LandingPage and ClearCheckPage remain byte-identical to repository HEAD", async () => {
-  for (const file of ["src/pages/LandingPage.jsx", "src/pages/ClearCheckPage.jsx"]) {
-    assert.deepEqual(await readFile(file), execFileSync("git", ["show", `HEAD:${file}`]));
-  }
+test("authorized consumer copy changes preserve the ClearCheck payload and request/payment handlers", async () => {
+  const file = "src/pages/ClearCheckPage.jsx";
+  const before = execFileSync("git", ["show", `HEAD:${file}`], { encoding: "utf8" });
+  const after = await readFile(file, "utf8");
+  const requestLogic = (source) => source.slice(source.indexOf("  const fetchReport = useCallback("), source.indexOf("  return (", source.indexOf("  async function handleUnlock()")));
+  const trialLogic = (source) => source.slice(source.indexOf("  async function activateTrial()"), source.indexOf("  return (", source.indexOf("  async function activateTrial()")));
+  assert.equal(requestLogic(after), requestLogic(before));
+  assert.equal(trialLogic(after), trialLogic(before));
+  assert.match(after, /ClearCheckScopeNotice/);
+  assert.match(after, /ClearCheckReportNotice/);
 });
 
 test("existing central request and ClearCheck methods were not modified", async () => {

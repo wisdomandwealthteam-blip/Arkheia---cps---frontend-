@@ -1,7 +1,7 @@
 {
   "name": "ARKHEIA DVE™",
   "short_name": "ARKHEIA DVE",
-  "description": "Deterministic Verification Engine — Same Input. Same Output. Every Time.",
+  "description": "ClearCheck account timeline, balance, and status consistency checks. Account numbers are masked before submission. Informational use only.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

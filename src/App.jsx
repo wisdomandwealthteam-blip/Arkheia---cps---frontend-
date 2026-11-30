@@ -13,6 +13,7 @@ import ProvenanceCheckPage from "./pages/ProvenanceCheckPage";
 import CustodyCheckPage from "./pages/CustodyCheckPage";
 import EdgeVerifyPage from "./pages/EdgeVerifyPage";
 import { captureGovernancePilot, syncTabHistory, tabFromLocation } from "./utils/navigation";
+import { ClearCheckFooterNotice } from "./components/ClearCheckDisclosures";
 
 const TABS = [
   { id: "home", label: "Overview" },
@@ -228,7 +229,7 @@ export default function App() {
             ))}
           </nav>
           <div className="flex items-center gap-4">
-            <span className="whitespace-nowrap font-display text-xs text-risk-low">● Verification Engine Online</span>
+            <span className="whitespace-nowrap font-display text-xs text-signal">Account Consistency Checks</span>
           </div>
         </div>
         <nav className="flex gap-1 overflow-x-auto border-t border-ink/5 px-6 py-2 sm:hidden">
@@ -283,8 +284,8 @@ export default function App() {
         {tab === "developer" && <DeveloperPage history={history} />}
       </main>
 
-      <footer className="border-t border-ink/10 px-6 py-6 text-center text-xs text-ink/35">
-        ARKHEIA DVE™ — verification reports are informational and do not constitute legal, financial, or credit-repair advice.
+      <footer className="border-t border-ink/10 px-6 py-8">
+        <ClearCheckFooterNotice />
       </footer>
     </div>
   );

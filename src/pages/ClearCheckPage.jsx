@@ -1,7 +1,7 @@
 // src/pages/ClearCheckPage.jsx
 // Three-step ClearCheck consumer flow:
-//   1. Input + local redaction (account numbers masked in-browser before
-//      display or submission — raw identifiers never leave the client)
+//   1. Enter account data; account numbers are masked before submission.
+//      Name, email, and optional SSN last four are sent to the service.
 //   2. Redacted preview via POST /api/clearcheck/preview
 //   3. Locked/unlocked report via GET /api/clearcheck/report/{check_id},
 //      with 402/403 handled as an explicit Locked state and a Stripe
@@ -12,6 +12,7 @@ import ResultPanel from "../components/ResultPanel";
 import JurisdictionMeta from "../components/JurisdictionMeta";
 import { api } from "../utils/apiClient";
 import { maskAccountNumber, maskEmail, maskSsnLast4 } from "../utils/redaction";
+import { ClearCheckScopeNotice, ClearCheckReportNotice, PRIVACY_NOTICE } from "../components/ClearCheckDisclosures";
 
 const ACCOUNT_STATUSES = [
   "open",
@@ -25,8 +26,8 @@ const ACCOUNT_STATUSES = [
 const JURISDICTION_SUGGESTIONS = ["US", "US-CA", "US-NY", "US-TX", "US-FL"];
 
 const STEPS = [
-  { n: 1, label: "Input + redaction" },
-  { n: 2, label: "Redacted preview" },
+  { n: 1, label: "Account entry + masking" },
+  { n: 2, label: "Consistency preview" },
   { n: 3, label: "Full report" },
 ];
 
@@ -311,7 +312,7 @@ function StepInput({
             value={form.consumer_email}
             onChange={setField("consumer_email")}
             required={false}
-            hint="Used for your unlock receipt — masked in the preview"
+            hint="Sent to the service if provided; shortened only in the on-screen preview"
           />
           <FormField
             label="SSN last 4 (optional)"
@@ -320,7 +321,7 @@ function StepInput({
             value={form.ssn_last4}
             onChange={(v) => setField("ssn_last4")(v.replace(/\D/g, "").slice(0, 4))}
             required={false}
-            hint="Only the last four digits — never the full SSN"
+            hint="The four digits you enter are sent to the service; do not enter your full SSN"
           />
           <div className="flex flex-col gap-1">
             <label
@@ -384,12 +385,13 @@ function StepInput({
           </div>
         )}
 
+        <ClearCheckScopeNotice privacy />
         <button
           type="submit"
           disabled={loading}
           className="focus-ring w-full rounded bg-signal py-2.5 font-display text-sm font-medium text-white transition hover:bg-signal/90 disabled:opacity-50"
         >
-          {loading ? "Generating preview..." : "Generate redacted preview →"}
+          {loading ? "Generating preview..." : "Run Free Consistency Preview →"}
         </button>
       </div>
 
@@ -532,7 +534,7 @@ function RedactionPreview({ form, accounts }) {
   return (
     <aside className="h-fit rounded border border-ink/10 bg-ink p-5 font-display text-paper lg:sticky lg:top-6">
       <p className="text-xs uppercase tracking-wide text-paper/50">
-        Local redaction — what gets transmitted
+        Account masking &amp; display preview
       </p>
       <div className="mt-3 space-y-1.5 text-xs">
         <RedactRow label="name" value={form.consumer_name || "—"} />
@@ -553,9 +555,11 @@ function RedactionPreview({ form, accounts }) {
           />
         ))}
       </div>
-      <p className="mt-4 text-[11px] leading-relaxed text-paper/40">
-        Account numbers are masked in your browser before submission — the
-        raw identifiers never leave this device.
+      <p className="mt-4 text-xs leading-relaxed text-paper/75">
+        {PRIVACY_NOTICE}
+      </p>
+      <p className="mt-3 text-xs leading-relaxed text-paper/65">
+        Email shortening and the SSN prefix above are display formatting only, not additional masking of the submitted values.
       </p>
     </aside>
   );
@@ -575,14 +579,15 @@ function RedactRow({ label, value }) {
 function StepPreview({ preview, form, onBack, onViewReport }) {
   return (
     <div className="space-y-6">
+      <ClearCheckReportNotice />
       <div className="rounded border border-ink/10 bg-white p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="font-display text-xs uppercase tracking-wide text-ink/50">
-              Redacted preview
+              Account Consistency Preview
             </p>
             <p className="mt-0.5 break-all font-display text-[11px] text-ink/35">
-              {preview.check_id}
+              SHA-256-derived Check ID: {preview.check_id}
             </p>
           </div>
           {preview.unlock_required && (
@@ -632,7 +637,7 @@ function StepPreview({ preview, form, onBack, onViewReport }) {
           </ul>
         ) : (
           <p className="mt-4 border-t border-ink/10 pt-4 text-sm text-ink/55">
-            No consistency issues detected across the submitted accounts.
+            No inconsistencies detected by the configured account-data checks.
           </p>
         )}
       </div>
@@ -686,6 +691,7 @@ function StepReport({
 
   return (
     <div className="space-y-6">
+      <ClearCheckReportNotice />
       {report && !loading && !locked && Number.isInteger(findingsCount) && findingsCount >= 0 && (
         <div role="status" className="flex flex-wrap items-center gap-2">
           <span className="rounded-full border border-risk-low/30 bg-risk-low/10 px-3 py-1 font-display text-xs font-medium text-risk-low">
@@ -696,7 +702,7 @@ function StepReport({
               ? "border-risk-high/30 bg-risk-high/5 text-risk-high"
               : "border-risk-low/30 bg-risk-low/10 text-risk-low"
           }`}>
-            {findingsCount > 0 ? "● GATE: HOLD — DISCREPANCY FLAGGED" : "● GATE: PASS — CLEAN FILE"}
+            {findingsCount > 0 ? "HOLD — Account Discrepancies Flagged" : "NO FINDINGS — Configured Consistency Checks Passed"}
           </span>
         </div>
       )}
@@ -800,29 +806,30 @@ function ContinuousVerificationAccess({ apiKey }) {
   return (
     <section aria-labelledby="continuous-verification-heading" className="space-y-4 rounded-lg border border-signal/30 bg-white p-6">
       <p className="font-display text-xs uppercase tracking-wide text-signal">
-        CONTINUOUS VERIFICATION ACCESS · GUARDRAIL-PROTECTED
+        CLEARCHECK™ · ACCOUNT CONSISTENCY REPORT ACCESS
       </p>
       <h3 id="continuous-verification-heading" className="font-display text-xl font-semibold text-ink">
-        Unlock 7-Day Full ClearCheck™ Gate & Monitoring Access for $1
+        ClearCheck™ 7-Day Report Access
       </h3>
       <p className="text-sm leading-relaxed text-ink/65">
-        Turn this single check into continuous pre-submission gating, multi-record verification, and exportable SHA-256 audit receipts.
+        Use the existing trial checkout to request time-limited access to full account-consistency reports. Access is confirmed by the service after payment; this is not continuous monitoring or permission to execute actions.
       </p>
       <div className="rounded border border-ink/10 bg-ink/[0.02] p-4">
-        <h4 className="font-display text-sm font-semibold text-ink">Data Protection & Guardrails</h4>
+        <h4 className="font-display text-sm font-semibold text-ink">What This Account Check Does</h4>
         <ol className="mt-3 list-decimal space-y-3 pl-5 text-xs leading-relaxed text-ink/65">
-          <li><strong className="text-ink">Client-Side Redaction First:</strong> Sensitive identifiers are masked in your browser prior to verification.</li>
-          <li><strong className="text-ink">Deterministic Execution Only:</strong> Records are evaluated strictly against codified statutory rules—never fed into probabilistic LLMs or used to train AI models.</li>
-          <li><strong className="text-ink">Zero Resale or Third-Party Sharing:</strong> Your data is never sold, rented, or brokered.</li>
-          <li><strong className="text-ink">Cryptographic Receipt Isolation:</strong> Only your SHA-256 verification digest (<code>chk_...</code>) and compliance finding summary are persisted for your audit trail.</li>
+          <li><strong className="text-ink">Browser-Side Account Masking:</strong> The account-number value is masked before submission. Other entered consumer and account details are sent to the service.</li>
+          <li><strong className="text-ink">Fixed Consistency Rules:</strong> Dates, balances, and account statuses are compared using the implemented rules, not a legal opinion or credit-repair assessment.</li>
+          <li><strong className="text-ink">Preview &amp; Report:</strong> Preview the finding count and summary, then retrieve the full findings when access is unlocked.</li>
+          <li><strong className="text-ink">SHA-256-Derived Check ID:</strong> The <code>chk_...</code> identifier is derived from the submitted payload, not a digital signature or signed receipt.</li>
         </ol>
       </div>
       {error && <p role="alert" className="text-sm text-risk-high">{error}</p>}
+      <ClearCheckScopeNotice />
       <button type="button" onClick={activateTrial} disabled={loading} className="focus-ring w-full rounded bg-signal px-5 py-3 font-display text-sm font-medium text-white transition hover:bg-signal/90 disabled:opacity-50 sm:w-auto">
-        {loading ? "Redirecting to checkout..." : "Activate 7-Day Access — $1 →"}
+        {loading ? "Redirecting to checkout..." : "Open 7-Day Access Checkout →"}
       </button>
       <p className="text-xs leading-relaxed text-ink/50">
-        $1.00 due today for 7-day full access. Cancel anytime in one click from Billing before your trial ends.
+        Review the current price and terms in Stripe before paying. Use Billing to check access or open the customer billing portal.
       </p>
     </section>
   );
