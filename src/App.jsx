@@ -14,6 +14,7 @@ import CustodyCheckPage from "./pages/CustodyCheckPage";
 import EdgeVerifyPage from "./pages/EdgeVerifyPage";
 import { captureGovernancePilot, syncTabHistory, tabFromLocation } from "./utils/navigation";
 import { ClearCheckFooterNotice } from "./components/ClearCheckDisclosures";
+import LiveMandateVerifier from "./components/LiveMandateVerifier";
 
 const TABS = [
   { id: "home", label: "Overview" },
@@ -267,8 +268,11 @@ export default function App() {
         )}
 
         {tab === "home" && (
-          <div onClickCapture={(event) => captureGovernancePilot(event, navigateTab)}>
-            <LandingPage onEnter={navigateTab} apiKey={apiKey} trialSessionId={trialActive ? trialSessionId : null} />
+          <div>
+            <div onClickCapture={(event) => captureGovernancePilot(event, navigateTab)}>
+              <LandingPage onEnter={navigateTab} apiKey={apiKey} trialSessionId={trialActive ? trialSessionId : null} />
+            </div>
+            <LiveMandateVerifier />
           </div>
         )}
         {tab === "auto" && <AutoRiskPage apiKey={apiKey} onResult={addToHistory} />}
