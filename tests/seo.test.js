@@ -5,8 +5,8 @@ import { tabFromLocation } from "../src/utils/navigation.js";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
-const TITLE = "ClearCheck™ by ARKHEIA DVE™ | Source-Backed Contract & Fee Verification";
-const DESCRIPTION = "Verify contracts, fees, and clauses before you sign. Deterministic verification with source-backed proof and tamper-evident SHA-256 receipts.";
+const TITLE = "ARKHEIA 7™ & ClearCheck™ | Execution & Account Verification";
+const DESCRIPTION = "Pre-execution authority powered by ARKHEIA 7™ and deterministic account consistency verification with ClearCheck™ and ARKHEIA DVE™.";
 const ORIGIN = "https://ericscott.ai";
 const decode = (value) => value.replaceAll("&amp;", "&");
 
@@ -49,6 +49,26 @@ test("initial HTML includes the exact canonical SEO and matching social tags", a
   assert.equal(meta(head, "twitter:card"), "summary");
   assert.equal(meta(head, "twitter:title"), TITLE);
   assert.equal(meta(head, "twitter:description"), DESCRIPTION);
+  assert.ok(TITLE.length < 60, "title under 60 characters");
+  assert.ok(DESCRIPTION.length < 155, "description under 155 characters");
+  assert.doesNotMatch(head, /netlify\.app|deploy-preview|localhost|onrender\.com/i, "no leftover preview or non-canonical origins in head");
+});
+
+test("JSON-LD structured data describes ARKHEIA 7™ and ClearCheck™ on the canonical origin", async () => {
+  const html = await read("index.html");
+  const head = html.match(/<head>([\s\S]*?)<\/head>/i)?.[1];
+  const scripts = [...head.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  assert.equal(scripts.length, 1, "one JSON-LD block");
+  const data = JSON.parse(scripts[0][1]);
+  assert.equal(data["@context"], "https://schema.org");
+  const names = data["@graph"].map((node) => node.name);
+  assert.ok(names.includes("ARKHEIA 7™ — Deterministic Agent Gate"));
+  assert.ok(names.includes("ClearCheck™ by ARKHEIA DVE™"));
+  for (const node of data["@graph"]) {
+    assert.equal(node.url, `${ORIGIN}/`);
+  }
+  const clearcheck = data["@graph"].find((node) => node.name === "ClearCheck™ by ARKHEIA DVE™");
+  assert.match(clearcheck.description, /Informational only\./);
 });
 
 test("readable H1, H2, and ClearCheck text exist inside the original mount before JavaScript", async () => {
@@ -57,8 +77,8 @@ test("readable H1, H2, and ClearCheck text exist inside the original mount befor
   assert.ok(body);
   const introduction = body.match(/<div id="root">([\s\S]*?)<\/div>/)?.[1];
   assert.ok(introduction);
-  assert.match(introduction, /<h1\b[^>]*>ClearCheck™ by ARKHEIA DVE™<\/h1>/);
-  assert.match(introduction, /<h2\b[^>]*>Source-Backed Contract &amp; Fee Verification<\/h2>/);
+  assert.match(introduction, /<h1\b[^>]*>ARKHEIA 7™ &amp; ClearCheck™<\/h1>/);
+  assert.match(introduction, /<h2\b[^>]*>Execution &amp; Account Verification<\/h2>/);
   assert.ok(decode(introduction).includes(DESCRIPTION));
   assert.match(introduction, /informational/);
   assert.doesNotMatch(introduction, /<noscript|<script|\bhidden\b|aria-hidden|display\s*:\s*none|visibility\s*:\s*hidden|sr-only|opacity-0/i);
