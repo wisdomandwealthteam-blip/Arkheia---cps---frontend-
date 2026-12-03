@@ -3,6 +3,8 @@ import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
 import "./index.css";
 
+// Replace the visible static introduction in index.html on the first render.
+// It is the no-JavaScript content, not a second permanent section or SSR markup.
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <App />

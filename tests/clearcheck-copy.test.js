@@ -267,6 +267,6 @@ test("metadata and modified consumer copy contain neither the forbidden adjectiv
     assert.equal(source.includes("Only your SHA-256 verification digest"), false, file);
   }
   const html = await readFile("index.html", "utf8");
-  assert.match(html, /ClearCheck™ \| Account Timeline, Balance &amp; Status Checks/);
-  assert.match(html, /Aspects Media Group LLC/);
+  assert.match(html, /<title>ClearCheck™ by ARKHEIA DVE™ \| Source-Backed Contract &amp; Fee Verification<\/title>/);
+  assert.match(html, /Findings are informational and do not replace legal, financial, or tax advice\./);
 });
