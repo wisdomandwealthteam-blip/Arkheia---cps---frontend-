@@ -18,6 +18,31 @@ const DEMO_CHECKS = [
 ];
 const DEMO_FINDINGS_COUNT = 1;
 
+// ARKHEIA 7™ — Deterministic Agent Gate v1.0.1 architecture summary,
+// from wisdomandwealthteam-blip/ARKHEIA--CPS-- arkheia_clearance/README.md.
+const ARKHEIA7_PILLARS = [
+  {
+    title: "Mandate Verification",
+    code: "POST /api/mandate/verify",
+    body: "Deterministic pre-execution verification for agent tool calls. The wire format is strict canonical JSON — duplicate keys, floats, and NaN are rejected — and every agent-to-agent delegation hop must stay inside its parent's scope, amount, and authority window.",
+  },
+  {
+    title: "Aegis Swarm Defense",
+    code: "POST /api/aegis/evaluate",
+    body: "A four-state machine — ALLOW, THROTTLE, QUARANTINE X* (absorbing), HUMAN_RELEASE — driven by integer drift thresholds in basis points. The only exit from quarantine is a quorum-signed Release bound to the exact quarantine receipt hash.",
+  },
+  {
+    title: "Receipt Before Effect",
+    code: "ARKHEIA/clearance/receipt/v1",
+    body: "Every decision is committed to a hash-chained, Ed25519-signed receipt ledger before a response or permit is released. Engine state is a fold over the verified chain, so a restart reproduces state exactly.",
+  },
+  {
+    title: "Bounded Authority & Conservation",
+    code: "Lamport ticks · Σbps = 10000",
+    body: "Permits expire on exclusive Lamport ticks bounded by the verified CUSTOS lease, and split allocations must conserve exactly 10,000 basis points under Hamilton largest-remainder rounding.",
+  },
+];
+
 function scrollToClearCheck() {
   const el = document.getElementById("clearcheck-module");
   if (!el) return;
@@ -250,6 +275,33 @@ export default function LandingPage({ onEnter, apiKey, trialSessionId }) {
         </p>
         <ClearCheckPage apiKey={apiKey} trialSessionId={trialSessionId} inputContext={<InstitutionalGateSelector />} />
       </section>
+
+      <section aria-labelledby="arkheia7-heading" className="border-t border-ink/10 pt-10">
+        <p className="font-display text-xs uppercase tracking-[0.2em] text-signal">
+          ARKHEIA 7™ · DETERMINISTIC AGENT GATE v1.0.1
+        </p>
+        <h2 id="arkheia7-heading" className="mt-3 font-display text-xl font-semibold text-ink">
+          The ARKHEIA 7™ Architecture
+        </h2>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink/55">
+          ARKHEIA 7™ is the clearance engine behind the Live ClearGate™ Mandate Verifier below. It implements the ARKHEIA Mandate Standalone Product Architecture v1.0 and the ARKHEIA Aegis Swarm Defense Specification v1.0 under policy <code className="text-signal">arkheia.mandate-aegis/1.0.1</code>. Verdicts and permits are engine outputs, not legal authorization or professional advice.
+        </p>
+        <div className="mt-6 grid gap-px overflow-hidden rounded-lg border border-line bg-ink/10 sm:grid-cols-2">
+          {ARKHEIA7_PILLARS.map((pillar) => (
+            <div key={pillar.title} className="flex flex-col bg-card p-5">
+              <h3 className="font-display text-sm font-semibold text-ink">{pillar.title}</h3>
+              <code className="mt-1 font-display text-[11px] text-signal">{pillar.code}</code>
+              <p className="mt-3 text-sm leading-relaxed text-ink/65">{pillar.body}</p>
+            </div>
+          ))}
+        </div>
+        <a
+          href={pilotMailto("ARKHEIA 7")}
+          className="focus-ring mt-5 inline-block rounded border border-ink/20 px-5 py-2.5 font-display text-sm font-medium text-ink transition hover:bg-ink/5"
+        >
+          Request ARKHEIA 7™ Pilot
+        </a>
+      </section>
     </div>
   );
 }
@@ -267,45 +319,45 @@ function HeroDeterminismDemo() {
   }
 
   return (
-    <div className="rounded border border-ink/10 bg-ink p-6 font-display text-paper">
-      <div className="flex items-center justify-between text-xs text-paper/50">
+    <div className="rounded border border-line bg-card p-6 font-display text-ink">
+      <div className="flex items-center justify-between text-xs text-ink/50">
         <span>ILLUSTRATIVE DEMO — run #{runs + 1}</span>
         <button
           onClick={rerun}
-          className="focus-ring rounded border border-paper/20 px-2 py-1 text-paper/80 transition hover:bg-paper/10"
+          className="focus-ring rounded border border-ink/20 px-2 py-1 text-ink/80 transition hover:bg-ink/10"
         >
           re-run same input →
         </button>
       </div>
-      <div className="mt-4 text-xs text-paper/40">input</div>
-      <pre className="mt-1 overflow-x-auto text-xs text-paper/80">
+      <div className="mt-4 text-xs text-ink/40">input</div>
+      <pre className="mt-1 overflow-x-auto text-xs text-ink/80">
 {JSON.stringify(DEMO_INPUT, null, 2)}
       </pre>
       <div className="mt-4 space-y-1">
         {DEMO_CHECKS.map((c) => (
           <div key={c.label} className="flex items-center justify-between text-xs">
-            <span className="text-paper/50">{c.label}</span>
+            <span className="text-ink/50">{c.label}</span>
             <span className={`transition-opacity duration-300 ${pulsing ? "opacity-40" : "opacity-100"}`}>
               {c.value}
             </span>
           </div>
         ))}
         <div className="flex items-center justify-between text-xs">
-          <span className="text-paper/50">finding_code</span>
+          <span className="text-ink/50">finding_code</span>
           <span className={`transition-opacity duration-300 ${pulsing ? "opacity-40" : "opacity-100"}`}>
             PAST_DUE_EXCEEDS_BALANCE
           </span>
         </div>
       </div>
-      <div className="mt-4 flex items-center justify-between border-t border-paper/10 pt-4">
-        <span className="text-xs text-paper/50">findings_count</span>
+      <div className="mt-4 flex items-center justify-between border-t border-ink/10 pt-4">
+        <span className="text-xs text-ink/50">findings_count</span>
         <span
-          className={`text-2xl font-semibold transition-transform duration-300 ${pulsing ? "scale-110 text-signal" : "text-paper"}`}
+          className={`text-2xl font-semibold transition-transform duration-300 ${pulsing ? "scale-110 text-signal" : "text-ink"}`}
         >
           {DEMO_FINDINGS_COUNT}
         </span>
       </div>
-      <p className="mt-3 text-[11px] text-paper/30">
+      <p className="mt-3 text-[11px] text-ink/40">
         Identical findings on every run — fixed rules, no randomness. Illustrative example, not a customer result.
       </p>
     </div>

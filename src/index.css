@@ -2,16 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ARKHEIA dark theme tokens, extracted from
+   wisdomandwealthteam-blip/ARKHEIA--CPS-- frontend/styles.css */
 :root {
-  color-scheme: light;
+  color-scheme: dark;
+  --bg: #0F1420;
+  --card: #1A2232;
+  --card-edge: #263249;
+  --text: #E8EDF6;
+  --muted: #9AA7BD;
+  --accent: #4F8CFF;
+  --accent-dark: #3A6FD8;
+  --ok: #3ECF8E;
+  --warn: #F0B429;
+  --error: #EF5350;
 }
 
 body {
+  background: var(--bg);
+  color: var(--text);
   -webkit-font-smoothing: antialiased;
 }
 
+::selection {
+  background: var(--accent-dark);
+  color: var(--text);
+}
+
+/* Tailwind's `white` is remapped to the card surface (#1A2232) so existing
+   bg-white panels go dark; button labels on bg-signal stay true white. */
+.text-white {
+  color: #ffffff;
+}
+
 .focus-ring:focus-visible {
-  outline: 2px solid #4E6BFF;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
