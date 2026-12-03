@@ -8,6 +8,16 @@ const PILOT_MAILTO =
 
 const CONTRACT_STAGES = ["Account Entry", "Fixed Checks", "Findings", "Check ID", "Full Report"];
 
+// Illustrative determinism demo (original ClearGate hero element). Values mirror
+// the PAST_DUE_EXCEEDS_BALANCE example below — not a customer result.
+const DEMO_INPUT = { reported_balance: 500, reported_past_due: 700, account_status: "open" };
+const DEMO_CHECKS = [
+  { label: "timeline_checks", value: "0 findings" },
+  { label: "balance_checks", value: "1 finding" },
+  { label: "status_checks", value: "0 findings" },
+];
+const DEMO_FINDINGS_COUNT = 1;
+
 function scrollToClearCheck() {
   const el = document.getElementById("clearcheck-module");
   if (!el) return;
@@ -108,39 +118,42 @@ export default function LandingPage({ onEnter, apiKey, trialSessionId }) {
   return (
     <div className="space-y-16">
       <div className="space-y-4">
-        <section className="mx-auto max-w-2xl rounded-lg border border-ink/10 bg-white p-6 text-center shadow-sm sm:p-10 md:max-w-none md:text-left">
-          <p className="font-display text-xs uppercase tracking-[0.2em] text-signal">
-            DETERMINISTIC ACCOUNT CONSISTENCY CHECKS • BROWSER-SIDE ACCOUNT MASKING
-          </p>
-          <h1 className="mt-3 font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl">
-            Catch Inconsistent Account Dates, Balances, and Statuses.
-          </h1>
-          <p className="mt-4 font-display text-lg font-semibold leading-snug text-signal sm:text-xl">
-            ClearCheck™ — Account Consistency Verification
-          </p>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-ink/70 md:mx-0">
-            Enter account dates, balances, and statuses. ClearCheck™ masks account numbers in your browser before submission, runs fixed timeline, balance, and status-consistency checks, and returns findings with a SHA-256-derived Check ID.
-          </p>
-          <div className="mt-6 text-left">
-            <ClearCheckScopeNotice privacy />
+        <section className="grid gap-10 md:grid-cols-2 md:items-center">
+          <div>
+            <p className="font-display text-xs uppercase tracking-[0.2em] text-signal">
+              DETERMINISTIC ACCOUNT CONSISTENCY CHECKS • BROWSER-SIDE ACCOUNT MASKING
+            </p>
+            <h1 className="mt-3 font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl">
+              Catch Inconsistent Account Dates, Balances, and Statuses.
+            </h1>
+            <p className="mt-4 font-display text-lg font-semibold leading-snug text-signal sm:text-xl">
+              ClearCheck™ — Account Consistency Verification
+            </p>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-ink/70">
+              Enter account dates, balances, and statuses. ClearCheck™ masks account numbers in your browser before submission, runs fixed timeline, balance, and status-consistency checks, and returns findings with a SHA-256-derived Check ID.
+            </p>
+            <div className="mt-6 text-left">
+              <ClearCheckScopeNotice privacy />
+            </div>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <button
+                onClick={scrollToClearCheck}
+                className="focus-ring rounded bg-ink px-6 py-3 font-display text-sm font-medium text-paper transition hover:bg-ink/85"
+              >
+                Run Free Consistency Preview
+              </button>
+              <a
+                href={PILOT_MAILTO}
+                className="focus-ring rounded border border-ink/20 px-6 py-3 text-center font-display text-sm font-medium text-ink transition hover:bg-ink/5"
+              >
+                Request Pilot
+              </a>
+            </div>
+            <p className="mt-4 text-xs leading-relaxed text-ink/60">
+              Preview the finding count and summary first. Full findings require unlocked access. Review the current price and terms in Stripe before paying.
+            </p>
           </div>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center md:justify-start">
-            <button
-              onClick={scrollToClearCheck}
-              className="focus-ring rounded bg-ink px-6 py-3 font-display text-sm font-medium text-paper transition hover:bg-ink/85"
-            >
-              Run Free Consistency Preview
-            </button>
-            <a
-              href={PILOT_MAILTO}
-              className="focus-ring rounded border border-ink/20 px-6 py-3 text-center font-display text-sm font-medium text-ink transition hover:bg-ink/5"
-            >
-              Request Pilot
-            </a>
-          </div>
-          <p className="mt-4 text-xs leading-relaxed text-ink/60">
-            Preview the finding count and summary first. Full findings require unlocked access. Review the current price and terms in Stripe before paying.
-          </p>
+          <HeroDeterminismDemo />
         </section>
 
         <section aria-label="What ClearCheck actually checks" className="rounded-lg border border-ink/10 bg-white">
@@ -154,6 +167,21 @@ export default function LandingPage({ onEnter, apiKey, trialSessionId }) {
           </dl>
         </section>
       </div>
+
+      <section aria-label="How the engine behaves" className="grid gap-6 border-t border-ink/10 pt-10 sm:grid-cols-3">
+        <Feature
+          title="No hidden state"
+          body="Every evaluation is a pure function of its input. Nothing is remembered between requests that could change the answer."
+        />
+        <Feature
+          title="Auditable factors"
+          body="Every result is decomposed into the individual checks and findings that produced it — never a black box."
+        />
+        <Feature
+          title="Built to extend"
+          body="Rules, thresholds, and tiers are centralized and versioned, so the model can evolve without breaking the API contract."
+        />
+      </section>
 
       <section aria-label="Account consistency workflow" className="border-t border-ink/10 pt-10">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -222,6 +250,73 @@ export default function LandingPage({ onEnter, apiKey, trialSessionId }) {
         </p>
         <ClearCheckPage apiKey={apiKey} trialSessionId={trialSessionId} inputContext={<InstitutionalGateSelector />} />
       </section>
+    </div>
+  );
+}
+
+// Signature element from the original ClearGate hero: a small, live,
+// re-runnable determinism demo, restyled around the ClearCheck rules.
+function HeroDeterminismDemo() {
+  const [runs, setRuns] = useState(0);
+  const [pulsing, setPulsing] = useState(false);
+
+  function rerun() {
+    setPulsing(true);
+    setRuns((r) => r + 1);
+    setTimeout(() => setPulsing(false), 600);
+  }
+
+  return (
+    <div className="rounded border border-ink/10 bg-ink p-6 font-display text-paper">
+      <div className="flex items-center justify-between text-xs text-paper/50">
+        <span>ILLUSTRATIVE DEMO — run #{runs + 1}</span>
+        <button
+          onClick={rerun}
+          className="focus-ring rounded border border-paper/20 px-2 py-1 text-paper/80 transition hover:bg-paper/10"
+        >
+          re-run same input →
+        </button>
+      </div>
+      <div className="mt-4 text-xs text-paper/40">input</div>
+      <pre className="mt-1 overflow-x-auto text-xs text-paper/80">
+{JSON.stringify(DEMO_INPUT, null, 2)}
+      </pre>
+      <div className="mt-4 space-y-1">
+        {DEMO_CHECKS.map((c) => (
+          <div key={c.label} className="flex items-center justify-between text-xs">
+            <span className="text-paper/50">{c.label}</span>
+            <span className={`transition-opacity duration-300 ${pulsing ? "opacity-40" : "opacity-100"}`}>
+              {c.value}
+            </span>
+          </div>
+        ))}
+        <div className="flex items-center justify-between text-xs">
+          <span className="text-paper/50">finding_code</span>
+          <span className={`transition-opacity duration-300 ${pulsing ? "opacity-40" : "opacity-100"}`}>
+            PAST_DUE_EXCEEDS_BALANCE
+          </span>
+        </div>
+      </div>
+      <div className="mt-4 flex items-center justify-between border-t border-paper/10 pt-4">
+        <span className="text-xs text-paper/50">findings_count</span>
+        <span
+          className={`text-2xl font-semibold transition-transform duration-300 ${pulsing ? "scale-110 text-signal" : "text-paper"}`}
+        >
+          {DEMO_FINDINGS_COUNT}
+        </span>
+      </div>
+      <p className="mt-3 text-[11px] text-paper/30">
+        Identical findings on every run — fixed rules, no randomness. Illustrative example, not a customer result.
+      </p>
+    </div>
+  );
+}
+
+function Feature({ title, body }) {
+  return (
+    <div>
+      <h3 className="font-display text-sm font-semibold text-ink">{title}</h3>
+      <p className="mt-1.5 text-sm text-ink/55">{body}</p>
     </div>
   );
 }
