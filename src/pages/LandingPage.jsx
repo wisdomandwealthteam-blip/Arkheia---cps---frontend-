@@ -43,6 +43,56 @@ const ARKHEIA7_PILLARS = [
   },
 ];
 
+const BUYER_ROI_CARDS = [
+  {
+    title: "Zero Unauthorized Execution",
+    body: "Cryptographic Ed25519 mandate verification blocks out-of-policy payouts, deployments, and API mutations before state or funds move.",
+    metric: "PRE-EXECUTION",
+  },
+  {
+    title: "Tamper-Evident Audit Receipts",
+    body: "Every verification returns a deterministic SHA-256 receipt (chk_... or signed mandate) for instant compliance proof—eliminating manual post-incident log reconstruction.",
+    metric: "INSTANT PROOF",
+  },
+  {
+    title: "Bounded Blast Radius",
+    body: "Hard cap enforcement and Aegis four-state containment stop runaway agent loops before a single misconfigured action drains a treasury or production quota.",
+    metric: "HARD LIMITS",
+  },
+];
+
+const COMMERCIAL_LANES = [
+  {
+    name: "ClearCheck™ Self-Serve",
+    commercialModel: "Live Stripe Checkout",
+    body: "Instant browser-masked timeline, balance, and status verification with per-report unlock wired to the existing Stripe checkout button.",
+    detail: "Start with a free consistency preview, then unlock the full report.",
+    action: { label: "Start ClearCheck →", onClick: scrollToClearCheck },
+  },
+  {
+    name: "30-Day Founding Design Pilot",
+    commercialModel: "$25,000",
+    body: "Dedicated ARKHEIA 7™ gate integration, custom mandate policy rules, and direct engineering onboarding for fintech and AI infrastructure teams.",
+    detail: "3 founding slots. The pilot fee credits directly toward an annual enterprise license upon sign-off.",
+    featured: true,
+    action: { label: "Request Founding Pilot →", href: pilotMailto("Founding Design") },
+  },
+  {
+    name: "Metered Verification API",
+    commercialModel: "Usage-Based",
+    body: "Pay-per-verification and cryptographic clearance via REST API (ARKHEIA DVE™ & Ed25519 mandate clearing) with volume tiers and webhook receipts.",
+    detail: "Scale from evaluation traffic to production verification.",
+    action: { label: "Discuss API Access →", href: pilotMailto("Metered Verification API") },
+  },
+  {
+    name: "Enterprise Governance License",
+    commercialModel: "Custom Annual Contract",
+    body: "Full ARKHEIA 7™ execution authority layer, Aegis swarm containment, custom key custody, and dedicated SLA for security architects and DevOps teams.",
+    detail: "Annual terms, deployment scope, custody model, and SLA are defined during intake.",
+    action: { label: "Start Enterprise Intake →", href: pilotMailto("Enterprise Governance License") },
+  },
+];
+
 function scrollToClearCheck() {
   const el = document.getElementById("clearcheck-module");
   if (!el) return;
@@ -52,8 +102,9 @@ function scrollToClearCheck() {
   }, 600);
 }
 
-const pilotMailto = (product) =>
-  `mailto:admin@aspectsmediagroup.com?subject=${encodeURIComponent(product)}%20Pilot`;
+function pilotMailto(product) {
+  return `mailto:admin@aspectsmediagroup.com?subject=${encodeURIComponent(product)}%20Pilot`;
+}
 
 const BADGE_STYLES = {
   "ACCOUNT CHECKS": "border-risk-low/30 bg-risk-low/10 text-risk-low",
@@ -274,6 +325,129 @@ export default function LandingPage({ onEnter, apiKey, trialSessionId }) {
           Three steps: enter account details, review the consistency preview, and retrieve the full findings when access is unlocked. Browser-side masking applies to account numbers, not every field.
         </p>
         <ClearCheckPage apiKey={apiKey} trialSessionId={trialSessionId} inputContext={<InstitutionalGateSelector />} />
+      </section>
+
+      <section
+        aria-labelledby="buyer-value-heading"
+        className="overflow-hidden rounded-xl border border-[#263249] bg-[#0F1420]"
+      >
+        <div className="border-b border-[#263249] px-6 py-8 sm:px-8">
+          <p className="font-display text-xs uppercase tracking-[0.2em] text-[#4F8CFF]">
+            BUYER VALUE
+          </p>
+          <h2 id="buyer-value-heading" className="mt-3 font-display text-2xl font-semibold text-ink sm:text-3xl">
+            Quantified Buyer ROI
+          </h2>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted">
+            ARKHEIA 7™ places policy enforcement before execution so unauthorized actions are blocked, evidence is retained, and impact is bounded.
+          </p>
+          <div className="mt-7 grid gap-4 lg:grid-cols-3">
+            {BUYER_ROI_CARDS.map((card, index) => (
+              <article key={card.title} className="rounded-lg border border-[#263249] bg-[#1A2232] p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-display text-xs text-[#4F8CFF]">0{index + 1}</span>
+                  <span className="rounded-full border border-[#4F8CFF]/30 bg-[#4F8CFF]/10 px-2.5 py-1 font-display text-[10px] font-semibold tracking-wide text-[#4F8CFF]">
+                    {card.metric}
+                  </span>
+                </div>
+                <h3 className="mt-5 font-display text-base font-semibold text-ink">{card.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted">{card.body}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <div className="bg-[#0F1420] px-6 py-10 sm:px-8">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="font-display text-xs uppercase tracking-[0.2em] text-[#4F8CFF]">
+                COMMERCIAL TIERS
+              </p>
+              <h2 className="mt-3 font-display text-2xl font-semibold text-ink sm:text-3xl">
+                Four Commercial Lanes &amp; Clear Pilot-to-Paid Path
+              </h2>
+            </div>
+            <p className="max-w-md text-xs leading-relaxed text-muted">
+              Founding pilot fees are applied to the annual enterprise license after successful scope sign-off.
+            </p>
+          </div>
+
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            {COMMERCIAL_LANES.map((lane) => (
+              <article
+                key={lane.name}
+                className={`flex flex-col rounded-lg border p-6 ${
+                  lane.featured
+                    ? "border-[#4F8CFF] bg-[#1A2232] shadow-[0_0_0_1px_rgba(79,140,255,0.12)]"
+                    : "border-[#263249] bg-[#1A2232]"
+                }`}
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <h3 className="font-display text-lg font-semibold text-ink">{lane.name}</h3>
+                  {lane.featured && (
+                    <span className="rounded-full bg-[#4F8CFF] px-2.5 py-1 font-display text-[10px] font-semibold uppercase tracking-wide text-white">
+                      3 Founding Slots
+                    </span>
+                  )}
+                </div>
+                <p className="mt-3 font-display text-sm font-semibold text-[#4F8CFF]">{lane.commercialModel}</p>
+                <p className="mt-4 text-sm leading-relaxed text-muted">{lane.body}</p>
+                <p className="mt-3 text-xs leading-relaxed text-ink/60">{lane.detail}</p>
+                <div className="mt-auto pt-6">
+                  {lane.action.href ? (
+                    <a
+                      href={lane.action.href}
+                      className="focus-ring inline-flex rounded border border-[#4F8CFF]/50 bg-[#4F8CFF]/10 px-4 py-2.5 font-display text-xs font-medium text-[#4F8CFF] transition hover:border-[#4F8CFF] hover:bg-[#4F8CFF]/15"
+                    >
+                      {lane.action.label}
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={lane.action.onClick}
+                      className="focus-ring inline-flex rounded bg-[#4F8CFF] px-4 py-2.5 font-display text-xs font-medium text-white transition hover:bg-[#3A6FD8]"
+                    >
+                      {lane.action.label}
+                    </button>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="mt-8 rounded-lg border border-[#263249] bg-[#1A2232] p-6 sm:p-8">
+            <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-center">
+              <div>
+                <p className="font-display text-xs uppercase tracking-[0.18em] text-[#4F8CFF]">
+                  PILOT CONVERSION
+                </p>
+                <h3 className="mt-3 font-display text-xl font-semibold text-ink">
+                  Move from a 30-Day Design Pilot to Enterprise
+                </h3>
+                <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted">
+                  The $25,000 founding fee covers dedicated gate integration and engineering onboarding. Upon scope sign-off, the full fee credits toward the annual enterprise license; pilot scope, acceptance criteria, and contract timing are confirmed during intake.
+                </p>
+              </div>
+              <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
+                <a
+                  href={pilotMailto("Founding Design")}
+                  className="focus-ring rounded bg-[#4F8CFF] px-5 py-3 text-center font-display text-sm font-medium text-white transition hover:bg-[#3A6FD8]"
+                >
+                  Apply for Founding Pilot
+                </a>
+                <a
+                  href={pilotMailto("Enterprise Governance License")}
+                  className="focus-ring rounded border border-[#263249] px-5 py-3 text-center font-display text-sm font-medium text-ink transition hover:border-[#4F8CFF] hover:bg-[#4F8CFF]/10"
+                >
+                  Contact Enterprise Sales
+                </a>
+              </div>
+            </div>
+          </div>
+          <p className="mt-5 text-xs leading-relaxed text-muted">
+            Receipt and mandate-verification claims describe ARKHEIA 7™ execution-governance workflows. ClearCheck™ account-consistency checks remain informational and do not authorize payments or record changes.
+          </p>
+        </div>
       </section>
 
       <section aria-labelledby="arkheia7-heading" className="border-t border-ink/10 pt-10">

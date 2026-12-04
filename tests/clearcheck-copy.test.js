@@ -100,6 +100,31 @@ test("account example controls describe actual timeline, balance, and status com
   harness.unmount();
 });
 
+test("buyer value and commercial tiers follow the ClearCheck demo with working conversion paths", () => {
+  const harness = componentHarness(LandingPage, { onEnter() {}, apiKey: "fixture-key" });
+  const tree = view(harness);
+  const value = text(tree);
+  assert.ok(value.indexOf("Enter Your Account Data for a Consistency Preview") < value.indexOf("Quantified Buyer ROI"));
+  for (const heading of [
+    "Zero Unauthorized Execution",
+    "Tamper-Evident Audit Receipts",
+    "Bounded Blast Radius",
+    "ClearCheck™ Self-Serve",
+    "30-Day Founding Design Pilot",
+    "Metered Verification API",
+    "Enterprise Governance License",
+  ]) assert.ok(value.includes(heading), heading);
+  assert.ok(value.includes("3 founding slots"));
+  assert.ok(value.includes("credits directly toward an annual enterprise license upon sign-off"));
+  assert.ok(button(tree, "Start ClearCheck →"));
+  for (const label of ["Request Founding Pilot →", "Apply for Founding Pilot", "Start Enterprise Intake →", "Contact Enterprise Sales"]) {
+    const action = walk(tree, (node) => node.type === "a" && text(node) === label);
+    assert.ok(action, label);
+    assert.match(action.props.href, /^mailto:admin@aspectsmediagroup\.com\?subject=/);
+  }
+  harness.unmount();
+});
+
 test("input disclosure is above submit and includes honest identity transmission boundaries", () => {
   const harness = page();
   const tree = view(harness);
