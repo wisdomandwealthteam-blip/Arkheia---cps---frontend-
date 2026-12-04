@@ -252,7 +252,7 @@ test("home mounts only a credential-free GET with exact controls and truthful di
   assert.doesNotMatch(verifierText(harness), /Receipt count/);
   await flush();
   const content = verifierText(harness);
-  assert.match(content, /Live ClearGate™ Mandate Verifier/);
+  assert.match(content, /Live ARKHEIA 7™ Mandate Verifier/);
   assert.match(content, /Real engine \/ isolated sandbox/);
   assert.match(content, /no refund, payment, or downstream action is executed/i);
   assert.match(content, /CLEARED grants no execution permission/);

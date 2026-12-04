@@ -65,8 +65,8 @@ export default function LiveMandateVerifier() {
   return (
     <section aria-labelledby="live-mandate-heading" className="mt-12 space-y-6 border-t border-ink/10 pt-10">
       <header className="space-y-3">
-        <p className="font-display text-xs uppercase tracking-[0.2em] text-signal">ClearGate™ / mandate verification</p>
-        <h2 id="live-mandate-heading" className="font-display text-2xl font-semibold text-ink sm:text-3xl">Live ClearGate™ Mandate Verifier</h2>
+        <p className="font-display text-xs uppercase tracking-[0.2em] text-signal">ARKHEIA 7™ / MANDATE VERIFICATION</p>
+        <h2 id="live-mandate-heading" className="font-display text-2xl font-semibold text-ink sm:text-3xl">Live ARKHEIA 7™ Mandate Verifier</h2>
         <p className="max-w-3xl text-sm leading-relaxed text-ink/65">Read the live clearance ledger head, then send an explicit synthetic scenario to the real engine in an isolated sandbox. These are separate sources: a sandbox receipt never updates or represents the live ledger below.</p>
       </header>
 

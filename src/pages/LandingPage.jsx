@@ -8,7 +8,7 @@ const PILOT_MAILTO =
 
 const CONTRACT_STAGES = ["Account Entry", "Fixed Checks", "Findings", "Check ID", "Full Report"];
 
-// Illustrative determinism demo (original ClearGate hero element). Values mirror
+// Illustrative determinism demo (original ARKHEIA 7 hero element). Values mirror
 // the PAST_DUE_EXCEEDS_BALANCE example below — not a customer result.
 const DEMO_INPUT = { reported_balance: 500, reported_past_due: 700, account_status: "open" };
 const DEMO_CHECKS = [
@@ -458,7 +458,7 @@ export default function LandingPage({ onEnter, apiKey, trialSessionId }) {
           The ARKHEIA 7™ Architecture
         </h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink/55">
-          ARKHEIA 7™ is the clearance engine behind the Live ClearGate™ Mandate Verifier below. It implements the ARKHEIA Mandate Standalone Product Architecture v1.0 and the ARKHEIA Aegis Swarm Defense Specification v1.0 under policy <code className="text-signal">arkheia.mandate-aegis/1.0.1</code>. Verdicts and permits are engine outputs, not legal authorization or professional advice.
+          ARKHEIA 7™ is the clearance engine behind the Live ARKHEIA 7™ Mandate Verifier below. It implements the ARKHEIA Mandate Standalone Product Architecture v1.0 and the ARKHEIA Aegis Swarm Defense Specification v1.0 under policy <code className="text-signal">arkheia.mandate-aegis/1.0.1</code>. Verdicts and permits are engine outputs, not legal authorization or professional advice.
         </p>
         <div className="mt-6 grid gap-px overflow-hidden rounded-lg border border-line bg-ink/10 sm:grid-cols-2">
           {ARKHEIA7_PILLARS.map((pillar) => (
@@ -480,7 +480,7 @@ export default function LandingPage({ onEnter, apiKey, trialSessionId }) {
   );
 }
 
-// Signature element from the original ClearGate hero: a small, live,
+// Signature element from the original ARKHEIA 7 hero: a small, live,
 // re-runnable determinism demo, restyled around the ClearCheck rules.
 function HeroDeterminismDemo() {
   const [runs, setRuns] = useState(0);
