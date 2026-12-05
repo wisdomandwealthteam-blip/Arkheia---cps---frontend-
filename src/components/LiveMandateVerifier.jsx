@@ -77,15 +77,21 @@ export default function LiveMandateVerifier() {
           <h3 id="walkthrough-video-heading" className="font-display text-sm font-semibold text-ink">
             Architecture &amp; Sandbox Walkthrough
           </h3>
-          <span className="font-display text-xs text-ink/50">MP4 · Live Engine Demo</span>
+          <span className="font-display text-xs text-ink/50">Silent Demo · 60s Visual Flow</span>
         </div>
         <video
           src="/screen-20261205-132146.mp4"
           controls
+          muted
           playsInline
           preload="metadata"
           className="w-full rounded border border-ink/15 bg-black"
         />
+        <ol className="grid gap-2 border-t border-ink/10 pt-3 text-xs leading-relaxed text-ink/65 sm:grid-cols-3">
+          <li><strong className="font-display text-ink">1. Live Ledger Head:</strong> Reads current policy version, Lamport tick, and SHA-256 chain head.</li>
+          <li><strong className="font-display text-ink">2. Policy Scenarios:</strong> Tests compliant ($45), over-cap ($2,500), and tampered signatures in memory.</li>
+          <li><strong className="font-display text-ink">3. Signed Receipts:</strong> Returns deterministic reason codes and Ed25519 verification checks before execution.</li>
+        </ol>
       </section>
       
       <section aria-labelledby="clearance-telemetry-heading" aria-busy={head.status === "loading"} className="space-y-4 rounded border border-ink/10 bg-paper p-5 sm:p-6">
