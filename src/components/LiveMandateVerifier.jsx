@@ -69,7 +69,25 @@ export default function LiveMandateVerifier() {
         <h2 id="live-mandate-heading" className="font-display text-2xl font-semibold text-ink sm:text-3xl">Live ARKHEIA 7™ Mandate Verifier</h2>
         <p className="max-w-3xl text-sm leading-relaxed text-ink/65">Read the live clearance ledger head, then send an explicit synthetic scenario to the real engine in an isolated sandbox. These are separate sources: a sandbox receipt never updates or represents the live ledger below.</p>
       </header>
-
+      <section
+        aria-labelledby="walkthrough-video-heading"
+        className="space-y-3 rounded border border-ink/10 bg-paper p-5 sm:p-6"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 id="walkthrough-video-heading" className="font-display text-sm font-semibold text-ink">
+            Architecture &amp; Sandbox Walkthrough
+          </h3>
+          <span className="font-display text-xs text-ink/50">MP4 · Live Engine Demo</span>
+        </div>
+        <video
+          src="/screen-20261205-132146.mp4"
+          controls
+          playsInline
+          preload="metadata"
+          className="w-full rounded border border-ink/15 bg-black"
+        />
+      </section>
+      
       <section aria-labelledby="clearance-telemetry-heading" aria-busy={head.status === "loading"} className="space-y-4 rounded border border-ink/10 bg-paper p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 id="clearance-telemetry-heading" className="font-display text-sm font-semibold text-ink">Live clearance telemetry / read-only snapshot</h3>
