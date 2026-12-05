@@ -271,14 +271,16 @@ test("report network failure does not invent a cleared result and retains the di
   harness.unmount();
 });
 
-test("App renders the footer notice across home, ClearCheck, and billing views", () => {
-  for (const url of ["/", "/?tab=clearcheck", "/?tab=billing"]) {
+test("App renders the concise legal footer across product and legal views", () => {
+  for (const url of ["/", "/?tab=clearcheck", "/?tab=billing", "/privacy", "/terms"]) {
     globalThis.window = mockBrowser(url);
     const harness = componentHarness(App);
     const tree = view(harness);
     const footer = walk(tree, (node) => node.type === "footer");
-    assert.ok(text(footer).includes(TERMS_NOTICE));
-    assert.equal(text(footer).includes("text-ink/35"), false);
+    assert.ok(text(footer).includes("© 2026 Aspects Media Group LLC"));
+    assert.ok(text(footer).includes("not legal, financial, tax, or credit-repair advice"));
+    assert.ok(walk(footer, (node) => node.type === "a" && node.props?.href === "/privacy"));
+    assert.ok(walk(footer, (node) => node.type === "a" && node.props?.href === "/terms"));
     harness.unmount();
   }
 });

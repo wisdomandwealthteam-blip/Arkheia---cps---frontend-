@@ -2,32 +2,17 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://ericscott.ai/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://ericscott.ai/governance</loc>
-    <lastmod>2026-12-01</lastmod>
+    <loc>https://ericscott.ai/privacy</loc>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://ericscott.ai/settlement</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>monthly</changefreq>
-  </url>
-  <url>
-    <loc>https://ericscott.ai/provenance</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>monthly</changefreq>
-  </url>
-  <url>
-    <loc>https://ericscott.ai/custody</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>monthly</changefreq>
-  </url>
-  <url>
-    <loc>https://ericscott.ai/edge</loc>
-    <lastmod>2026-12-01</lastmod>
+    <loc>https://ericscott.ai/terms</loc>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
   </url>
 </urlset>

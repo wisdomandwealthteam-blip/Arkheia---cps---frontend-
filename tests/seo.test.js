@@ -100,7 +100,7 @@ test("robots and sitemap use only the canonical origin and existing distinct pub
   const xml = await read("public/sitemap.xml");
   assert.match(xml, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
   const entries = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, content]) => content);
-  const routes = { "/": "home", "/governance": "governance", "/settlement": "settlement", "/provenance": "provenance", "/custody": "custody", "/edge": "edge" };
+  const routes = { "/": "home", "/privacy": "privacy", "/terms": "terms" };
   const urls = [];
   for (const entry of entries) {
     const location = entry.match(/<loc>([^<]+)<\/loc>/)?.[1];

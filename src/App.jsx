@@ -12,8 +12,9 @@ import SettlementCheckPage from "./pages/SettlementCheckPage";
 import ProvenanceCheckPage from "./pages/ProvenanceCheckPage";
 import CustodyCheckPage from "./pages/CustodyCheckPage";
 import EdgeVerifyPage from "./pages/EdgeVerifyPage";
+import PrivacyPage from "./pages/PrivacyPage";
+import TermsPage from "./pages/TermsPage";
 import { captureGovernancePilot, syncTabHistory, tabFromLocation } from "./utils/navigation";
-import { ClearCheckFooterNotice } from "./components/ClearCheckDisclosures";
 import LiveMandateVerifier from "./components/LiveMandateVerifier";
 
 const TABS = [
@@ -117,7 +118,7 @@ export default function App() {
 
   // URL/history navigation is separate from payment and access verification.
   useEffect(() => {
-    syncTabHistory(window, tab, true);
+    if (tab !== "privacy" && tab !== "terms") syncTabHistory(window, tab, true);
   }, [tab]);
 
   useEffect(() => {
@@ -267,6 +268,8 @@ export default function App() {
           </div>
         )}
 
+        {tab === "privacy" && <PrivacyPage />}
+        {tab === "terms" && <TermsPage />}
         {tab === "home" && (
           <div>
             <div onClickCapture={(event) => captureGovernancePilot(event, navigateTab)}>
@@ -288,8 +291,17 @@ export default function App() {
         {tab === "developer" && <DeveloperPage history={history} />}
       </main>
 
-      <footer className="border-t border-ink/10 px-6 py-8">
-        <ClearCheckFooterNotice />
+      <footer className="border-t border-white/10 bg-[#0F1420] px-6 py-8 text-white">
+        <div className="mx-auto flex max-w-5xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-white/60">© 2026 Aspects Media Group LLC</p>
+          <nav aria-label="Legal" className="flex gap-5 text-sm">
+            <a href="/privacy" className="focus-ring text-white/75 hover:text-white">Privacy</a>
+            <a href="/terms" className="focus-ring text-white/75 hover:text-white">Terms</a>
+          </nav>
+        </div>
+        <p className="mx-auto mt-4 max-w-5xl text-xs leading-relaxed text-white/55">
+          ClearCheck™ and ARKHEIA 7™ outputs are informational only and are not legal, financial, tax, or credit-repair advice.
+        </p>
       </footer>
     </div>
   );

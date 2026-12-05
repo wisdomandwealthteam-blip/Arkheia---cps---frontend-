@@ -1,5 +1,5 @@
 // src/utils/navigation.js
-const TAB_IDS = ["home", "auto", "housing", "clearcheck", "governance", "dashboard", "billing", "developer"];
+const TAB_IDS = ["home", "auto", "housing", "clearcheck", "governance", "dashboard", "billing", "developer", "privacy", "terms"];
 const GATE_PATHS = {
   settlement: "/settlement", provenance: "/provenance", custody: "/custody", edge: "/edge",
 };
@@ -22,11 +22,14 @@ export function tabFromLocation(location) {
   if (TAB_IDS.includes(queryTab)) return queryTab;
   const gate = gateTab(location.pathname);
   if (gate) return gate;
+  if (/^\/privacy\/?$/.test(location.pathname)) return "privacy";
+  if (/^\/terms\/?$/.test(location.pathname)) return "terms";
   return /^\/governance\/?$/.test(location.pathname) ? "governance" : "home";
 }
 
 export function tabUrl(location, tab) {
   if (!TAB_IDS.includes(tab)) throw new Error("Unknown application tab.");
+  if (tab === "privacy" || tab === "terms") return `/${tab}${location.search || ""}${location.hash || ""}`;
   if (Object.hasOwn(GATE_PATHS, tab) || gateTab(location.pathname)) {
     const params = new URLSearchParams(location.search);
     params.delete("tab");

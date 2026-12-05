@@ -426,8 +426,9 @@ function AccountEditor({ index, account, onChange, onRemove }) {
         )}
       </div>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <Field label="Account number" hint={`masked locally as ${maskAccountNumber(account.account_number) || "—"}`}>
+        <Field id={`account-${index}-number`} label="Account number" hint={`masked locally as ${maskAccountNumber(account.account_number) || "—"}`}>
           <input
+            id={`account-${index}-number`}
             type="text"
             value={account.account_number}
             onChange={set("account_number")}
@@ -436,8 +437,9 @@ function AccountEditor({ index, account, onChange, onRemove }) {
             className="focus-ring rounded border border-ink/15 bg-white px-3 py-2 text-sm text-ink"
           />
         </Field>
-        <Field label="Creditor name">
+        <Field id={`account-${index}-creditor`} label="Creditor name">
           <input
+            id={`account-${index}-creditor`}
             type="text"
             value={account.creditor_name}
             onChange={set("creditor_name")}
@@ -446,8 +448,9 @@ function AccountEditor({ index, account, onChange, onRemove }) {
             className="focus-ring rounded border border-ink/15 bg-white px-3 py-2 text-sm text-ink"
           />
         </Field>
-        <Field label="Status">
+        <Field id={`account-${index}-status`} label="Status">
           <select
+            id={`account-${index}-status`}
             value={account.status}
             onChange={set("status")}
             className="focus-ring rounded border border-ink/15 bg-white px-3 py-2 text-sm text-ink"
@@ -459,8 +462,9 @@ function AccountEditor({ index, account, onChange, onRemove }) {
             ))}
           </select>
         </Field>
-        <Field label="Date opened">
+        <Field id={`account-${index}-date-opened`} label="Date opened">
           <input
+            id={`account-${index}-date-opened`}
             type="date"
             value={account.date_opened}
             onChange={set("date_opened")}
@@ -468,24 +472,27 @@ function AccountEditor({ index, account, onChange, onRemove }) {
             className="focus-ring rounded border border-ink/15 bg-white px-3 py-2 text-sm text-ink"
           />
         </Field>
-        <Field label="Date closed (optional)">
+        <Field id={`account-${index}-date-closed`} label="Date closed (optional)">
           <input
+            id={`account-${index}-date-closed`}
             type="date"
             value={account.date_closed}
             onChange={set("date_closed")}
             className="focus-ring rounded border border-ink/15 bg-white px-3 py-2 text-sm text-ink"
           />
         </Field>
-        <Field label="Last activity (optional)">
+        <Field id={`account-${index}-last-activity`} label="Last activity (optional)">
           <input
+            id={`account-${index}-last-activity`}
             type="date"
             value={account.date_of_last_activity}
             onChange={set("date_of_last_activity")}
             className="focus-ring rounded border border-ink/15 bg-white px-3 py-2 text-sm text-ink"
           />
         </Field>
-        <Field label="Reported balance (USD)">
+        <Field id={`account-${index}-balance`} label="Reported balance (USD)">
           <input
+            id={`account-${index}-balance`}
             type="number"
             min={0}
             step="0.01"
@@ -495,8 +502,9 @@ function AccountEditor({ index, account, onChange, onRemove }) {
             className="focus-ring rounded border border-ink/15 bg-white px-3 py-2 text-sm text-ink"
           />
         </Field>
-        <Field label="Past due (USD)">
+        <Field id={`account-${index}-past-due`} label="Past due (USD)">
           <input
+            id={`account-${index}-past-due`}
             type="number"
             min={0}
             step="0.01"
@@ -505,8 +513,9 @@ function AccountEditor({ index, account, onChange, onRemove }) {
             className="focus-ring rounded border border-ink/15 bg-white px-3 py-2 text-sm text-ink"
           />
         </Field>
-        <Field label="Credit limit (optional)">
+        <Field id={`account-${index}-credit-limit`} label="Credit limit (optional)">
           <input
+            id={`account-${index}-credit-limit`}
             type="number"
             min={0}
             step="0.01"
@@ -520,10 +529,10 @@ function AccountEditor({ index, account, onChange, onRemove }) {
   );
 }
 
-function Field({ label, hint, children }) {
+function Field({ id, label, hint, children }) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="font-display text-sm font-medium text-ink">{label}</label>
+      <label htmlFor={id} className="font-display text-sm font-medium text-ink">{label}</label>
       {children}
       {hint && <p className="text-xs text-ink/45">{hint}</p>}
     </div>
