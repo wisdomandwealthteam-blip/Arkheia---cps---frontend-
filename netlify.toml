@@ -6,3 +6,8 @@
   VITE_API_BASE_URL = "https://arkheia-cps-10.onrender.com"
 
 # SPA navigation is preserved by public/_redirects, copied to dist by Vite.
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
