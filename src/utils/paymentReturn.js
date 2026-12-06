@@ -1,6 +1,9 @@
 import { validCheckId } from "./clearCheckContracts.js";
 import { validStripeSessionId } from "./stripeSession.js";
 const snapshots = new WeakMap();
+export const PAYMENT_QUERY_KEYS = new Set(["checkout", "clearcheck", "trial", "check_id", "session_id",
+  "checkout_session_id", "stripe_session_id", "payment_intent", "payment_intent_client_secret",
+  "setup_intent", "setup_intent_client_secret", "client_secret", "redirect_status", "token"]);
 export function capturePaymentReturn(browser) {
   const params = new URLSearchParams(browser.location.search);
   const result = {
@@ -10,13 +13,16 @@ export function capturePaymentReturn(browser) {
     sessionId: validStripeSessionId(params.get("session_id")) ? params.get("session_id") : null,
     tab: ["billing", "clearcheck"].includes(params.get("tab")) ? params.get("tab") : null,
   };
-  const hadReturn = ["checkout", "trial", "check_id", "session_id"].some((key) => params.has(key));
-  if (hadReturn) {
-    ["checkout", "trial", "check_id", "session_id", "tab"].forEach((key) => params.delete(key));
+  const keys = [...params.keys()].filter((key) => PAYMENT_QUERY_KEYS.has(key.toLowerCase()));
+  if (keys.length) {
+    try {
+      if (!browser.localStorage.getItem("arkheia_clearcheck_owner_v1")) browser.__arkheiaRecoveryPending = true;
+    } catch { browser.__arkheiaRecoveryPending = true; }
+    keys.forEach((key) => params.delete(key));
+    params.delete("tab");
     const query = params.toString();
     browser.history.replaceState({}, "", `${browser.location.pathname}${query ? `?${query}` : ""}${browser.location.hash || ""}`);
   }
-  try { ["clearcheck_trial_session_id", "trial_active", "clearcheck_trial_expires_at"].forEach((key) => browser.localStorage.removeItem(key)); } catch { /* Never use legacy credentials. */ }
   return result;
 }
 export function readPaymentReturn(browser = window) {

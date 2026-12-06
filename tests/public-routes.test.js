@@ -92,6 +92,9 @@ test("pilot intake edits generate an actual mailto request and never fake submis
 test("deployed rewrites are exact supported routes, legacy aliases explicit 301 and unknown paths true 404", async () => {
   const redirects = (await readFile("public/_redirects", "utf8")).trim().split("\n").map((line) => line.trim().split(/\s+/));
   for (const path of Object.values(ROUTES)) assert.ok(redirects.some(([from, to, code]) => from === path && to === "/index.html" && code === "200"), path);
+  for (const path of ["/sandbox", "/docs", "/proof", "/pilots", "/portal", "/orders", "/industries/ai-governance", "/industries/devops"]) {
+    assert.ok(redirects.some(([from, to, code]) => from === `${path}/` && to === path && code === "301"), path);
+  }
   assert.ok(redirects.some(([from, to, code]) => from === "/musicguard" && to === "/provenance" && code === "301"));
   assert.ok(redirects.some(([from, to, code]) => from === "/*" && to === "/404.html" && code === "404"));
   assert.equal(redirects.some(([from, to, code]) => from.includes("*") && to === "/index.html" && code === "200"), false);

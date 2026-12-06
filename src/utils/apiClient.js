@@ -21,13 +21,13 @@ export const api = {
   evaluateAuto: (contract, apiKey) => request("/risk/auto", { method: "POST", body: contract, apiKey, validate: risk }),
   evaluateHousing: (contract, apiKey) => request("/risk/housing", { method: "POST", body: contract, apiKey, validate: risk }),
   evaluateAggregate: (payload, apiKey) => request("/risk/aggregate", { method: "POST", body: payload, apiKey }),
-  clearCheckPreview: (payload, options = {}) => ownerRequest("/api/clearcheck/preview", { ...options, method: "POST", body: payload, validate: validatePreview }),
+  clearCheckPreview: (payload, options = {}) => ownerRequest("/api/clearcheck/preview", { ...options, method: "POST", body: payload, validate: validatePreview }, true),
   clearCheckReport: (checkId, options = {}) => ownerRequest(checkPath(checkId), { ...options, validate: (data) => validateReport(data, checkId) }),
   clearCheckCheckout: (checkId, customerEmail, options = {}) => {
     checkPath(checkId);
     return ownerRequest("/api/clearcheck/checkout", { ...options, method: "POST", body: { check_id: checkId, customer_email: customerEmail || null }, validate: checkoutResponse });
   },
-  clearCheckTrialCheckout: (options = {}) => ownerRequest("/api/clearcheck/checkout", { ...options, method: "POST", body: { plan: "trial_7d" }, validate: checkoutResponse }),
+  clearCheckTrialCheckout: (options = {}) => ownerRequest("/api/clearcheck/checkout", { ...options, method: "POST", body: { plan: "trial_7d" }, validate: checkoutResponse }, true),
   clearCheckTrialExchange: (sessionId, options = {}) => {
     if (!validStripeSessionId(sessionId)) throw new ApiError("A valid checkout return is required.", 0, "invalid_input");
     return ownerRequest("/api/clearcheck/trial/exchange", { ...options, method: "POST", body: { session_id: sessionId }, validate: validateTrial });

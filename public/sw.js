@@ -1,5 +1,5 @@
 /* Static shell only. Private/API requests and partial media always use the network. */
-const CACHE_NAME = "arkheia-dve-shell-v2";
+const CACHE_NAME = "arkheia-dve-shell-v3";
 const SHELL_ASSETS = ["/", "/index.html", "/manifest.webmanifest", "/icon.svg", "/icon-maskable.svg"];
 const NETWORK_ONLY_PREFIXES = ["/api/", "/risk/", "/billing/", "/health", "/ready"];
 self.addEventListener("install", (event) => {
