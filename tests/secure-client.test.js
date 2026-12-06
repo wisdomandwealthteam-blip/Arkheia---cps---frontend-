@@ -88,7 +88,16 @@ test("all consumer routes use the alternate origin and owner Bearer; session app
   await api.clearCheckTrialCheckout(); await api.clearCheckTrialExchange("cs_test_syntheticexchange0001");
   await api.clearCheckTrialStatus(); await api.clearCheckPortal(); await api.clearCheckOrders();
   assert.equal(API_BASE_URL, "https://alternate-api.test");
-  assert.equal(calls.length, 8);
+  assert.deepEqual(calls.map(({ url, options }) => [options.method, url]), [
+    ["POST", `${API_BASE_URL}/api/clearcheck/preview`],
+    ["GET", `${API_BASE_URL}/api/clearcheck/report/${CHECK}`],
+    ["POST", `${API_BASE_URL}/api/clearcheck/checkout`],
+    ["POST", `${API_BASE_URL}/api/clearcheck/checkout`],
+    ["POST", `${API_BASE_URL}/api/clearcheck/trial/exchange`],
+    ["GET", `${API_BASE_URL}/api/clearcheck/trial/status`],
+    ["POST", `${API_BASE_URL}/api/clearcheck/trial/portal`],
+    ["GET", `${API_BASE_URL}/api/clearcheck/orders`],
+  ]);
   for (const call of calls) {
     assert.ok(call.url.startsWith(API_BASE_URL));
     assert.equal(call.url.includes("?"), false);

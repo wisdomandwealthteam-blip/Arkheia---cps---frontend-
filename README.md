@@ -2,6 +2,8 @@
 
 This is the active Vite/React storefront for the external ARKHEIA API. It is not the historical backend-hosted SPA. The production API default is `https://arkheia-cps-10.onrender.com`; `VITE_API_BASE_URL` can select another validated HTTPS origin (or HTTP on an explicit loopback host for isolated local testing). No server keys, Stripe secrets, or shared development identity belong in Vite variables.
 
+Set `VITE_API_BASE_URL` in the build environment before running Vite; it is embedded at build time. When unset, clearance telemetry, sandbox verification, and ClearCheck use the production default. Netlify builds can set this variable in the site's environment settings.
+
 ## Routes
 
 The app has explicit direct routes for `/clearcheck`, `/sandbox`, `/docs`, `/proof`, `/pilots`, `/portal`, `/orders`, `/industries/ai-governance`, and `/industries/devops`, alongside the existing risk, governance, verification, dashboard, developer, billing, and legal routes. `/sandbox` contains the isolated verifier and walkthrough, not duplicated Overview content. `/portal` and `/billing` use consumer owner APIs, not legacy enterprise billing. `/musicguard` and `/custos` have explicit permanent redirects to `/provenance` and `/custody`.
