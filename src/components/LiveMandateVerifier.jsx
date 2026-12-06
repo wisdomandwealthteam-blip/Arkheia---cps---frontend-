@@ -77,7 +77,7 @@ export default function LiveMandateVerifier() {
           <h3 id="walkthrough-video-heading" className="font-display text-sm font-semibold text-ink">
             Architecture &amp; Sandbox Walkthrough
           </h3>
-          <span className="font-display text-xs text-ink/50">Silent Demo · 60s Visual Flow</span>
+          <span className="font-display text-xs text-ink/50">Silent Demo · 48s Visual Flow</span>
         </div>
         <video
           src="/screen-20261205-132146.mp4"

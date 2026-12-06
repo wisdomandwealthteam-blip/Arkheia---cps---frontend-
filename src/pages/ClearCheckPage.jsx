@@ -6,7 +6,7 @@
 //   3. Locked/unlocked report via GET /api/clearcheck/report/{check_id},
 //      with 402/403 handled as an explicit Locked state and a Stripe
 //      checkout trigger via POST /api/clearcheck/checkout.
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import FormField from "../components/FormField";
 import ResultPanel from "../components/ResultPanel";
 import JurisdictionMeta from "../components/JurisdictionMeta";
@@ -51,7 +51,7 @@ const initialForm = () => ({
   report_date: new Date().toISOString().slice(0, 10),
 });
 
-export default function ClearCheckPage({ apiKey, initialCheckId, inputContext, trialSessionId }) {
+export default function ClearCheckPage({ initialCheckId, inputContext, onReportVerified }) {
   const [step, setStep] = useState(initialCheckId ? 3 : 1);
   const [form, setForm] = useState(initialForm);
   const [accounts, setAccounts] = useState([emptyAccount()]);
@@ -68,62 +68,56 @@ export default function ClearCheckPage({ apiKey, initialCheckId, inputContext, t
   const [reportError, setReportError] = useState(null);
   const [reportLoading, setReportLoading] = useState(false);
   const [unlockLoading, setUnlockLoading] = useState(false);
-
-  const setField = (field) => (value) =>
-    setForm((f) => ({ ...f, [field]: value }));
-
-  const setAccount = (index, field, value) =>
-    setAccounts((list) =>
-      list.map((a, i) => (i === index ? { ...a, [field]: value } : a))
-    );
-
-  const fetchReport = useCallback(
-    async (id) => {
-      setReportLoading(true);
-      setReport(null);
-      setReportError(null);
-      setLocked(null);
-      try {
-        let res;
-        if (trialSessionId) {
-          const response = await fetch(
-            `https://arkheia-cps-10.onrender.com/api/clearcheck/report/${encodeURIComponent(id)}?session_id=${encodeURIComponent(trialSessionId)}`,
-            { headers: { "X-API-Key": apiKey }, cache: "no-store" }
-          );
-          res = await response.json();
-          if (!response.ok) {
-            const error = new Error(typeof res.detail === "string" ? res.detail : "Unable to retrieve the report.");
-            error.status = response.status;
-            throw error;
-          }
-        } else {
-          res = await api.clearCheckReport(id, apiKey);
-        }
-        setReport(res);
-      } catch (err) {
-        if (err.status === 402 || err.status === 403) {
-          setLocked({ unlock_required: true, message: err.message });
-        } else {
-          setReportError(err);
-        }
-      } finally {
-        setReportLoading(false);
-      }
-    },
-    [apiKey, trialSessionId]
-  );
-
-  // Arriving back from Stripe (?check_id=...) jumps straight to step 3.
+  const [checkoutError, setCheckoutError] = useState(null);
+  const mounted = useRef(false);
+  const requests = useRef({ preview: null, report: null, checkout: null });
+  const verified = useRef(onReportVerified); verified.current = onReportVerified;
   useEffect(() => {
-    if (initialCheckId) fetchReport(initialCheckId);
-  }, [initialCheckId, fetchReport]);
+    mounted.current = true;
+    return () => { mounted.current = false; invalidate(); };
+  }, []);
+  function invalidate() {
+    for (const key of Object.keys(requests.current)) {
+      requests.current[key]?.abort(); requests.current[key] = null;
+    }
+    if (mounted.current) { setPreviewLoading(false); setReportLoading(false); setUnlockLoading(false); }
+  }
+  function begin(kind) {
+    requests.current[kind]?.abort();
+    const controller = new AbortController(); requests.current[kind] = controller;
+    return { controller, current: () => mounted.current && requests.current[kind] === controller && !controller.signal.aborted };
+  }
+  function edit() { invalidate(); setPreviewError(null); setCheckoutError(null); }
+  function changeStep(next) { invalidate(); setStep(next); }
+
+
+  const setField = (field) => (value) => { edit(); setForm((f) => ({ ...f, [field]: value })); };
+  const setAccount = (index, field, value) => {
+    edit(); setAccounts((list) => list.map((a, i) => i === index ? { ...a, [field]: value } : a));
+  };
+  const fetchReport = useCallback(async (id) => {
+    if (!mounted.current) return;
+    const { controller, current } = begin("report");
+    setReportLoading(true); setReport(null); setReportError(null); setLocked(null);
+    try {
+      const result = await api.clearCheckReport(id, { signal: controller.signal });
+      if (current()) { setReport(result); verified.current?.(result); }
+    } catch (err) {
+      if (current()) {
+        if (err.status === 402 || err.status === 403) setLocked({ unlock_required: true, message: err.message });
+        else setReportError(err);
+      }
+    } finally { if (current()) { setReportLoading(false); requests.current.report = null; } }
+  }, []);
+  // Keep the keyed return remount: a Stripe check_id opens the matching report step.
+  useEffect(() => { if (initialCheckId) fetchReport(initialCheckId); }, [initialCheckId, fetchReport]);
 
   function buildPayload() {
     return {
       consumer_name: form.consumer_name.trim(),
       consumer_email: form.consumer_email.trim() || null,
       ssn_last4: form.ssn_last4.length === 4 ? form.ssn_last4 : null,
-      jurisdiction: form.jurisdiction.trim() || "US",
+      jurisdiction: form.jurisdiction.trim().toUpperCase() || "US",
       report_date: form.report_date,
       accounts: accounts.map((a) => ({
         // local redaction: only the masked account number is transmitted
@@ -133,55 +127,47 @@ export default function ClearCheckPage({ apiKey, initialCheckId, inputContext, t
         date_opened: a.date_opened,
         date_closed: a.date_closed || null,
         date_of_last_activity: a.date_of_last_activity || null,
-        reported_balance: Number(a.reported_balance) || 0,
-        reported_past_due: Number(a.reported_past_due) || 0,
-        credit_limit: a.credit_limit === "" ? null : Number(a.credit_limit) || 0,
+        reported_balance: a.reported_balance === "" ? NaN : Number(a.reported_balance),
+        reported_past_due: a.reported_past_due === "" ? 0 : Number(a.reported_past_due),
+        credit_limit: a.credit_limit === "" ? null : Number(a.credit_limit),
       })),
     };
   }
 
   async function handlePreviewSubmit(e) {
     e.preventDefault();
-    setPreviewLoading(true);
-    setPreviewError(null);
+    if (!mounted.current || requests.current.preview) return;
+    const { controller, current } = begin("preview");
+    setPreviewLoading(true); setPreviewError(null);
     try {
-      const res = await api.clearCheckPreview(buildPayload(), apiKey);
-      setPreview(res);
-      setCheckId(res.check_id);
-      setReport(null);
-      setLocked(null);
-      setStep(2);
-    } catch (err) {
-      setPreviewError(err);
-    } finally {
-      setPreviewLoading(false);
-    }
+      const payload = buildPayload();
+      if (!/^[A-Z]{2}(?:-[A-Z0-9]{1,3})?$/.test(payload.jurisdiction) || payload.accounts.length > 100 ||
+          payload.accounts.some((a) => !Number.isFinite(a.reported_balance) || a.reported_balance < 0 || !Number.isFinite(a.reported_past_due) || a.reported_past_due < 0 || (a.credit_limit !== null && (!Number.isFinite(a.credit_limit) || a.credit_limit < 0)))) {
+        throw new Error("Use a valid jurisdiction code and finite, non-negative account amounts (up to 100 accounts).");
+      }
+      const result = await api.clearCheckPreview(payload, { signal: controller.signal });
+      if (current()) {
+        setPreview(result); setCheckId(result.check_id); setReport(null); setLocked(null); setCheckoutError(null); setStep(2);
+      }
+    } catch (err) { if (current()) setPreviewError(err); }
+    finally { if (current()) { setPreviewLoading(false); requests.current.preview = null; } }
   }
-
-  function handleViewReport() {
-    setStep(3);
-    fetchReport(checkId);
-  }
-
+  function handleViewReport() { changeStep(3); return fetchReport(checkId); }
   async function handleUnlock() {
-    setUnlockLoading(true);
-    setReportError(null);
+    if (!mounted.current || requests.current.checkout) return;
+    const { controller, current } = begin("checkout");
+    setUnlockLoading(true); setCheckoutError(null);
     try {
-      const { checkout_url } = await api.clearCheckCheckout(
-        checkId,
-        form.consumer_email.trim() || null,
-        apiKey
-      );
-      window.location.href = checkout_url;
-    } catch (err) {
-      setReportError(err);
-      setUnlockLoading(false);
-    }
+      const { checkout_url } = await api.clearCheckCheckout(checkId, form.consumer_email.trim() || null, { signal: controller.signal });
+      if (current()) window.location.assign(checkout_url);
+    } catch (err) { if (current()) setCheckoutError(err); }
+    finally { if (current()) { setUnlockLoading(false); requests.current.checkout = null; } }
   }
 
   return (
     <div className="space-y-8">
-      <Stepper current={step} onNavigate={(n) => n < step && setStep(n)} />
+      <h1 className="font-display text-2xl font-semibold text-ink">ClearCheck™ Account Consistency</h1>
+      <Stepper current={step} onNavigate={(n) => n < step && changeStep(n)} />
 
       {step === 1 && inputContext}
 
@@ -191,10 +177,8 @@ export default function ClearCheckPage({ apiKey, initialCheckId, inputContext, t
           setField={setField}
           accounts={accounts}
           setAccount={setAccount}
-          addAccount={() => setAccounts((l) => [...l, emptyAccount()])}
-          removeAccount={(i) =>
-            setAccounts((l) => l.filter((_, idx) => idx !== i))
-          }
+          addAccount={() => { if (accounts.length < 100) { edit(); setAccounts((l) => [...l, emptyAccount()]); } }}
+          removeAccount={(i) => { edit(); setAccounts((l) => l.filter((_, idx) => idx !== i)); }}
           onSubmit={handlePreviewSubmit}
           loading={previewLoading}
           error={previewError}
@@ -205,31 +189,32 @@ export default function ClearCheckPage({ apiKey, initialCheckId, inputContext, t
         <StepPreview
           preview={preview}
           form={form}
-          onBack={() => setStep(1)}
+          onBack={() => changeStep(1)}
           onViewReport={handleViewReport}
         />
       )}
 
       {step === 3 && (
         <StepReport
-          apiKey={apiKey}
           checkId={checkId}
           report={report}
           locked={locked}
           error={reportError}
+          checkoutError={checkoutError}
           loading={reportLoading}
           unlockLoading={unlockLoading}
           onUnlock={handleUnlock}
           onRefresh={() => checkId && fetchReport(checkId)}
           onRestart={() => {
-            setStep(1);
+            changeStep(1);
+            setCheckoutError(null);
             setPreview(null);
             setReport(null);
             setLocked(null);
             setReportError(null);
           }}
           hasPreview={Boolean(preview)}
-          onBackToPreview={() => setStep(2)}
+          onBackToPreview={() => changeStep(2)}
         />
       )}
     </div>
@@ -304,6 +289,8 @@ function StepInput({
             type="text"
             value={form.consumer_name}
             onChange={setField("consumer_name")}
+            maxLength={128}
+            autoComplete="name"
           />
           <FormField
             label="Email (optional)"
@@ -312,6 +299,8 @@ function StepInput({
             value={form.consumer_email}
             onChange={setField("consumer_email")}
             required={false}
+            maxLength={254}
+            autoComplete="email"
             hint="Sent to the service if provided; shortened only in the on-screen preview"
           />
           <FormField
@@ -321,6 +310,9 @@ function StepInput({
             value={form.ssn_last4}
             onChange={(v) => setField("ssn_last4")(v.replace(/\D/g, "").slice(0, 4))}
             required={false}
+            maxLength={4}
+            pattern="[0-9]{4}"
+            autoComplete="off"
             hint="The four digits you enter are sent to the service; do not enter your full SSN"
           />
           <div className="flex flex-col gap-1">
@@ -337,6 +329,8 @@ function StepInput({
               value={form.jurisdiction}
               onChange={(e) => setField("jurisdiction")(e.target.value)}
               required
+              maxLength={6}
+              pattern="[A-Z]{2}(-[A-Z0-9]{1,3})?"
               className="focus-ring rounded border border-ink/15 bg-white px-3 py-2 text-sm text-ink"
             />
             <datalist id="jurisdiction-options">
@@ -596,7 +590,7 @@ function StepPreview({ preview, form, onBack, onViewReport }) {
               Account Consistency Preview
             </p>
             <p className="mt-0.5 break-all font-display text-[11px] text-ink/35">
-              SHA-256-derived Check ID: {preview.check_id}
+              Private Check ID: {preview.check_id}
             </p>
           </div>
           {preview.unlock_required && (
@@ -681,13 +675,13 @@ function StepPreview({ preview, form, onBack, onViewReport }) {
 /* ---------- step 3: locked / unlocked report ---------- */
 
 function StepReport({
-  apiKey,
   checkId,
   report,
   locked,
   error,
   loading,
   unlockLoading,
+  checkoutError,
   onUnlock,
   onRefresh,
   onRestart,
@@ -737,6 +731,7 @@ function StepReport({
             A one-time payment unlocks the full deterministic findings
             breakdown for this check.
           </p>
+          {checkoutError && <p role="alert" className="mt-4 rounded border border-risk-high/30 bg-risk-high/5 p-3 text-sm text-risk-high">{checkoutError.message} Retry checkout or check access again.</p>}
           <div className="mt-5 flex flex-wrap gap-3">
             <button
               onClick={onUnlock}
@@ -762,7 +757,7 @@ function StepReport({
         />
       )}
 
-      <ContinuousVerificationAccess apiKey={apiKey} />
+      <ContinuousVerificationAccess />
 
       <div className="flex flex-wrap gap-3">
         {hasPreview && (
@@ -784,32 +779,22 @@ function StepReport({
   );
 }
 
-function ContinuousVerificationAccess({ apiKey }) {
+export function ContinuousVerificationAccess() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  const mounted = useRef(false);
+  const active = useRef(null);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; active.current?.abort(); }; }, []);
   async function activateTrial() {
-    setLoading(true);
-    setError(null);
+    if (!mounted.current || active.current) return;
+    const controller = new AbortController(); active.current = controller;
+    setLoading(true); setError(null);
     try {
-      const response = await fetch("https://arkheia-cps-10.onrender.com/api/clearcheck/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-API-Key": apiKey },
-        body: JSON.stringify({ plan: "trial_7d" }),
-      });
-      const session = await response.json();
-      if (!response.ok) {
-        throw new Error(typeof session.detail === "string" ? session.detail : "Trial checkout is temporarily unavailable. Please try again.");
-      }
-      const checkoutUrl = session.url || session.checkout_url;
-      if (!checkoutUrl || new URL(checkoutUrl).origin !== "https://checkout.stripe.com") {
-        throw new Error("A valid Stripe checkout link was not returned. Please try again.");
-      }
-      window.location.assign(checkoutUrl);
-    } catch (err) {
-      setError(err.message || "Unable to start trial checkout. Please try again.");
-      setLoading(false);
-    }
+      const { checkout_url } = await api.clearCheckTrialCheckout({ signal: controller.signal });
+      if (mounted.current && !controller.signal.aborted) window.location.assign(checkout_url);
+    } catch (err) { if (mounted.current && !controller.signal.aborted) setError(err.message); }
+    finally { if (mounted.current && active.current === controller) { active.current = null; setLoading(false); } }
   }
 
   return (
@@ -829,7 +814,7 @@ function ContinuousVerificationAccess({ apiKey }) {
           <li><strong className="text-ink">Browser-Side Account Masking:</strong> The account-number value is masked before submission. Other entered consumer and account details are sent to the service.</li>
           <li><strong className="text-ink">Fixed Consistency Rules:</strong> Dates, balances, and account statuses are compared using the implemented rules, not a legal opinion or credit-repair assessment.</li>
           <li><strong className="text-ink">Preview &amp; Report:</strong> Preview the finding count and summary, then retrieve the full findings when access is unlocked.</li>
-          <li><strong className="text-ink">SHA-256-Derived Check ID:</strong> The <code>chk_...</code> identifier is derived from the submitted payload, not a digital signature or signed receipt.</li>
+          <li><strong className="text-ink">Private Check ID:</strong> The random <code>chk_...</code> record identifier is owner-bound, not a digital signature or signed receipt. A content digest is used only for internal owner-scoped deduplication.</li>
         </ol>
       </div>
       {error && <p role="alert" className="text-sm text-risk-high">{error}</p>}

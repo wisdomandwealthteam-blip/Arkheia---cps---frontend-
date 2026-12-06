@@ -7,10 +7,11 @@ export default function ApiKeyInput({ value, onChange }) {
       </label>
       <input
         id="api-key"
-        type="text"
+        type="password"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="demo-key-local-dev"
+        placeholder="Provisioned enterprise identity"
+        autoComplete="off"
         className="focus-ring w-48 rounded border border-ink/15 bg-white px-2 py-1 font-display text-xs text-ink placeholder:text-ink/30"
       />
     </div>

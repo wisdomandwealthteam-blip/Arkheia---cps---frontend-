@@ -90,7 +90,7 @@ function ClearCheckReport({ report }) {
             ClearCheck™ Deterministic Account Consistency Report
           </p>
           <p className="mt-0.5 break-all font-display text-[11px] text-ink/35">
-            SHA-256-derived Check ID: {report.check_id}
+            private Check ID: {report.check_id}
           </p>
         </div>
         <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-risk-low/30 bg-risk-low/10 px-3 py-1 font-display text-xs font-medium uppercase tracking-wide text-risk-low">

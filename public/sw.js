@@ -1,80 +1,29 @@
-/* ARKHEIA DVE™ offline-shell service worker.
- *
- * Caches the static app shell ONLY. Verification traffic — /api/*, /risk/*,
- * and /health — is NEVER cached or intercepted, so every ClearCheck™ and
- * RiskCheck™ call is strictly live and deterministic.
- */
-const CACHE_NAME = "arkheia-dve-shell-v1";
-
-const SHELL_ASSETS = [
-  "/",
-  "/index.html",
-  "/manifest.webmanifest",
-  "/icon.svg",
-  "/icon-maskable.svg",
-];
-
-// Paths that must always hit the network — never cached, never intercepted.
-const NETWORK_ONLY_PREFIXES = ["/api/", "/risk/", "/health"];
-
+/* Static shell only. Private/API requests and partial media always use the network. */
+const CACHE_NAME = "arkheia-dve-shell-v2";
+const SHELL_ASSETS = ["/", "/index.html", "/manifest.webmanifest", "/icon.svg", "/icon-maskable.svg"];
+const NETWORK_ONLY_PREFIXES = ["/api/", "/risk/", "/billing/", "/health", "/ready"];
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(SHELL_ASSETS))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS)).then(() => self.skipWaiting()));
 });
-
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-      )
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
-
 self.addEventListener("fetch", (event) => {
   const request = event.request;
-  if (request.method !== "GET") return;
-
+  if (request.method !== "GET" || request.headers.has("Range") || request.headers.has("Authorization") || request.destination === "video" || request.destination === "audio") return;
   const url = new URL(request.url);
-
-  // Never intercept cross-origin requests (e.g. the CPS backend or fonts).
-  if (url.origin !== self.location.origin) return;
-
-  // Never intercept verification/API traffic — stays strictly live.
-  if (NETWORK_ONLY_PREFIXES.some((p) => url.pathname.startsWith(p))) return;
-
-  // Navigations: network-first with cached shell fallback for offline.
+  if (url.origin !== self.location.origin || url.search || NETWORK_ONLY_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) return;
+  // No navigation responses are cached: a 404/private return must never poison Overview.
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put("/", copy));
-          return response;
-        })
-        .catch(() => caches.match("/"))
-    );
+    event.respondWith(fetch(request).catch(() => caches.match("/index.html")));
     return;
   }
-
-  // Static assets: cache-first, populate on miss (hashed Vite assets are
-  // immutable, so this is safe).
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request).then((response) => {
-        if (response.ok && (response.type === "basic" || response.type === "default")) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-        }
-        return response;
-      });
-    })
-  );
+  // Only known shell assets and immutable Vite build assets are cache candidates.
+  if (!SHELL_ASSETS.includes(url.pathname) && !url.pathname.startsWith("/assets/")) return;
+  event.respondWith(caches.match(request).then((cached) => cached || fetch(request).then((response) => {
+    if (response.status === 200 && !response.headers.has("Content-Range") && (response.type === "basic" || response.type === "default")) {
+      event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone())).catch(() => {}));
+    }
+    return response;
+  })));
 });

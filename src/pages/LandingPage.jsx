@@ -51,7 +51,7 @@ const BUYER_ROI_CARDS = [
   },
   {
     title: "Tamper-Evident Audit Receipts",
-    body: "Every verification returns a deterministic SHA-256 receipt (chk_... or signed mandate) for instant compliance proof—eliminating manual post-incident log reconstruction.",
+    body: "Mandate verification returns signed, hash-chained decision receipts for integration review. ClearCheck instead returns an owner-bound record ID and informational findings, not a signed receipt or compliance certification.",
     metric: "INSTANT PROOF",
   },
   {
@@ -140,12 +140,12 @@ const VALUE_CARDS = [
     body: "Enter account dates, balances, and statuses. ClearCheck compares those values using the implemented timeline, balance, and status-consistency rules; it does not generate a legal opinion.",
   },
   {
-    title: "A SHA-256-Derived Check ID",
-    body: "Each submission receives a content-derived Check ID and a finding summary. Unlock access to view the full rule findings. The ID is a hash-based identifier, not a cryptographic signature.",
+    title: "A Private Check ID",
+    body: "Each submission receives a random, owner-bound Check ID and a finding summary. Unlock access to view the full rule findings. The ID identifies a private record; it is not a cryptographic signature.",
   },
 ];
 
-export default function LandingPage({ onEnter, apiKey, trialSessionId }) {
+export default function LandingPage({ onEnter }) {
   const products = [
     {
       name: "ClearCheck™",
@@ -206,7 +206,7 @@ export default function LandingPage({ onEnter, apiKey, trialSessionId }) {
               ClearCheck™ — Account Consistency Verification
             </p>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-ink/70">
-              Enter account dates, balances, and statuses. ClearCheck™ masks account numbers in your browser before submission, runs fixed timeline, balance, and status-consistency checks, and returns findings with a SHA-256-derived Check ID.
+              Enter account dates, balances, and statuses. ClearCheck™ masks account numbers in your browser before submission, runs fixed timeline, balance, and status-consistency checks, and returns findings with a private Check ID.
             </p>
             <div className="mt-6 text-left">
               <ClearCheckScopeNotice privacy />
@@ -304,7 +304,7 @@ export default function LandingPage({ onEnter, apiKey, trialSessionId }) {
           If an entered account has a reported balance of $500 and a past-due amount of $700, the implemented balance comparison flags that inconsistency. This is an example of a rule, not a customer result or a legal conclusion.
         </p>
         <p className="mt-5 rounded border border-signal/20 bg-signal/5 p-4 text-sm leading-relaxed text-ink/80">
-          The finding code is <code className="break-all font-semibold text-signal">PAST_DUE_EXCEEDS_BALANCE</code>. The check returns a finding summary and a hash-derived <code>chk_...</code> Check ID; it does not issue a cryptographic signature or block a financial transaction.
+          The finding code is <code className="break-all font-semibold text-signal">PAST_DUE_EXCEEDS_BALANCE</code>. The check returns a finding summary and a random owner-bound <code>chk_...</code> Check ID; it does not issue a cryptographic signature or block a financial transaction.
         </p>
       </section>
 
@@ -324,7 +324,7 @@ export default function LandingPage({ onEnter, apiKey, trialSessionId }) {
         <p className="mb-6 max-w-xl text-sm text-ink/55">
           Three steps: enter account details, review the consistency preview, and retrieve the full findings when access is unlocked. Browser-side masking applies to account numbers, not every field.
         </p>
-        <ClearCheckPage apiKey={apiKey} trialSessionId={trialSessionId} inputContext={<InstitutionalGateSelector />} />
+        <ClearCheckPage inputContext={<InstitutionalGateSelector />} />
       </section>
 
       <section

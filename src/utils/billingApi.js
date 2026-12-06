@@ -1,39 +1,15 @@
-// src/utils/billingApi.js
-import { API_BASE_URL } from "./apiClient";
-
-async function billingRequest(path, { method = "GET", body, apiKey } = {}) {
-  const headers = { "Content-Type": "application/json" };
-  if (apiKey) headers["X-API-Key"] = apiKey;
-
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    method,
-    headers,
-    body: body ? JSON.stringify(body) : undefined,
-  });
-
-  const data = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    const err = new Error(data?.detail || `Request failed (${response.status})`);
-    err.status = response.status;
-    throw err;
-  }
-  return data;
+// Enterprise-only integration client; consumer billing uses api.clearCheck* owner methods.
+import { request, ApiError } from "./httpClient.js";
+import { stripeRedirect } from "./ownerSession.js";
+function enterprise(path, options) {
+  if (typeof options.apiKey !== "string" || !options.apiKey.trim()) throw new ApiError("Enterprise billing requires a separately provisioned server-side identity. Use the customer Portal for ClearCheck purchases.", 401);
+  return request(path, options);
 }
-
 export const billingApi = {
-  getStatus: (apiKey) => billingRequest("/billing/status", { apiKey }),
-
-  createCheckoutSession: (tier, apiKey, customerEmail) =>
-    billingRequest("/billing/create-checkout-session", {
-      method: "POST",
-      apiKey,
-      body: { tier, customer_email: customerEmail || null },
-    }),
-
-  createPortalSession: (apiKey) =>
-    billingRequest("/billing/create-portal-session", {
-      method: "POST",
-      apiKey,
-    }),
+  getStatus: (apiKey) => enterprise("/billing/status", { apiKey, validate(data) {
+    if (typeof data.display_name !== "string" || !Array.isArray(data.allowed_modules) || !data.allowed_modules.every((m) => typeof m === "string") || !Number.isFinite(data.rate_limit_per_minute)) throw new ApiError("Invalid enterprise billing response.", 0, "invalid_response");
+    return data;
+  } }),
+  createCheckoutSession: (tier, apiKey, customerEmail) => enterprise("/billing/create-checkout-session", { method: "POST", apiKey, body: { tier, customer_email: customerEmail || null }, validate: (data) => ({ checkout_url: stripeRedirect(data) }) }),
+  createPortalSession: (apiKey) => enterprise("/billing/create-portal-session", { method: "POST", apiKey, body: {}, validate: (data) => ({ portal_url: stripeRedirect(data, "portal") }) }),
 };

@@ -124,6 +124,10 @@ test("Netlify publishes the Vite static build while retaining the existing SPA r
   const config = await read("netlify.toml");
   assert.match(config, /\[build\][\s\S]*command = "npm run build"[\s\S]*publish = "dist"/);
   assert.match(config, /VITE_API_BASE_URL = "https:\/\/arkheia-cps-10\.onrender\.com"/);
-  assert.equal(await read("public/_redirects"), "/*    /index.html   200\n");
+  const redirects = await read("public/_redirects");
+  assert.match(redirects, /^\/sandbox \/index\.html 200$/m);
+  assert.match(redirects, /^\/docs \/index\.html 200$/m);
+  assert.match(redirects, /^\/\* \/404\.html 404$/m);
+  assert.doesNotMatch(redirects, /^\/\*\s+\/index\.html\s+200$/m);
   assert.equal(JSON.parse(await read("package.json")).scripts.build, "vite build");
 });

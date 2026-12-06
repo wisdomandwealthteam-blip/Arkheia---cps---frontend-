@@ -5,9 +5,15 @@
 [build.environment]
   VITE_API_BASE_URL = "https://arkheia-cps-10.onrender.com"
 
-# SPA navigation is preserved by public/_redirects, copied to dist by Vite.
+# Explicit supported routes and a genuine 404 are defined in public/_redirects.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Referrer-Policy = "no-referrer"
+    X-Content-Type-Options = "nosniff"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
 
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"

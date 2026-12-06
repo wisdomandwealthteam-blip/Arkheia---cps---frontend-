@@ -5,17 +5,23 @@ import { button, componentHarness, expand, loadComponents, mockBrowser, text, wa
 import { maskAccountNumber } from "../src/utils/redaction.js";
 
 const {
-  App, LandingPage, ClearCheckPage, InstitutionalGateSelector,
+  App, LandingPage, ClearCheckPage, ContinuousVerificationAccess, InstitutionalGateSelector,
   ClearCheckScopeNotice, ClearCheckReportNotice, ClearCheckFooterNotice,
   SCOPE_NOTICE, PRIVACY_NOTICE, REPORT_NOTICE, CHECK_ID_NOTICE, TERMS_NOTICE,
   API_BASE_URL,
 } = await loadComponents(`
   export { default as LandingPage, InstitutionalGateSelector } from "./src/pages/LandingPage.jsx";
-  export { default as ClearCheckPage } from "./src/pages/ClearCheckPage.jsx";
+  export { default as ClearCheckPage, ContinuousVerificationAccess } from "./src/pages/ClearCheckPage.jsx";
   export { default as ResultPanel } from "./src/components/ResultPanel.jsx";
   export * from "./src/components/ClearCheckDisclosures.jsx";
 `);
 
+function ownerBrowser(path = "/") {
+  const browser = mockBrowser(path);
+  browser.localStorage.setItem("arkheia_clearcheck_owner_v1", "fixture_owner_" + "a".repeat(40));
+  return browser;
+}
+test.beforeEach(() => { globalThis.window = ownerBrowser(); });
 const checkId = `chk_${"a".repeat(64)}`;
 const preview = {
   check_id: checkId, findings_count: 1, jurisdiction: "US",
@@ -82,7 +88,7 @@ test("hero describes entered accounts and places the disclosure before its prima
   const value = text(tree);
   assert.match(value, /Catch Inconsistent Account Dates, Balances, and Statuses/);
   assert.match(value, /Enter account dates, balances, and statuses/);
-  assert.match(value, /SHA-256-derived Check ID/);
+  assert.match(value, /private Check ID/);
   assert.ok(value.indexOf(SCOPE_NOTICE) < value.indexOf("Run Free Consistency Preview"));
   assert.ok(button(tree, "Run Free Consistency Preview"));
   for (const claim of ["272 / 272", "100%", "Cryptographically signed audit receipt", "Certify borrower packets", "zero mathematical or statutory defects", "signed GATE: HOLD", "Before You Sign"]) assert.equal(value.includes(claim), false, claim);
@@ -157,7 +163,7 @@ test("actual ClearCheck handler still sends masked accounts and unchanged consum
   assert.equal(payload.ssn_last4, "1234");
   assert.equal(payload.report_date, "2026-11-30");
   assert.ok(text(tree).includes(PRIVACY_NOTICE) === false);
-  assert.ok(text(tree).includes("SHA-256-derived Check ID:"));
+  assert.ok(text(tree).includes("Private Check ID:"));
   assertScope(text(tree));
   harness.unmount();
 });
@@ -184,7 +190,7 @@ test("preview contains the report limits and original backend summary", async ()
 
 for (const status of [402, 403]) {
   test(`report HTTP ${status} stays locked and preserves the existing single-report Stripe checkout action`, async () => {
-    globalThis.window = mockBrowser("/");
+    globalThis.window = ownerBrowser("/");
     const calls = [];
     globalThis.fetch = async (url, options) => {
       calls.push({ url, options });
@@ -203,6 +209,8 @@ for (const status of [402, 403]) {
     assert.equal(calls.at(-1).url, `${API_BASE_URL}/api/clearcheck/checkout`);
     assert.deepEqual(JSON.parse(calls.at(-1).options.body), { check_id: checkId, customer_email: null });
     assert.equal(window.location.href, "https://checkout.stripe.com/c/pay/fixture");
+    assert.match(calls.at(-1).options.headers.Authorization, /^Bearer /);
+    assert.equal(calls.at(-1).options.headers["X-API-Key"], undefined);
     harness.unmount();
   });
 }
@@ -219,41 +227,33 @@ for (const count of [0, 1]) {
     assert.match(value, count ? /HOLD — Account Discrepancies Flagged/ : /NO FINDINGS — Configured Consistency Checks Passed/);
     assert.equal(value.includes("CLEAN FILE"), false);
     assert.equal(value.includes("Safe to Sign"), false);
-    assert.ok(value.includes("SHA-256-derived Check ID:"));
+    assert.ok(value.includes("Private Check ID:"));
     harness.unmount();
   });
 }
 
-test("trial checkout still sends trial_7d and accepts only a Stripe checkout origin", async () => {
-  globalThis.window = mockBrowser("/");
+test("trial checkout sends trial_7d without a dummy preview, owner Bearer and exact Stripe origin", async () => {
+  globalThis.window = ownerBrowser();
   let assigned;
   window.location.assign = (url) => { assigned = url; };
   const calls = [];
-  globalThis.fetch = async (url, options) => {
-    calls.push({ url, options });
-    if (url.endsWith("/preview")) return response(preview);
-    if (url.includes("/report/")) return response(report());
-    return response({ url: "https://checkout.stripe.com/c/pay/trial-fixture" });
-  };
-  const harness = page();
-  button(await submitPreview(harness), "View full report →").props.onClick();
-  await new Promise((done) => setImmediate(done));
-  const tree = view(harness);
+  globalThis.fetch = async (url, options) => { calls.push({ url, options }); return response({ url: "https://checkout.stripe.com/c/pay/trial-fixture" }); };
+  const harness = componentHarness(ContinuousVerificationAccess);
+  let tree = view(harness);
   assert.ok(text(tree).indexOf(SCOPE_NOTICE) < text(tree).indexOf("Open 7-Day Access Checkout →"));
   await button(tree, "Open 7-Day Access Checkout →").props.onClick();
-  assert.equal(calls.at(-1).url, "https://arkheia-cps-10.onrender.com/api/clearcheck/checkout");
-  assert.deepEqual(JSON.parse(calls.at(-1).options.body), { plan: "trial_7d" });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, `${API_BASE_URL}/api/clearcheck/checkout`);
+  assert.deepEqual(JSON.parse(calls[0].options.body), { plan: "trial_7d" });
+  assert.match(calls[0].options.headers.Authorization, /^Bearer /);
+  assert.equal(calls[0].options.headers["X-API-Key"], undefined);
   assert.equal(assigned, "https://checkout.stripe.com/c/pay/trial-fixture");
-  harness.unmount();
-  globalThis.fetch = async (url) => response(url.endsWith("/preview") ? preview : url.includes("/report/") ? report() : { url: "https://example.test/not-stripe" });
-  const rejectedHarness = page();
-  button(await submitPreview(rejectedHarness), "View full report →").props.onClick();
-  await new Promise((done) => setImmediate(done));
+  globalThis.fetch = async () => response({ url: "https://example.test/not-stripe" });
   assigned = undefined;
-  await button(view(rejectedHarness), "Open 7-Day Access Checkout →").props.onClick();
+  await button(view(harness), "Open 7-Day Access Checkout →").props.onClick();
   assert.equal(assigned, undefined);
-  assert.match(text(view(rejectedHarness)), /valid Stripe checkout link was not returned/);
-  rejectedHarness.unmount();
+  assert.match(text(view(harness)), /valid Stripe checkout link was not returned/);
+  harness.unmount();
 });
 
 test("report network failure does not invent a cleared result and retains the disclosure", async () => {
@@ -273,7 +273,7 @@ test("report network failure does not invent a cleared result and retains the di
 
 test("App renders the concise legal footer across product and legal views", () => {
   for (const url of ["/", "/?tab=clearcheck", "/?tab=billing", "/privacy", "/terms"]) {
-    globalThis.window = mockBrowser(url);
+    globalThis.window = ownerBrowser(url);
     const harness = componentHarness(App);
     const tree = view(harness);
     const footer = walk(tree, (node) => node.type === "footer");

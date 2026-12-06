@@ -64,7 +64,7 @@ test("existing trial/check/checkout return precedence is preserved", () => {
 test("navigation preserves unrelated query/hash and returns from governance to root", () => {
   const location = new URL("/governance?campaign=one#details", "https://test");
   assert.equal(tabUrl(location, "home"), "/?campaign=one#details");
-  assert.equal(tabUrl(location, "auto"), "/?campaign=one&tab=auto#details");
+  assert.equal(tabUrl(location, "auto"), "/auto?campaign=one#details");
   assert.equal(tabUrl(location, "governance"), "/governance?campaign=one#details");
   assert.throws(() => tabUrl(location, "invalid"));
 });
@@ -77,7 +77,8 @@ test("history pushes once per route and back/forward restores the tab without du
   syncTabHistory(browser, "governance");
   assert.equal(browser.history.length, 2);
   syncTabHistory(browser, "billing");
-  assert.equal(browser.location.search, "?campaign=one&tab=billing");
+  assert.equal(browser.location.search, "?campaign=one");
+  assert.equal(browser.location.pathname, "/billing");
   browser.history.back();
   assert.equal(tabFromLocation(browser.location), "governance");
   browser.history.back();

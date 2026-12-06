@@ -15,17 +15,17 @@ const initialState = {
 
 export default function HousingRiskPage({ apiKey, onResult }) {
   const [form, setForm] = useState(initialState);
-  const { data, error, loading, run } = useApiCall((contract) =>
+  const { data, error, loading, run, reset } = useApiCall((contract) =>
     api.evaluateHousing(contract, apiKey)
   );
 
-  const set = (field) => (value) => setForm((f) => ({ ...f, [field]: value }));
+  const set = (field) => (value) => { reset(); setForm((f) => ({ ...f, [field]: value })); };
 
   async function handleSubmit(e) {
     e.preventDefault();
     try {
       const result = await run(form);
-      onResult?.({ type: "housing", input: form, output: result });
+      if (result) onResult?.({ type: "housing", input: form, output: result });
     } catch {
       // error state already captured
     }

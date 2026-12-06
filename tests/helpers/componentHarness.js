@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-export async function loadComponents(extraExports = "") {
+export async function loadComponents(extraExports = "", apiOrigin = "https://governance.test") {
   const result = await build({
     stdin: {
       contents: 'export { default as App } from "./src/App.jsx"; export { default as GovernanceCheckPage } from "./src/pages/GovernanceCheckPage.jsx"; export { api, API_BASE_URL } from "./src/utils/apiClient.js";' + extraExports,
@@ -16,7 +16,7 @@ export async function loadComponents(extraExports = "") {
     write: false,
     format: "esm",
     jsx: "automatic",
-    define: { "import.meta.env.VITE_API_BASE_URL": '"https://governance.test"' },
+    define: { "import.meta.env.VITE_API_BASE_URL": JSON.stringify(apiOrigin) },
     plugins: [{
       name: "node-component-hooks",
       setup(builder) {
@@ -24,7 +24,7 @@ export async function loadComponents(extraExports = "") {
         builder.onLoad({ filter: /.*/, namespace: "test-react" }, ({ path }) => ({
           contents: path === "react/jsx-runtime"
             ? 'export const Fragment = Symbol.for("test.fragment"); export function jsx(type, props, key) { return { type, props: props || {}, key }; } export const jsxs = jsx;'
-            : 'export const useState = (...args) => globalThis.__governanceHooks.useState(...args); export const useRef = (...args) => globalThis.__governanceHooks.useRef(...args); export const useEffect = (...args) => globalThis.__governanceHooks.useEffect(...args); export const useCallback = (fn) => fn;',
+            : 'export const useState = (...args) => globalThis.__governanceHooks.useState(...args); export const useRef = (...args) => globalThis.__governanceHooks.useRef(...args); export const useEffect = (...args) => globalThis.__governanceHooks.useEffect(...args); export const useCallback = (...args) => globalThis.__governanceHooks.useCallback(...args);',
         }));
       },
     }],
@@ -56,6 +56,12 @@ export function componentHarness(Component, props = {}) {
       const slot = index++;
       if (!(slot in slots)) slots[slot] = { current: initial };
       return slots[slot];
+    },
+    useCallback(fn, deps) {
+      const slot = index++;
+      const previous = slots[slot];
+      if (!previous || deps.some((value, i) => value !== previous.deps[i])) slots[slot] = { deps, fn };
+      return slots[slot].fn;
     },
     useEffect(fn, deps) {
       const slot = index++;
@@ -117,9 +123,10 @@ export function mockBrowser(start = "/") {
   const states = [{}];
   let position = 0;
   const listeners = new Map();
+  const storage = new Map();
   const browser = {
     location: urls[0],
-    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    localStorage: { getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, String(value)), removeItem: (key) => storage.delete(key) },
     addEventListener(name, listener) { listeners.set(name, listener); },
     removeEventListener(name, listener) { if (listeners.get(name) === listener) listeners.delete(name); },
     history: {
@@ -148,5 +155,6 @@ export function mockBrowser(start = "/") {
     clearTimeout,
     get listenerCount() { return listeners.size; },
   };
+  Object.defineProperty(urls[0], "assign", { value: (url) => { browser.location.href = url; }, configurable: true, writable: true });
   return browser;
 }

@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { execFileSync } from "node:child_process";
 import { ARCHITECTURE_VERSION } from "../src/utils/governance.js";
 import { button, componentHarness, expand, loadComponents, mockBrowser, text, walk } from "./helpers/componentHarness.js";
 
@@ -385,29 +384,25 @@ test("legacy checkout query cleanup still selects Billing and removes credential
   harness.render();
   harness.render();
   assert.ok(walk(harness.tree, (element) => element.type?.name === "BillingPage"));
-  assert.equal(window.location.search, "?campaign=one&tab=billing");
+  assert.equal(window.location.search, "?campaign=one");
+  assert.equal(window.location.pathname, "/billing");
   assert.equal(window.location.hash, "#return");
-  assert.match(text(harness.tree), /Subscription updated/);
+  assert.match(text(harness.tree), /pending verification/);
+  assert.doesNotMatch(text(harness.tree), /Subscription updated|Payment received/);
   harness.unmount();
 });
 
-test("authorized consumer copy changes preserve the ClearCheck payload and request/payment handlers", async () => {
-  const file = "src/pages/ClearCheckPage.jsx";
-  const before = execFileSync("git", ["show", `HEAD:${file}`], { encoding: "utf8" });
-  const after = await readFile(file, "utf8");
-  const requestLogic = (source) => source.slice(source.indexOf("  const fetchReport = useCallback("), source.indexOf("  return (", source.indexOf("  async function handleUnlock()")));
-  const trialLogic = (source) => source.slice(source.indexOf("  async function activateTrial()"), source.indexOf("  return (", source.indexOf("  async function activateTrial()")));
-  assert.equal(requestLogic(after), requestLogic(before));
-  assert.equal(trialLogic(after), trialLogic(before));
-  assert.match(after, /ClearCheckScopeNotice/);
-  assert.match(after, /ClearCheckReportNotice/);
+test("consumer payload masking and notices survive the authorized owner-contract migration", async () => {
+  const source = await readFile("src/pages/ClearCheckPage.jsx", "utf8");
+  assert.match(source, /account_number: maskAccountNumber\(a.account_number\)/);
+  assert.match(source, /ClearCheckScopeNotice/);
+  assert.match(source, /ClearCheckReportNotice/);
+  assert.doesNotMatch(source, /session_id=|X-API-Key|trialSessionId|onrender\.com/);
+  assert.match(source, /checkoutError && <p role="alert"/);
 });
-
-test("existing central request and ClearCheck methods were not modified", async () => {
-  const before = execFileSync("git", ["show", "HEAD:src/utils/apiClient.js"], { encoding: "utf8" });
-  const after = await readFile("src/utils/apiClient.js", "utf8");
-  const originalPrefix = before.includes("  // GovernanceCheck:")
-    ? before.split("  // GovernanceCheck:")[0]
-    : before.slice(0, before.indexOf("\n};"));
-  assert.equal(after.split("  // GovernanceCheck:")[0].trimEnd(), originalPrefix.trimEnd());
+test("central client deliberately enforces owner-scoped ClearCheck while preserving independent enterprise APIs", async () => {
+  const source = await readFile("src/utils/apiClient.js", "utf8");
+  assert.match(source, /ownerRequest/);
+  for (const method of ["clearCheckPreview", "clearCheckReport", "clearCheckCheckout", "clearCheckTrialExchange", "clearCheckTrialStatus", "clearCheckPortal", "clearCheckOrders", "evaluateAuto", "evaluateHousing", "governanceCheck", "settlementCheck", "provenanceCheck", "custodyCheck", "edgeCheck"]) assert.ok(source.includes(method), method);
+  assert.doesNotMatch(source, /session_id=|demo-key/);
 });

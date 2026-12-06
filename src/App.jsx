@@ -1,5 +1,4 @@
-// src/App.jsx
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import LandingPage, { InstitutionalGateSelector } from "./pages/LandingPage";
 import AutoRiskPage from "./pages/AutoRiskPage";
 import HousingRiskPage from "./pages/HousingRiskPage";
@@ -14,294 +13,143 @@ import CustodyCheckPage from "./pages/CustodyCheckPage";
 import EdgeVerifyPage from "./pages/EdgeVerifyPage";
 import PrivacyPage from "./pages/PrivacyPage";
 import TermsPage from "./pages/TermsPage";
+import OrdersPage from "./pages/OrdersPage";
+import { SandboxPage, DocsPage, ProofPage, PilotsPage, IndustryPage, NotFoundPage } from "./pages/PublicPages";
 import { captureGovernancePilot, syncTabHistory, tabFromLocation } from "./utils/navigation";
+import { readPaymentReturn, forgetPaymentSession } from "./utils/paymentReturn";
+import { api } from "./utils/apiClient";
 import LiveMandateVerifier from "./components/LiveMandateVerifier";
 
 const TABS = [
-  { id: "home", label: "Overview" },
-  { id: "auto", label: "Auto" },
-  { id: "housing", label: "Housing" },
-  { id: "clearcheck", label: "ClearCheck" },
-  { id: "governance", label: "GovernanceCheck" },
-  { id: "settlement", label: "SettlementCheck" },
-  { id: "provenance", label: "ProvenanceCheck" },
-  { id: "custody", label: "CustodyCheck" },
-  { id: "edge", label: "EdgeVerify" },
-  { id: "dashboard", label: "Dashboard" },
-  { id: "billing", label: "Billing" },
-  { id: "developer", label: "Developer" },
+  { id: "home", label: "Overview" }, { id: "auto", label: "Auto" }, { id: "housing", label: "Housing" },
+  { id: "clearcheck", label: "ClearCheck" }, { id: "governance", label: "GovernanceCheck" },
+  { id: "settlement", label: "SettlementCheck" }, { id: "provenance", label: "ProvenanceCheck" },
+  { id: "custody", label: "CustodyCheck" }, { id: "edge", label: "EdgeVerify" },
+  { id: "sandbox", label: "Sandbox" }, { id: "docs", label: "Docs" }, { id: "proof", label: "Proof" }, { id: "pilots", label: "Pilots" },
+  { id: "dashboard", label: "Dashboard" }, { id: "billing", label: "Billing" }, { id: "portal", label: "Portal" }, { id: "orders", label: "Orders" }, { id: "developer", label: "Developer" },
 ];
-
-const TRIAL_API = "https://arkheia-cps-10.onrender.com/api/clearcheck/trial";
-
-function readTrialSession() {
-  try {
-    return window.localStorage.getItem("clearcheck_trial_session_id") || null;
-  } catch {
-    return null;
-  }
+function initialTab(paymentReturn) {
+  const direct = tabFromLocation(window.location);
+  if (direct === "notfound") return direct;
+  if (paymentReturn.trial) return "billing";
+  if (paymentReturn.checkId) return "clearcheck";
+  if (paymentReturn.checkout) return "billing";
+  return direct;
 }
-
-function persistTrial(active, expiresAt, sessionId) {
-  try {
-    window.localStorage.setItem("trial_active", String(active));
-    if (sessionId) window.localStorage.setItem("clearcheck_trial_session_id", sessionId);
-    if (expiresAt) window.localStorage.setItem("clearcheck_trial_expires_at", String(expiresAt));
-    else window.localStorage.removeItem("clearcheck_trial_expires_at");
-  } catch {
-    // Storage may be unavailable in private browsing; verified in-memory state still works.
-  }
+function returnBanner(value) {
+  if (value.trial === "canceled" || value.checkout === "cancelled") return { type: "cancelled", message: "Checkout canceled — no new access is assumed. The service will verify current access." };
+  if (value.trial === "active" || value.checkout === "success") return { type: "pending", message: "Checkout returned — payment and access are pending verification. A return URL alone does not unlock access." };
+  return null;
 }
-
 export default function App() {
-  const [tab, setTab] = useState(() => tabFromLocation(window.location));
-  const [apiKey] = useState("demo-key-local-dev");
+  const [paymentReturn] = useState(() => readPaymentReturn(window));
+  const [tab, setTab] = useState(() => initialTab(paymentReturn));
   const [history, setHistory] = useState([]);
-  const [checkoutBanner, setCheckoutBanner] = useState(null);
-  const [clearCheckId, setClearCheckId] = useState(null);
-  // Neither the return query nor localStorage is an authorization source.
-  const [trialSessionId, setTrialSessionId] = useState(readTrialSession);
-  const [trialActive, setTrialActive] = useState(false);
-  const [trialExpiresAt, setTrialExpiresAt] = useState(null);
-  const [trialSyncError, setTrialSyncError] = useState(null);
-  const [trialRefresh, setTrialRefresh] = useState(0);
-  const [trialPortalLoading, setTrialPortalLoading] = useState(false);
-
+  const [checkoutBanner, setCheckoutBanner] = useState(() => returnBanner(paymentReturn));
+  const [clearCheckId, setClearCheckId] = useState(paymentReturn.checkId);
+  const [returnError, setReturnError] = useState(null);
+  const [accessRevision, setAccessRevision] = useState(0);
+  const currentTab = useRef(tab); currentTab.current = tab;
   const addToHistory = (entry) => setHistory((h) => [...h, entry]);
-
-  // Preserve existing single-report, subscription, and Customer Portal returns.
+  // No public development key or owner token is passed to product components.
+  useEffect(() => { syncTabHistory(window, tab, true); }, [tab]);
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const checkout = params.get("checkout");
-    const targetTab = params.get("tab");
-    const checkId = params.get("check_id");
-    const trial = params.get("trial");
-    const sessionId = params.get("session_id");
-
-    if (trial === "active") {
-      setTab("billing");
-      if (sessionId && /^cs_[A-Za-z0-9_]+$/.test(sessionId)) {
-        setTrialSessionId(sessionId);
-        persistTrial(false, null, sessionId);
-        setCheckoutBanner({ type: "pending", message: "Confirming your 7-day trial payment and access…" });
-      } else {
-        setCheckoutBanner({ type: "cancelled", message: "A valid checkout session is required to confirm trial access." });
-      }
-    } else if (trial === "canceled") {
-      setTab("billing");
-      setCheckoutBanner({ type: "cancelled", message: "Trial checkout canceled — no new access activated." });
-    } else if (checkId) {
-      setClearCheckId(checkId);
-      setTab("clearcheck");
-      if (checkout === "success") {
-        setCheckoutBanner({ type: "success", message: "Payment received — your ClearCheck report is unlocked below." });
-      } else if (checkout === "cancelled") {
-        setCheckoutBanner({ type: "cancelled", message: "Checkout cancelled — the report stays locked." });
-      }
-    } else if (checkout === "success") {
-      setCheckoutBanner({ type: "success", message: "Subscription updated — welcome aboard." });
-      setTab("billing");
-    } else if (checkout === "cancelled") {
-      setCheckoutBanner({ type: "cancelled", message: "Checkout cancelled — no changes made." });
-      setTab("billing");
-    } else if (targetTab === "billing" || targetTab === "clearcheck") {
-      setTab(targetTab);
-    }
-
-    if (checkout || targetTab || checkId || trial) {
-      // Preserve unrelated query parameters while removing checkout credentials.
-      ["checkout", "tab", "check_id", "trial", "session_id"].forEach((key) => params.delete(key));
-      const search = params.toString();
-      window.history.replaceState({}, "", `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`);
-    }
-  }, []);
-
-  // URL/history navigation is separate from payment and access verification.
-  useEffect(() => {
-    if (tab !== "privacy" && tab !== "terms") syncTabHistory(window, tab, true);
-  }, [tab]);
-
-  useEffect(() => {
-    const onPopState = () => setTab(tabFromLocation(window.location));
+    const onPopState = () => {
+      const value = readPaymentReturn(window);
+      const next = tabFromLocation(window.location);
+      currentTab.current = next;
+      setTab(next);
+      setCheckoutBanner(null);
+      setReturnError(null);
+      if (value.checkId) setClearCheckId(value.checkId);
+    };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
-
   function navigateTab(nextTab) {
-    syncTabHistory(window, nextTab);
-    setTab(nextTab);
+    if (nextTab === "clearcheck" && tab !== "clearcheck") setClearCheckId(null);
+    setCheckoutBanner(null);
+    setReturnError(null);
+    currentTab.current = nextTab;
+    syncTabHistory(window, nextTab); setTab(nextTab);
   }
-
   useEffect(() => {
-    if (!trialSessionId) return;
+    if (paymentReturn.trial !== "active" || !paymentReturn.sessionId) return;
     const controller = new AbortController();
-    let retryTimer;
-    let attempts = 0;
-    setTrialSyncError(null);
-
-    async function verifyTrial() {
+    async function exchange() {
       try {
-        const response = await fetch(`${TRIAL_API}/status?session_id=${encodeURIComponent(trialSessionId)}`, { signal: controller.signal });
-        if (!response.ok) throw new Error("Unable to confirm trial access. Check again from Billing.");
-        const result = await response.json();
-        if (controller.signal.aborted) return;
-        const expiresAt = Number(result.trial_expires_at);
-        const active = result.trial_active === true && Number.isFinite(expiresAt) && expiresAt > Date.now() / 1000;
-        setTrialActive(active);
-        setTrialExpiresAt(active ? expiresAt : null);
-        persistTrial(active, active ? expiresAt : null, trialSessionId);
-        if (active) {
-          setCheckoutBanner((banner) => banner?.type === "pending"
-            ? { type: "success", message: "Your 7-day ClearCheck™ trial access is active." }
-            : banner);
-        } else if (attempts < 4) {
-          // Stripe's signed webhook can arrive after the browser return.
-          attempts += 1;
-          retryTimer = window.setTimeout(verifyTrial, 1500);
-        } else {
-          setCheckoutBanner((banner) => banner?.type === "pending"
-            ? { type: "pending", message: "Trial access is not yet confirmed. If you just paid, check access again from Billing." }
-            : banner);
+        const result = await api.clearCheckTrialExchange(paymentReturn.sessionId, { signal: controller.signal });
+        if (!controller.signal.aborted) {
+          if (result.trial_active && ["billing", "portal"].includes(currentTab.current)) setCheckoutBanner({ type: "success", message: "The service confirmed that this browser's 7-day report access is active." });
+          setAccessRevision((n) => n + 1);
         }
-      } catch (err) {
-        if (controller.signal.aborted) return;
-        setTrialActive(false);
-        setTrialExpiresAt(null);
-        persistTrial(false, null, trialSessionId);
-        setTrialSyncError(err.message || "Unable to confirm trial access.");
+      } catch (error) {
+        if (!controller.signal.aborted && ["billing", "portal"].includes(currentTab.current)) setReturnError(error.message);
+      } finally {
+        if (!controller.signal.aborted) forgetPaymentSession(paymentReturn);
       }
     }
-
-    verifyTrial();
-    const onVisibility = () => {
-      if (document.visibilityState === "visible") verifyTrial();
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      controller.abort();
-      window.clearTimeout(retryTimer);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-  }, [trialSessionId, tab, trialRefresh]);
-
-  useEffect(() => {
-    if (!trialActive || !trialExpiresAt) return;
-    const timer = window.setTimeout(() => {
-      setTrialActive(false);
-      setTrialExpiresAt(null);
-      persistTrial(false, null, trialSessionId);
-    }, Math.max(0, trialExpiresAt * 1000 - Date.now()));
-    return () => window.clearTimeout(timer);
-  }, [trialActive, trialExpiresAt, trialSessionId]);
-
-  async function manageTrial() {
-    setTrialPortalLoading(true);
-    setTrialSyncError(null);
-    try {
-      const response = await fetch(`${TRIAL_API}/portal`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ session_id: trialSessionId }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(typeof result.detail === "string" ? result.detail : "Trial billing is temporarily unavailable.");
-      const portalUrl = result.url || result.portal_url;
-      if (!portalUrl || new URL(portalUrl).origin !== "https://billing.stripe.com") {
-        throw new Error("A valid Stripe billing link was not returned.");
-      }
-      window.location.assign(portalUrl);
-    } catch (err) {
-      setTrialSyncError(err.message || "Unable to open trial billing.");
-      setTrialPortalLoading(false);
+    exchange();
+    return () => controller.abort();
+  }, [paymentReturn]);
+  function verifiedReport() {
+    setCheckoutBanner((banner) => banner?.type === "pending" ? { type: "success", message: "The service confirmed access — your ClearCheck report is unlocked below." } : banner);
+  }
+  function verifiedTrial(status) {
+    if (status.trial_active && paymentReturn.trial === "active") {
+      setCheckoutBanner({ type: "success", message: "The service confirmed that this browser's 7-day report access is active." });
+      setReturnError(null);
+    } else if (!status.trial_active) {
+      setCheckoutBanner((banner) => banner?.type === "success" ? { type: "pending", message: "Current 7-day report access is not active. Check access status again if a payment is pending." } : banner);
     }
   }
-
   return (
     <div className="min-h-screen">
       <header className="border-b border-ink/10 bg-paper/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-6 py-4">
-          <button onClick={() => navigateTab("home")} className="focus-ring font-display text-sm font-semibold tracking-tight text-ink">
-            ARKHEIA DVE™
-          </button>
-          <nav className="hidden flex-wrap gap-1 sm:flex">
-            {TABS.map((t) => (
-              <button key={t.id} aria-current={tab === t.id ? "page" : undefined} onClick={() => navigateTab(t.id)} className={`focus-ring rounded px-3 py-1.5 font-display text-xs font-medium transition ${tab === t.id ? "bg-ink text-paper" : "text-ink/50 hover:bg-ink/5 hover:text-ink"}`}>
-                {t.label}
-              </button>
-            ))}
+          <button onClick={() => navigateTab("home")} className="focus-ring font-display text-sm font-semibold tracking-tight text-ink">ARKHEIA DVE™</button>
+          <nav className="hidden flex-wrap gap-1 sm:flex" aria-label="Products and resources">
+            {TABS.map((t) => <button key={t.id} aria-current={tab === t.id ? "page" : undefined} onClick={() => navigateTab(t.id)} className={`focus-ring rounded px-3 py-1.5 font-display text-xs font-medium transition ${tab === t.id ? "bg-ink text-paper" : "text-ink/50 hover:bg-ink/5 hover:text-ink"}`}>{t.label}</button>)}
           </nav>
-          <div className="flex items-center gap-4">
-            <span className="whitespace-nowrap font-display text-xs text-signal">Account Consistency Checks</span>
-          </div>
+          <span className="whitespace-nowrap font-display text-xs text-signal">Account Consistency Checks</span>
         </div>
-        <nav className="flex gap-1 overflow-x-auto border-t border-ink/5 px-6 py-2 sm:hidden">
-          {TABS.map((t) => (
-            <button key={t.id} aria-current={tab === t.id ? "page" : undefined} onClick={() => navigateTab(t.id)} className={`focus-ring shrink-0 rounded px-3 py-1 font-display text-xs font-medium ${tab === t.id ? "bg-ink text-paper" : "text-ink/50"}`}>
-              {t.label}
-            </button>
-          ))}
+        <nav className="flex gap-1 overflow-x-auto border-t border-ink/5 px-6 py-2 sm:hidden" aria-label="Mobile products and resources">
+          {TABS.map((t) => <button key={t.id} aria-current={tab === t.id ? "page" : undefined} onClick={() => navigateTab(t.id)} className={`focus-ring shrink-0 rounded px-3 py-1 font-display text-xs font-medium ${tab === t.id ? "bg-ink text-paper" : "text-ink/50"}`}>{t.label}</button>)}
         </nav>
       </header>
-
       <main className="mx-auto max-w-5xl px-6 py-10">
-        {checkoutBanner && (
-          <div role="status" className={`mb-6 rounded border px-4 py-3 text-sm ${checkoutBanner.type === "success" ? "border-risk-low/30 bg-risk-low/5 text-risk-low" : "border-ink/15 bg-ink/5 text-ink/70"}`}>
-            {checkoutBanner.message}
-          </div>
-        )}
-        {(tab === "dashboard" || tab === "billing") && trialActive && (
-          <span role="status" className="mb-6 inline-flex rounded-full border border-risk-low/30 bg-risk-low/10 px-3 py-1 font-display text-xs font-medium text-risk-low">
-            ● 7-Day Trial Active
-          </span>
-        )}
-        {tab === "billing" && trialSessionId && (
-          <div className="mb-6 space-y-3 rounded border border-ink/10 bg-white p-4">
-            <p className="font-display text-sm font-semibold text-ink">ClearCheck™ trial billing</p>
-            {trialActive && <p className="text-xs text-ink/55">Trial ends {new Date(trialExpiresAt * 1000).toLocaleString()}. Manage or cancel access below.</p>}
-            <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={manageTrial} disabled={trialPortalLoading} className="focus-ring rounded border border-ink/20 px-4 py-2 font-display text-xs text-ink disabled:opacity-50">
-                {trialPortalLoading ? "Opening billing..." : "Manage / cancel trial →"}
-              </button>
-              <button type="button" onClick={() => setTrialRefresh((value) => value + 1)} className="focus-ring rounded border border-ink/20 px-4 py-2 font-display text-xs text-ink">Check access status</button>
-            </div>
-            {trialSyncError && <p role="alert" className="text-xs text-risk-high">{trialSyncError}</p>}
-          </div>
-        )}
-
+        {checkoutBanner && <div role="status" className={`mb-6 rounded border px-4 py-3 text-sm ${checkoutBanner.type === "success" ? "border-risk-low/30 bg-risk-low/5 text-risk-low" : "border-ink/15 bg-ink/5 text-ink/70"}`}>{checkoutBanner.message}</div>}
+        {returnError && <div role="alert" className="mb-6 rounded border border-risk-high/30 bg-risk-high/5 p-4 text-sm text-risk-high">{returnError} Check access again in Billing. Do not clear browser storage.</div>}
         {tab === "privacy" && <PrivacyPage />}
         {tab === "terms" && <TermsPage />}
-        {tab === "home" && (
-          <div>
-            <div onClickCapture={(event) => captureGovernancePilot(event, navigateTab)}>
-              <LandingPage onEnter={navigateTab} apiKey={apiKey} trialSessionId={trialActive ? trialSessionId : null} />
-            </div>
-            <LiveMandateVerifier />
-          </div>
-        )}
-        {tab === "auto" && <AutoRiskPage apiKey={apiKey} onResult={addToHistory} />}
-        {tab === "housing" && <HousingRiskPage apiKey={apiKey} onResult={addToHistory} />}
-        {tab === "clearcheck" && <ClearCheckPage key={clearCheckId ?? "fresh"} apiKey={apiKey} initialCheckId={clearCheckId} inputContext={<InstitutionalGateSelector />} trialSessionId={trialActive ? trialSessionId : null} />}
-        {tab === "governance" && <GovernanceCheckPage apiKey={apiKey} />}
-        {tab === "settlement" && <SettlementCheckPage apiKey={apiKey} />}
-        {tab === "provenance" && <ProvenanceCheckPage apiKey={apiKey} />}
-        {tab === "custody" && <CustodyCheckPage apiKey={apiKey} />}
-        {tab === "edge" && <EdgeVerifyPage apiKey={apiKey} />}
+        {tab === "home" && <div><div onClickCapture={(event) => captureGovernancePilot(event, navigateTab)}><LandingPage onEnter={navigateTab} /></div><LiveMandateVerifier /></div>}
+        {tab === "auto" && <AutoRiskPage onResult={addToHistory} />}
+        {tab === "housing" && <HousingRiskPage onResult={addToHistory} />}
+        {tab === "clearcheck" && <ClearCheckPage key={clearCheckId ?? "fresh"} initialCheckId={clearCheckId} inputContext={<InstitutionalGateSelector />} onReportVerified={verifiedReport} />}
+        {tab === "governance" && <GovernanceCheckPage />}
+        {tab === "settlement" && <SettlementCheckPage />}
+        {tab === "provenance" && <ProvenanceCheckPage />}
+        {tab === "custody" && <CustodyCheckPage />}
+        {tab === "edge" && <EdgeVerifyPage />}
         {tab === "dashboard" && <DashboardPage history={history} />}
-        {tab === "billing" && <BillingPage apiKey={apiKey} />}
+        {tab === "billing" && <BillingPage refreshRevision={accessRevision} onVerified={verifiedTrial} pendingReturn={paymentReturn.trial === "active"} />}
+        {tab === "portal" && <BillingPage portalOnly refreshRevision={accessRevision} onVerified={verifiedTrial} />}
+        {tab === "orders" && <OrdersPage />}
         {tab === "developer" && <DeveloperPage history={history} />}
+        {tab === "sandbox" && <SandboxPage />}
+        {tab === "docs" && <DocsPage />}
+        {tab === "proof" && <ProofPage />}
+        {tab === "pilots" && <PilotsPage />}
+        {(tab === "ai-governance" || tab === "devops") && <IndustryPage key={tab} industry={tab} />}
+        {tab === "notfound" && <NotFoundPage />}
       </main>
-
       <footer className="border-t border-white/10 bg-[#0F1420] px-6 py-8 text-white">
         <div className="mx-auto flex max-w-5xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-white/60">© 2026 Aspects Media Group LLC</p>
-          <nav aria-label="Legal" className="flex gap-5 text-sm">
-            <a href="/privacy" className="focus-ring text-white/75 hover:text-white">Privacy</a>
-            <a href="/terms" className="focus-ring text-white/75 hover:text-white">Terms</a>
-          </nav>
+          <nav aria-label="Legal" className="flex gap-5 text-sm"><a href="/privacy" className="focus-ring text-white/75 hover:text-white">Privacy</a><a href="/terms" className="focus-ring text-white/75 hover:text-white">Terms</a></nav>
         </div>
-        <p className="mx-auto mt-4 max-w-5xl text-xs leading-relaxed text-white/55">
-          ClearCheck™ and ARKHEIA 7™ outputs are informational only and are not legal, financial, tax, or credit-repair advice.
-        </p>
+        <nav aria-label="Industries" className="mx-auto mt-4 flex max-w-5xl flex-wrap gap-5 text-sm"><a href="/industries/ai-governance" className="focus-ring text-white/75 hover:text-white">AI Governance</a><a href="/industries/devops" className="focus-ring text-white/75 hover:text-white">DevOps</a></nav>
+        <p className="mx-auto mt-4 max-w-5xl text-xs leading-relaxed text-white/55">ClearCheck™ and ARKHEIA 7™ outputs are informational only and are not legal, financial, tax, or credit-repair advice.</p>
       </footer>
     </div>
   );

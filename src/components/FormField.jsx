@@ -9,6 +9,9 @@ export default function FormField({
   max,
   step,
   hint,
+  maxLength,
+  pattern,
+  autoComplete,
   required = true,
 }) {
   return (
@@ -25,6 +28,9 @@ export default function FormField({
         max={max}
         step={step}
         required={required}
+        maxLength={maxLength}
+        pattern={pattern}
+        autoComplete={autoComplete}
         className="focus-ring rounded border border-ink/15 bg-white px-3 py-2 text-sm text-ink"
       />
       {hint && <p className="text-xs text-ink/45">{hint}</p>}

@@ -1,5 +1,6 @@
-// Dedicated clearance demo client; existing API-key and billing clients are unchanged.
-export const CLEARANCE_API_URL = "https://arkheia-cps-10.onrender.com";
+// Dedicated credential-free demo transport sharing the configured API origin.
+import { API_BASE_URL } from "./apiOrigin.js";
+export const CLEARANCE_API_URL = API_BASE_URL;
 export const DEMO_SCHEMA = "ARKHEIA/clearance/demo-verify/response/v1";
 export const DEMO_POLICY_VERSION = "arkheia.mandate-aegis/1.0.1";
 export const REQUEST_TIMEOUT_MS = 15000;

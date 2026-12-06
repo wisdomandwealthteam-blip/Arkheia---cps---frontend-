@@ -258,7 +258,7 @@ for (const [path, gate] of [
       assert.equal(tabFromLocation(location), gate);
       assert.equal(tabUrl(location, gate), `/${gate}?utm=x#proof`);
       assert.equal(tabUrl(location, "home"), "/?utm=x#proof");
-      assert.equal(tabUrl(location, "billing"), "/?utm=x&tab=billing#proof");
+      assert.equal(tabUrl(location, "billing"), "/billing?utm=x#proof");
       assert.equal(tabFromLocation(new URL(`${location.origin}${location.pathname}?trial=active`)), "billing");
       assert.equal(tabFromLocation(new URL(`${location.origin}${location.pathname}?check_id=cc_test`)), "clearcheck");
       assert.equal(tabFromLocation(new URL(`${location.origin}${location.pathname}?checkout=success`)), "billing");
@@ -267,7 +267,7 @@ for (const [path, gate] of [
 }
 
 test("unknown paths cannot resolve inherited alias keys", () => {
-  for (const path of ["__proto__", "constructor", "toString"]) assert.equal(tabFromLocation(new URL(`https://frontend.test/${path}`)), "home");
+  for (const path of ["__proto__", "constructor", "toString"]) assert.equal(tabFromLocation(new URL(`https://frontend.test/${path}`)), "notfound");
 });
 
 test("all four gates appear alongside existing navigation and support back/forward", async () => {

@@ -2,6 +2,26 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="referrer" content="no-referrer" />
+    <!-- Must precede every external resource, module, font, and analytics script. -->
+    <script id="payment-return-scrub">
+      (() => {
+        const params = new URLSearchParams(window.location.search);
+        const value = {
+          checkout: params.get("checkout"), trial: params.get("trial"),
+          checkId: params.get("check_id"), sessionId: params.get("session_id"), tab: params.get("tab")
+        };
+        Object.defineProperty(window, "__arkheiaPaymentReturn", { value, configurable: true });
+        if (["checkout", "trial", "check_id", "session_id"].some((key) => params.has(key))) {
+          ["checkout", "trial", "check_id", "session_id", "tab"].forEach((key) => params.delete(key));
+          const query = params.toString();
+          window.history.replaceState({}, "", window.location.pathname + (query ? "?" + query : "") + window.location.hash);
+        }
+        try {
+          ["clearcheck_trial_session_id", "trial_active", "clearcheck_trial_expires_at"].forEach((key) => window.localStorage.removeItem(key));
+        } catch (_) { /* Storage is not an authorization source. */ }
+      })();
+    </script>
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
@@ -57,7 +77,7 @@
             "applicationCategory": "FinanceApplication",
             "operatingSystem": "Web",
             "url": "https://ericscott.ai/",
-            "description": "Deterministic account consistency verification: fixed timeline, balance, and status checks over entered account data with SHA-256-derived Check IDs. Informational only."
+            "description": "Deterministic account consistency verification: fixed timeline, balance, and status checks over entered account data with private Check IDs. Informational only."
           },
           {
             "@type": "Organization",
@@ -79,7 +99,7 @@
           Pre-execution authority powered by ARKHEIA 7™ and deterministic account consistency verification with ClearCheck™ and ARKHEIA DVE™.
         </p>
         <p class="mt-4 max-w-2xl text-sm leading-relaxed text-ink">
-          ARKHEIA 7™ is the Deterministic Agent Gate: pre-execution mandate verification and four-state swarm defense with hash-chained, signed decision receipts. The current ClearCheck workflow compares entered account dates, balances, and statuses using fixed rules and returns findings with a SHA-256-derived Check ID. Findings are informational and do not replace legal, financial, or tax advice.
+          ARKHEIA 7™ is the Deterministic Agent Gate: pre-execution mandate verification and four-state swarm defense with hash-chained, signed decision receipts. The current ClearCheck workflow compares entered account dates, balances, and statuses using fixed rules and returns findings with a private Check ID. Findings are informational and do not replace legal, financial, or tax advice.
         </p>
       </main>
     </div>
