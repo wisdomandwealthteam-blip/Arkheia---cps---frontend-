@@ -6,7 +6,9 @@ This is the active Vite/React storefront for the external ARKHEIA API. It is not
 
 The app has explicit direct routes for `/clearcheck`, `/sandbox`, `/docs`, `/proof`, `/pilots`, `/portal`, `/orders`, `/industries/ai-governance`, and `/industries/devops`, alongside the existing risk, governance, verification, dashboard, developer, billing, and legal routes. `/sandbox` contains the isolated verifier and walkthrough, not duplicated Overview content. `/portal` and `/billing` use consumer owner APIs, not legacy enterprise billing. `/musicguard` and `/custos` have explicit permanent redirects to `/provenance` and `/custody`.
 
-`public/_redirects` rewrites only supported paths. Unsupported paths, including unmatched industries, receive a real static 404; the React app also has a deliberate Not Found view for in-app history/navigation. Trailing slashes redirect to supported canonical paths. Query-style `/?tab=...` navigation is retained only as legacy root navigation; it cannot change an explicit industry's content or rescue an unmatched path.
+`public/_redirects` and `netlify.toml` define supported-path rewrites, canonical trailing-slash redirects and static 404 behavior for Netlify deployments. The active ericscott.ai storefront is a Render static site: those files do not configure Render. Apply the corresponding exact supported-path Rewrite rules and 301 Redirect rules in its Dashboard, remove the blanket `/* -> /index.html` rewrite, and leave unsupported paths unmatched for HTTP 404. Do not translate Netlify's final `/* /404.html 404` line into a Render rewrite, which would instead serve HTTP 200. See https://render.com/docs/redirects-rewrites.
+
+The React app independently has a deliberate Not Found view for in-app history/navigation. Query-style `/?tab=...` navigation is retained only as legacy root navigation; it cannot change an explicit industry's content or rescue an unmatched path. Direct route content is implemented even while a hosting-level blanket rewrite remains, but genuine HTTP 404 and permanent redirects require the Dashboard configuration above.
 
 ## Private consumer ownership
 
