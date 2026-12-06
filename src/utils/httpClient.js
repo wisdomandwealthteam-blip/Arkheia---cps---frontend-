@@ -36,7 +36,7 @@ export async function request(path, { method = "GET", body, apiKey, ownerToken, 
     if (controller.signal.aborted) throw new ApiError("The request was cancelled.", 0, "aborted");
     const response = await fetch(`${API_BASE_URL}${path}`, {
       method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      credentials: "omit", redirect: "error", cache: "no-store", mode: "cors", signal: controller.signal,
+      credentials: "omit", redirect: "error", cache: "no-store", mode: "cors", referrerPolicy: "no-referrer", signal: controller.signal,
     });
     if (response.redirected) throw new ApiError("API redirects are not accepted.", 0, "invalid_response");
     let data;

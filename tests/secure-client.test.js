@@ -95,6 +95,7 @@ test("all consumer routes use the alternate origin and owner Bearer; session app
     assert.equal(call.options.headers.Authorization, `Bearer ${OWNER}`);
     assert.equal(call.options.headers["X-API-Key"], undefined);
     assert.equal(call.options.credentials, "omit"); assert.equal(call.options.redirect, "error"); assert.equal(call.options.cache, "no-store");
+    assert.equal(call.options.referrerPolicy, "no-referrer");
     assert.equal(call.url.includes("cs_synthetic"), false);
   }
   assert.deepEqual(JSON.parse(calls[4].options.body), { session_id: "cs_test_syntheticexchange0001" });
@@ -105,6 +106,71 @@ test("401 owner failure never creates a replacement identity to hide lost purcha
   await assert.rejects(api.clearCheckTrialStatus(), { status: 401 });
   assert.equal(calls.length, 1); assert.equal(window.localStorage.getItem(OWNER_STORAGE_KEY), OWNER);
 });
+test("recovery and existing purchase calls require the original owner without bootstrapping", async () => {
+  globalThis.window = browser("/", false);
+  let calls = 0; globalThis.fetch = async () => { calls++; return json({ owner_token: OWNER }); };
+  for (const action of [
+    () => api.clearCheckReport(CHECK), () => api.clearCheckCheckout(CHECK, null),
+    () => api.clearCheckTrialExchange("cs_test_syntheticexchange0001"),
+    () => api.clearCheckTrialStatus({ createOwner: true }), () => api.clearCheckPortal(), () => api.clearCheckOrders(),
+  ]) await assert.rejects(action(), { code: "owner_missing" });
+  assert.equal(calls, 0);
+  assert.equal(window.localStorage.getItem(OWNER_STORAGE_KEY), null);
+});
+test("legacy evidence is retained and cannot bootstrap or authorize a payment recovery", async () => {
+  globalThis.window = browser("/", false);
+  const evidence = { clearcheck_trial_session_id: "cs_test_legacyevidence000000", trial_active: "true", clearcheck_trial_expires_at: "9999999999" };
+  for (const [key, value] of Object.entries(evidence)) window.localStorage.setItem(key, value);
+  let calls = 0; globalThis.fetch = async () => { calls++; return json({ owner_token: OWNER }); };
+  for (const action of [() => api.clearCheckPreview({}), () => api.clearCheckTrialCheckout(), () => api.clearCheckTrialStatus()])
+    await assert.rejects(action(), { code: "owner_missing" });
+  for (const [key, value] of Object.entries(evidence)) assert.equal(window.localStorage.getItem(key), value);
+  assert.equal(calls, 0);
+});
+test("lost-owner checkout return cannot silently create a fresh owner", async () => {
+  globalThis.window = browser("/?trial=active&session_id=cs_test_syntheticreturn0001", false);
+  capturePaymentReturn(window);
+  let calls = 0; globalThis.fetch = async () => { calls++; return json({ owner_token: OWNER }); };
+  await assert.rejects(api.clearCheckTrialExchange("cs_test_syntheticreturn0001"), { code: "owner_missing" });
+  await assert.rejects(api.clearCheckTrialCheckout(), { code: "owner_missing" });
+  assert.equal(calls, 0);
+});
+for (const mutation of ["replace", "remove", "unavailable"]) {
+  test(`in-flight owner ${mutation} rejects paid report and checkout responses`, async () => {
+    for (const [action, response] of [
+      [() => api.clearCheckReport(CHECK), report()],
+      [() => api.clearCheckCheckout(CHECK, null), { checkout_url: "https://checkout.stripe.com/c/pay" }],
+    ]) {
+      globalThis.window = browser();
+      let resolve;
+      globalThis.fetch = () => new Promise((done) => { resolve = done; });
+      const pending = action(); await flush();
+      if (mutation === "replace") window.localStorage.setItem(OWNER_STORAGE_KEY, "synthetic_other_owner_" + "d".repeat(40));
+      if (mutation === "remove") window.localStorage.removeItem(OWNER_STORAGE_KEY);
+      if (mutation === "unavailable") window.localStorage.getItem = () => { throw new Error("denied"); };
+      resolve(json(response));
+      await assert.rejects(pending, { code: mutation === "unavailable" ? "storage_unavailable" : "owner_changed" });
+    }
+  });
+}
+  test("cross-tab owner changes invalidate a pending response even if the old token returns", async () => {
+    let listener, resolve;
+    const originalAdd = window.addEventListener;
+    window.addEventListener = (name, fn) => { if (name === "storage") listener = fn; else originalAdd(name, fn); };
+    globalThis.fetch = () => new Promise((done) => { resolve = done; });
+    const pending = api.clearCheckReport(CHECK); await flush();
+    listener({ key: OWNER_STORAGE_KEY, storageArea: window.localStorage });
+    resolve(json(report()));
+    await assert.rejects(pending, { code: "owner_changed" });
+  });
+  test("owner removal while response body is pending cannot release a paid result", async () => {
+    let resolve;
+    globalThis.fetch = async () => json(null, 200, { json: () => new Promise((done) => { resolve = done; }) });
+    const pending = api.clearCheckReport(CHECK); await flush();
+    window.localStorage.removeItem(OWNER_STORAGE_KEY);
+    resolve(report());
+    await assert.rejects(pending, { code: "owner_changed" });
+  });
 test("different browser owners remain different headers and copied report IDs cannot become a client entitlement", async () => {
   const calls = [];
   globalThis.fetch = async (url, options) => { calls.push(options.headers.Authorization); return options.headers.Authorization === `Bearer ${OWNER}` ? json(report()) : json({ detail: "not owned" }, 404); };
@@ -170,7 +236,7 @@ test("clearance head and demo share alternate origin but stay strictly credentia
   assert.deepEqual(calls.map((c) => c.url), [`${API_BASE_URL}/api/clearance/head`, `${API_BASE_URL}/api/clearance/demo-verify`]);
   for (const call of calls) { assert.equal(call.options.headers.Authorization, undefined); assert.equal(call.options.headers["X-API-Key"], undefined); assert.equal(call.options.credentials, "omit"); }
 });
-test("head inline scrub runs before resources, preserves unrelated parameters, and never stores the Stripe session", async () => {
+test("head inline scrub runs before resources, preserves unrelated parameters and legacy evidence", async () => {
   const html = await readFile("index.html", "utf8");
   const script = html.match(/<script id="payment-return-scrub">([\s\S]*?)<\/script>/)[1];
   assert.ok(html.indexOf('id="payment-return-scrub"') < html.indexOf('<link'));
@@ -180,14 +246,39 @@ test("head inline scrub runs before resources, preserves unrelated parameters, a
   vm.runInNewContext(script, { window: win, URLSearchParams });
   assert.equal(win.location.search, "?campaign=one"); assert.equal(win.location.hash, "#return");
   assert.equal(win.history.state.session_id, undefined);
-  assert.equal(win.localStorage.getItem("clearcheck_trial_session_id"), null);
-  assert.equal(win.localStorage.getItem("trial_active"), null);
+  assert.equal(win.localStorage.getItem("clearcheck_trial_session_id"), "cs_retired");
+  assert.equal(win.localStorage.getItem("trial_active"), "true");
   const result = readPaymentReturn(win);
   assert.equal(result.sessionId, "cs_test_syntheticreturn0001"); assert.equal(win.__arkheiaPaymentReturn, undefined);
 });
 test("orphan session_id is scrubbed synchronously even without trial/checkout flags", () => {
   const win = browser("/docs?session_id=cs_synthetic_orphan&campaign=one"); capturePaymentReturn(win);
   assert.equal(win.location.search, "?campaign=one");
+});
+test("inline and fallback scrub all supported sensitive keys and duplicate variants before rendering", async () => {
+  const html = await readFile("index.html", "utf8");
+  const script = html.match(/<script id="payment-return-scrub">([\s\S]*?)<\/script>/)[1];
+  const search = "?SESSION_ID=first&session_id=second&checkout_session_id=cs_test_secret&payment_intent=pi_secret&payment_intent_client_secret=secret&setup_intent=seti_secret&setup_intent_client_secret=secret&client_secret=secret&redirect_status=succeeded&token=secret&clearcheck=success&campaign=one";
+  for (const inline of [true, false]) {
+    const win = browser(`/docs${search}#detail`, false);
+    if (inline) vm.runInNewContext(script, { window: win, URLSearchParams, Set });
+    else capturePaymentReturn(win);
+    assert.equal(win.location.search, "?campaign=one");
+    assert.equal(win.location.hash, "#detail");
+    assert.equal(win.history.length, 1);
+    assert.equal(win.__arkheiaRecoveryPending, true);
+  }
+});
+test("inline scrub also cleans payment parameters on back or forward navigation", async () => {
+  const html = await readFile("index.html", "utf8");
+  const script = html.match(/<script id="payment-return-scrub">([\s\S]*?)<\/script>/)[1];
+  const win = browser("/docs");
+  vm.runInNewContext(script, { window: win, URLSearchParams, Set });
+  win.history.pushState({}, "", "/proof?payment_intent_client_secret=private&campaign=x");
+  win.history.back();
+  win.history.forward();
+  assert.equal(win.location.search, "?campaign=x");
+  assert.equal(win.location.pathname, "/proof");
 });
 test("crafted checkout return remains pending and retains keyed report step until valid service report confirms access", async () => {
   globalThis.window = browser(`/?checkout=success&check_id=${CHECK}`);
@@ -248,12 +339,12 @@ test("owner lifecycle timeout and caller abort cover bootstrap without sending p
   globalThis.window = browser("/", false);
   let resolve; const calls = [];
   globalThis.fetch = (url) => { calls.push(url); return new Promise((done) => { resolve = done; }); };
-  await assert.rejects(api.clearCheckTrialStatus({ timeoutMs: 5 }), { code: "timeout" });
+  await assert.rejects(api.clearCheckPreview({}, { timeoutMs: 5 }), { code: "timeout" });
   assert.equal(calls.length, 1); assert.ok(calls[0].endsWith("/session"));
   resolve(json({ owner_token: OWNER })); await flush();
   globalThis.window = browser("/", false);
   const controller = new AbortController();
-  const pending = api.clearCheckTrialStatus({ signal: controller.signal }); await flush(); controller.abort();
+  const pending = api.clearCheckPreview({}, { signal: controller.signal }); await flush(); controller.abort();
   await assert.rejects(pending, { code: "aborted" });
   resolve(json({ owner_token: OWNER })); await flush();
   assert.equal(calls.filter((url) => url.endsWith("/trial/status")).length, 0);

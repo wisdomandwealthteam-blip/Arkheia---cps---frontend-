@@ -1,3 +1,5 @@
+import { PAYMENT_QUERY_KEYS } from "./paymentReturn.js";
+
 export const ROUTES = Object.freeze({
   home: "/", auto: "/auto", housing: "/housing", clearcheck: "/clearcheck", governance: "/governance",
   settlement: "/settlement", provenance: "/provenance", custody: "/custody", edge: "/edge",
@@ -21,7 +23,9 @@ export function tabFromLocation(location) {
 export function tabUrl(location, tab) {
   if (!Object.hasOwn(ROUTES, tab)) throw new Error("Unknown application tab.");
   const params = new URLSearchParams(location.search);
-  ["tab", "checkout", "trial", "session_id", "check_id"].forEach((key) => params.delete(key));
+  for (const key of [...params.keys()]) {
+    if (key === "tab" || PAYMENT_QUERY_KEYS.has(key.toLowerCase())) params.delete(key);
+  }
   const query = params.toString();
   return `${ROUTES[tab]}${query ? `?${query}` : ""}${location.hash || ""}`;
 }

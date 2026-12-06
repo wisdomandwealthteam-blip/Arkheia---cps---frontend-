@@ -6,20 +6,31 @@
     <!-- Must precede every external resource, module, font, and analytics script. -->
     <script id="payment-return-scrub">
       (() => {
-        const params = new URLSearchParams(window.location.search);
-        const value = {
-          checkout: params.get("checkout"), trial: params.get("trial"),
-          checkId: params.get("check_id"), sessionId: params.get("session_id"), tab: params.get("tab")
-        };
-        Object.defineProperty(window, "__arkheiaPaymentReturn", { value, configurable: true });
-        if (["checkout", "trial", "check_id", "session_id"].some((key) => params.has(key))) {
-          ["checkout", "trial", "check_id", "session_id", "tab"].forEach((key) => params.delete(key));
-          const query = params.toString();
-          window.history.replaceState({}, "", window.location.pathname + (query ? "?" + query : "") + window.location.hash);
+        const sensitive = new Set(["checkout", "clearcheck", "trial", "check_id", "session_id",
+          "checkout_session_id", "stripe_session_id", "payment_intent", "payment_intent_client_secret",
+          "setup_intent", "setup_intent_client_secret", "client_secret", "redirect_status", "token"]);
+        function scrub(initial) {
+          const params = new URLSearchParams(window.location.search);
+          if (initial) {
+            const value = {
+              checkout: params.get("checkout"), trial: params.get("trial"),
+              checkId: params.get("check_id"), sessionId: params.get("session_id"), tab: params.get("tab")
+            };
+            Object.defineProperty(window, "__arkheiaPaymentReturn", { value, configurable: true });
+          }
+          const keys = [...params.keys()].filter((key) => sensitive.has(key.toLowerCase()));
+          if (keys.length) {
+            try {
+              if (!window.localStorage.getItem("arkheia_clearcheck_owner_v1")) window.__arkheiaRecoveryPending = true;
+            } catch (_) { window.__arkheiaRecoveryPending = true; }
+            keys.forEach((key) => params.delete(key));
+            params.delete("tab");
+            const query = params.toString();
+            window.history.replaceState({}, "", window.location.pathname + (query ? "?" + query : "") + window.location.hash);
+          }
         }
-        try {
-          ["clearcheck_trial_session_id", "trial_active", "clearcheck_trial_expires_at"].forEach((key) => window.localStorage.removeItem(key));
-        } catch (_) { /* Storage is not an authorization source. */ }
+        scrub(true);
+        window.addEventListener("popstate", () => scrub(false));
       })();
     </script>
     <meta
