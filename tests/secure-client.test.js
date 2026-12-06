@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
-import { normalizeApiOrigin } from "../src/utils/apiOrigin.js";
+import { API_BASE_URL as defaultApiOrigin, normalizeApiOrigin } from "../src/utils/apiOrigin.js";
+import { fetchClearanceHead as fetchDefaultHead, verifyDemoScenario as verifyDefaultDemo } from "../src/utils/clearanceDemo.js";
 import { request } from "../src/utils/httpClient.js";
 import { stripeRedirect } from "../src/utils/ownerSession.js";
 import { validatePreview, validateReport, validateTrial, validateOrders } from "../src/utils/clearCheckContracts.js";
@@ -32,6 +33,7 @@ function browser(path = "/", owned = true) {
 test.beforeEach(() => { globalThis.window = browser(); });
 
 test("API origin is normalized and only HTTPS or explicit loopback HTTP is accepted", () => {
+  assert.equal(defaultApiOrigin, "https://arkheia-cps-10.onrender.com");
   assert.equal(normalizeApiOrigin(" https://alternate-api.test/ "), "https://alternate-api.test");
   assert.equal(normalizeApiOrigin("http://127.0.0.1:8001"), "http://127.0.0.1:8001");
   assert.equal(normalizeApiOrigin("http://localhost:8001/"), "http://localhost:8001");
@@ -88,7 +90,16 @@ test("all consumer routes use the alternate origin and owner Bearer; session app
   await api.clearCheckTrialCheckout(); await api.clearCheckTrialExchange("cs_test_syntheticexchange0001");
   await api.clearCheckTrialStatus(); await api.clearCheckPortal(); await api.clearCheckOrders();
   assert.equal(API_BASE_URL, "https://alternate-api.test");
-  assert.equal(calls.length, 8);
+  assert.deepEqual(calls.map(({ url, options }) => [options.method, url]), [
+    ["POST", `${API_BASE_URL}/api/clearcheck/preview`],
+    ["GET", `${API_BASE_URL}/api/clearcheck/report/${CHECK}`],
+    ["POST", `${API_BASE_URL}/api/clearcheck/checkout`],
+    ["POST", `${API_BASE_URL}/api/clearcheck/checkout`],
+    ["POST", `${API_BASE_URL}/api/clearcheck/trial/exchange`],
+    ["GET", `${API_BASE_URL}/api/clearcheck/trial/status`],
+    ["POST", `${API_BASE_URL}/api/clearcheck/trial/portal`],
+    ["GET", `${API_BASE_URL}/api/clearcheck/orders`],
+  ]);
   for (const call of calls) {
     assert.ok(call.url.startsWith(API_BASE_URL));
     assert.equal(call.url.includes("?"), false);
@@ -235,6 +246,18 @@ test("clearance head and demo share alternate origin but stay strictly credentia
   await assert.rejects(components.fetchClearanceHead()); await assert.rejects(components.verifyDemoScenario("compliant"));
   assert.deepEqual(calls.map((c) => c.url), [`${API_BASE_URL}/api/clearance/head`, `${API_BASE_URL}/api/clearance/demo-verify`]);
   for (const call of calls) { assert.equal(call.options.headers.Authorization, undefined); assert.equal(call.options.headers["X-API-Key"], undefined); assert.equal(call.options.credentials, "omit"); }
+});
+test("unset API origin uses the production default for clearance and ClearCheck", async () => {
+  const calls = [];
+  globalThis.fetch = async (url, options) => { calls.push({ url, options }); return json({}); };
+  await assert.rejects(fetchDefaultHead());
+  await assert.rejects(verifyDefaultDemo("compliant"));
+  await request("/api/clearcheck/orders");
+  assert.deepEqual(calls.map(({ url, options }) => [options.method, url]), [
+    ["GET", "https://arkheia-cps-10.onrender.com/api/clearance/head"],
+    ["POST", "https://arkheia-cps-10.onrender.com/api/clearance/demo-verify"],
+    ["GET", "https://arkheia-cps-10.onrender.com/api/clearcheck/orders"],
+  ]);
 });
 test("head inline scrub runs before resources, preserves unrelated parameters and legacy evidence", async () => {
   const html = await readFile("index.html", "utf8");

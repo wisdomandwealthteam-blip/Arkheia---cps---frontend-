@@ -123,7 +123,7 @@ test("robots and sitemap use only the canonical origin and existing distinct pub
 test("Netlify publishes the Vite static build while retaining the existing SPA rewrite", async () => {
   const config = await read("netlify.toml");
   assert.match(config, /\[build\][\s\S]*command = "npm run build"[\s\S]*publish = "dist"/);
-  assert.match(config, /VITE_API_BASE_URL = "https:\/\/arkheia-cps-10\.onrender\.com"/);
+  assert.doesNotMatch(config, /^\s*VITE_API_BASE_URL\s*=/m);
   const redirects = await read("public/_redirects");
   assert.match(redirects, /^\/sandbox \/index\.html 200$/m);
   assert.match(redirects, /^\/docs \/index\.html 200$/m);
