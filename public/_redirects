@@ -1,3 +1,5 @@
+/connect/ /connect 301
+/connect /connect.html 200
 /auto/ /auto 301
 /housing/ /housing 301
 /clearcheck/ /clearcheck 301

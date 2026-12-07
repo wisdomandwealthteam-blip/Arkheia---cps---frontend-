@@ -18,6 +18,10 @@ Gateway sharing is **off by default**. When explicitly enabled, submitting a ver
 
 ## Routes
 
+`/connect` (also available at `/connect.html`) is a standalone, dependency-free contact card served from `public/connect.html`, not the React app. Netlify rewrites `/connect` to that file and redirects `/connect/` to the canonical path; Vite dev and preview also support the clean route. Save Contact downloads `public/eric-scott.vcf`. The local, fixed QR asset encodes exactly `https://ericscott.ai/connect`, and Web Share uses that same URL with a clipboard/manual-copy fallback.
+
+The three Connect inquiry options are design pilots, partnerships, and speaking. They use the existing public `admin@aspectsmediagroup.com` mailto intake because no public inquiry API contract is configured in this repository. No inquiry data is posted to an invented endpoint, and an email draft is never presented as a submitted inquiry. Existing API-backed workflows continue to use `VITE_API_BASE_URL` as described above. Deploy the normal Netlify build to publish the page and its assets together.
+
 The app has explicit direct routes for `/clearcheck`, `/sandbox`, `/docs`, `/proof`, `/pilots`, `/portal`, `/orders`, `/industries/ai-governance`, and `/industries/devops`, alongside the existing risk, governance, verification, dashboard, developer, billing, and legal routes. `/sandbox` contains the isolated verifier and walkthrough, not duplicated Overview content. `/portal` and `/billing` use consumer owner APIs, not legacy enterprise billing. `/musicguard` and `/custos` have explicit permanent redirects to `/provenance` and `/custody`.
 
 The Overview hero links to the ClearCheck self-serve flow and the ARKHEIA 7 infrastructure track. The ClearCheck report unlock remains inside the report flow after a preview; enterprise tiers follow the live telemetry and isolated sandbox.

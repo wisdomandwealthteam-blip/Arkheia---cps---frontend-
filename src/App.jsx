@@ -145,7 +145,7 @@ export default function App() {
       <footer className="border-t border-white/10 bg-[#0F1420] px-6 py-8 text-white">
         <div className="mx-auto flex max-w-5xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-white/60">© 2026 Aspects Media Group LLC</p>
-          <nav aria-label="Legal" className="flex gap-5 text-sm"><a href="/privacy" className="focus-ring text-white/75 hover:text-white">Privacy</a><a href="/terms" className="focus-ring text-white/75 hover:text-white">Terms</a></nav>
+          <nav aria-label="Contact and legal" className="flex gap-5 text-sm"><a href="/connect" className="focus-ring text-white/75 hover:text-white">Connect</a><a href="/privacy" className="focus-ring text-white/75 hover:text-white">Privacy</a><a href="/terms" className="focus-ring text-white/75 hover:text-white">Terms</a></nav>
         </div>
         <nav aria-label="Industries" className="mx-auto mt-4 flex max-w-5xl flex-wrap gap-5 text-sm"><a href="/industries/ai-governance" className="focus-ring text-white/75 hover:text-white">AI Governance</a><a href="/industries/devops" className="focus-ring text-white/75 hover:text-white">DevOps</a></nav>
         <p className="mx-auto mt-4 max-w-5xl text-xs leading-relaxed text-white/55">ClearCheck™ and ARKHEIA 7™ outputs are informational only and are not legal, financial, tax, or credit-repair advice.</p>
