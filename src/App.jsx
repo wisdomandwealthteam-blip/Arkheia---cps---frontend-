@@ -30,6 +30,7 @@ const TABS = [
 function initialTab(paymentReturn) {
   const direct = tabFromLocation(window.location);
   if (direct === "notfound") return direct;
+  
   if (paymentReturn.trial) return "billing";
   if (paymentReturn.checkId) return "clearcheck";
   if (paymentReturn.checkout) return "billing";
@@ -47,11 +48,20 @@ export default function App() {
   const [checkoutBanner, setCheckoutBanner] = useState(() => returnBanner(paymentReturn));
   const [clearCheckId, setClearCheckId] = useState(paymentReturn.checkId);
   const [returnError, setReturnError] = useState(null);
-  const [accessRevision, setAccessRevision] = useState(0);
+  const [accessRevision, setAccessRevision] = useState(0);const initialConnect = useRef(tab === "connect");
+  
   const currentTab = useRef(tab); currentTab.current = tab;
-  const addToHistory = (entry) => setHistory((h) => [...h, entry]);
+  useEffect(() => {
+  if (tab === "connect") {
+    window.location.replace(`/connect.html${window.location.search}${window.location.hash}`);
+  } else {
+    syncTabHistory(window, tab, true);
+  }
+}, [tab]);
+  
+  
   // No public development key or owner token is passed to product components.
-  useEffect(() => { syncTabHistory(window, tab, true); }, [tab]);
+   { syncTabHistory(window, tab, true); }, [tab]);
   useEffect(() => {
     const onPopState = () => {
       const value = readPaymentReturn(window);
@@ -73,7 +83,8 @@ export default function App() {
     syncTabHistory(window, nextTab); setTab(nextTab);
   }
   useEffect(() => {
-    if (paymentReturn.trial !== "active" || !paymentReturn.sessionId) return;
+    if (initialConnect.current || paymentReturn.trial !== "active" || !paymentReturn.sessionId) return;
+    
     const controller = new AbortController();
     async function exchange() {
       try {
@@ -101,7 +112,8 @@ export default function App() {
     } else if (!status.trial_active) {
       setCheckoutBanner((banner) => banner?.type === "success" ? { type: "pending", message: "Current 7-day report access is not active. Check access status again if a payment is pending." } : banner);
     }
-  }
+  }if (tab === "connect") return null;
+  
   return (
     <div className="min-h-screen">
       <header className="border-b border-ink/10 bg-paper/95 backdrop-blur">
