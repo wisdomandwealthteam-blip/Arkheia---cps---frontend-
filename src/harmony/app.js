@@ -1,6 +1,6 @@
 import "./harmony.css";
-import { API_BASE_URL } from "../utils/apiOrigin.js";
 import { canonical, localReceipt, parseVerifierJson, randomToken, screenText, sha256 } from "./core.js";
+import { attemptHarmonyPhase2, attemptHarmonyScreen, validHarmonyId } from "./phase2.js";
 
 const $ = (id) => document.getElementById(id);
 const STORAGE = "arkheia_harmony_v1";
@@ -82,22 +82,25 @@ async function validateSeals(value) {
   }
 }
 
-// Until the gateway publishes a trusted key and response contract, never call a response verified.
-async function gateway(path, payload) {
-  if (!$("gateway").checked) return;
-  $("connection").textContent = "Contacting configured gateway…";
-  try {
-    const response = await fetch(`${API_BASE_URL}${path}`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: canonical(payload),
-      credentials: "omit", redirect: "error", cache: "no-store", referrerPolicy: "no-referrer",
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) throw new Error(`Gateway returned HTTP ${response.status}.`);
-    await response.json();
-    $("connection").textContent = "Gateway responded, but its receipt cannot be verified without a trusted signing-key contract. Local receipt retained.";
-  } catch (error) {
-    $("connection").textContent = `Gateway unavailable or incompatible: ${error.message} Local receipt retained.`;
+function setPhase2(verified, detail) {
+  $("phase").textContent = verified ? "Phase 2 · Ed25519 verified" : "Phase 1 · Local SHA-256";
+  $("connection").textContent = detail;
+}
+async function gateway(path, payload, expected, label, isCurrent = () => true) {
+  if (!$("gateway").checked) return null;
+  setPhase2(false, "Contacting configured gateway… Phase 1 local SHA-256 remains active.");
+  const attempt = await attemptHarmonyPhase2(path, payload, expected);
+  if (!attempt.verified) {
+    setPhase2(false, attempt.notice);
+    return null;
   }
+  if (!isCurrent()) {
+    setPhase2(false, "Verified response ignored because the local operation changed. Phase 1 local SHA-256 remains active.");
+    return null;
+  }
+  record(`phase2-${label}`, attempt.response.receipt);
+  setPhase2(true, "Phase 2 receipt verified. Phase 1 local receipt retained.");
+  return attempt.response;
 }
 function run(fn) {
   return async (...args) => {
@@ -187,6 +190,7 @@ setInterval(renderGate, 10000);
 for (const id of ["baseline", "candidate"]) $(id).addEventListener("input", () => { revision++; $("verify-output").textContent = ""; checkJson(); });
 $("verify").addEventListener("click", run(async () => {
   requireAccess("verifier");
+  setPhase2(false, "Phase 1 local SHA-256 mode.");
   const token = revision;
   const baseline = parseVerifierJson($("baseline").value);
   const candidate = parseVerifierJson($("candidate").value);
@@ -197,7 +201,14 @@ $("verify").addEventListener("click", run(async () => {
   const result = { baseline_sha256: baselineHash, candidate_sha256: candidateHash, match: baselineHash === candidateHash, receipt };
   record("verify", receipt, { baseline_sha256: baselineHash, candidate_sha256: candidateHash, match: result.match });
   $("verify-output").textContent = JSON.stringify(result, null, 2);
-  await gateway("/api/harmony/verify", payload);
+  const response = await gateway("/api/harmony/verify", payload, {
+    ruleSet: "harmony.verify",
+    digests: [baselineHash, candidateHash],
+    validateResult: (value) => validHarmonyId(value.check_id, "chk_") &&
+      validHarmonyId(value.harmony_id, "hrm_") &&
+      value.baseline_sha256 === baselineHash && value.candidate_sha256 === candidateHash,
+  }, "verify", () => revision === token && allowed("verifier") && $("gateway").checked);
+  if (response) $("verify-output").textContent = JSON.stringify({ ...result, phase2: response }, null, 2);
 }));
 
 $("new-draft").addEventListener("click", run(() => { requireAccess("vault"); newDraft(); }));
@@ -216,17 +227,26 @@ for (const id of ["title", "content"]) $(id).addEventListener("input", run(() =>
 }));
 $("seal").addEventListener("click", run(async () => {
   requireAccess("vault");
+  setPhase2(false, "Phase 1 local SHA-256 mode.");
   const draft = currentDraft();
   if (!draft) throw new Error("Create a draft first.");
   const token = revision;
-  const payload = draftPayload(draft);
-  const receipt = await localReceipt("prv_", payload);
+  const content = draftPayload(draft);
+  const payload = { content, baseline_sha256: await sha256(canonical(content)) };
+  const receipt = await localReceipt("prv_", content);
   if (token !== revision || currentDraft() !== draft || !allowed("vault")) return;
   draft.seal = receipt;
-  draft.sealedContent = canonical(payload);
+  draft.sealedContent = canonical(content);
   record("seal", receipt, { draft_id: draft.id });
   renderDrafts();
-  await gateway("/api/harmony/vault/seal", payload);
+  await gateway("/api/harmony/vault/seal", payload, {
+    ruleSet: "harmony.vault",
+    digests: [payload.baseline_sha256],
+    validateResult: (value) => validHarmonyId(value.provenance_id, "prv_") &&
+      value.content_sha256 === payload.baseline_sha256 &&
+      value.baseline_sha256 === payload.baseline_sha256 &&
+      value.drift === false && Array.isArray(value.findings) && value.findings.length === 0,
+  }, "seal", () => revision === token && currentDraft() === draft && allowed("vault") && $("gateway").checked);
 }));
 
 $("scratch").addEventListener("input", () => {
@@ -238,6 +258,7 @@ $("scratch").addEventListener("input", () => {
 });
 $("screen").addEventListener("click", run(async () => {
   requireAccess("scratchpad");
+  setPhase2(false, "Phase 1 local SHA-256 mode.");
   const text = $("scratch").value;
   if (!text.trim()) throw new Error("Enter a draft to screen.");
   const token = screenRevision;
@@ -248,8 +269,26 @@ $("screen").addEventListener("click", run(async () => {
   record("screen", receipt, { gate: findings.length ? "HOLD" : "PASS", findings });
   $("screen-status").textContent = findings.length ? `HOLD · ${findings.join(", ")}` : "PASS · local heuristic screen";
   $("screen-output").textContent = JSON.stringify(receipt, null, 2);
-  if (!findings.length) await gateway("/api/harmony/scratchpad/screen", { text });
+  if (!findings.length && $("gateway").checked) {
+    setPhase2(false, "Contacting configured gateway… Phase 1 local SHA-256 remains active.");
+    const result = await attemptHarmonyScreen(text);
+    if (token !== screenRevision || !allowed("scratchpad") || !$("gateway").checked) return;
+    if (result.status === "HOLD") {
+      screening.findings = result.findings;
+      $("screen-status").textContent = `HOLD · gateway screen findings: ${result.findings.join(", ") || "review required"}`;
+      setPhase2(false, "Gateway screening returned HOLD. Promotion is blocked; Phase 1 local SHA-256 retained.");
+    } else if (result.status === "PASS") {
+      setPhase2(false, "Gateway screen is unsigned and advisory; Phase 1 local SHA-256 retained.");
+    } else {
+      setPhase2(false, `Phase 2 unavailable or unverified: ${result.notice} Falling back to Phase 1 local SHA-256.`);
+    }
+  }
 }));
+
+$("gateway").addEventListener("change", () => {
+  if (!$("gateway").checked) setPhase2(false, "Gateway sharing is off. Phase 1 local SHA-256 mode.");
+  else setPhase2(false, "Gateway sharing is on. Phase 1 local SHA-256 remains active until a receipt is verified.");
+});
 $("promote").addEventListener("click", run(() => {
   requireAccess("scratchpad");
   requireAccess("vault");
