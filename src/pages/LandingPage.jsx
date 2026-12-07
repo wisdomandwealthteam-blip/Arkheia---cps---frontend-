@@ -2,9 +2,8 @@
 import { useState } from "react";
 import ClearCheckPage from "./ClearCheckPage";
 import { ClearCheckScopeNotice, CHECK_ID_NOTICE } from "../components/ClearCheckDisclosures";
-
-const PILOT_MAILTO =
-  "mailto:admin@aspectsmediagroup.com?subject=ARKHEIA%20DVE%20Pilot%20Request";
+import LiveMandateVerifier from "../components/LiveMandateVerifier";
+import PlatformArchitecture from "../components/PlatformArchitecture";
 
 const CONTRACT_STAGES = ["Account Entry", "Fixed Checks", "Findings", "Check ID", "Full Report"];
 
@@ -63,17 +62,10 @@ const BUYER_ROI_CARDS = [
 
 const COMMERCIAL_LANES = [
   {
-    name: "ClearCheck™ Self-Serve",
-    commercialModel: "Live Stripe Checkout",
-    body: "Instant browser-masked timeline, balance, and status verification with per-report unlock wired to the existing Stripe checkout button.",
-    detail: "Start with a free consistency preview, then unlock the full report.",
-    action: { label: "Start ClearCheck →", onClick: scrollToClearCheck },
-  },
-  {
     name: "30-Day Founding Design Pilot",
     commercialModel: "$25,000",
     body: "Dedicated ARKHEIA 7™ gate integration, custom mandate policy rules, and direct engineering onboarding for fintech and AI infrastructure teams.",
-    detail: "3 founding slots. The pilot fee credits directly toward an annual enterprise license upon sign-off.",
+    detail: "3 founding slots. Upon scope sign-off and conversion, the full pilot fee credits toward the annual enterprise license. Scope, acceptance criteria, and contract timing are confirmed during intake.",
     featured: true,
     action: { label: "Request Founding Pilot →", href: pilotMailto("Founding Design") },
   },
@@ -197,32 +189,32 @@ export default function LandingPage({ onEnter }) {
         <section className="grid gap-10 md:grid-cols-2 md:items-center">
           <div>
             <p className="font-display text-xs uppercase tracking-[0.2em] text-signal">
-              DETERMINISTIC ACCOUNT CONSISTENCY CHECKS • BROWSER-SIDE ACCOUNT MASKING
+              DETERMINISTIC VERIFICATION
             </p>
             <h1 className="mt-3 font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl">
-              Catch Inconsistent Account Dates, Balances, and Statuses.
+              Same Input. Same Output. Every Time.
             </h1>
             <p className="mt-4 font-display text-lg font-semibold leading-snug text-signal sm:text-xl">
-              ClearCheck™ — Account Consistency Verification
+              Verification for account data and execution infrastructure
             </p>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-ink/70">
-              Enter account dates, balances, and statuses. ClearCheck™ masks account numbers in your browser before submission, runs fixed timeline, balance, and status-consistency checks, and returns findings with a private Check ID.
+              ClearCheck™ checks entered account data with fixed rules. ARKHEIA 7™ provides mandate verification, live telemetry, and an isolated sandbox for infrastructure teams.
             </p>
             <div className="mt-6 text-left">
               <ClearCheckScopeNotice privacy />
             </div>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <button
-                onClick={scrollToClearCheck}
-                className="focus-ring rounded bg-ink px-6 py-3 font-display text-sm font-medium text-paper transition hover:bg-ink/85"
-              >
-                Run Free Consistency Preview
-              </button>
               <a
-                href={PILOT_MAILTO}
+                href="#clearcheck-module"
+                className="focus-ring rounded bg-ink px-6 py-3 text-center font-display text-sm font-medium text-paper transition hover:bg-ink/85"
+              >
+                ClearCheck™ Self-Serve →
+              </a>
+              <a
+                href="#arkheia7"
                 className="focus-ring rounded border border-ink/20 px-6 py-3 text-center font-display text-sm font-medium text-ink transition hover:bg-ink/5"
               >
-                Request Pilot
+                ARKHEIA 7™ Infrastructure →
               </a>
             </div>
             <p className="mt-4 text-xs leading-relaxed text-ink/60">
@@ -243,6 +235,142 @@ export default function LandingPage({ onEnter }) {
           </dl>
         </section>
       </div>
+
+      <PlatformArchitecture />
+
+      <section id="clearcheck-module" aria-labelledby="clearcheck-heading" className="scroll-mt-24 border-t border-ink/10 pt-10">
+        <p className="mb-3 font-display text-xs uppercase tracking-[0.2em] text-signal">
+          CLEARCHECK™ · ACCOUNT TIMELINE, BALANCE &amp; STATUS CHECKS
+        </p>
+        <div className="mb-6 flex flex-wrap items-center gap-3">
+          <h2 id="clearcheck-heading" className="font-display text-xl font-semibold text-ink">
+            Enter Your Account Data for a Consistency Preview
+          </h2>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-risk-low/30 bg-risk-low/10 px-3 py-1 font-display text-xs font-medium uppercase tracking-wide text-risk-low">
+            <span className="h-1.5 w-1.5 rounded-full bg-current" />
+            Informational Only
+          </span>
+        </div>
+        <p className="mb-6 max-w-xl text-sm text-ink/55">
+          Three steps: enter account details, review the consistency preview, and retrieve the full findings when access is unlocked. Browser-side masking applies to account numbers, not every field.
+        </p>
+        <ClearCheckPage inputContext={<InstitutionalGateSelector />} />
+      </section>
+
+      <section aria-labelledby="self-serve-heading" className="rounded-lg border border-signal/30 bg-white p-6 sm:p-8">
+        <p className="font-display text-xs uppercase tracking-[0.2em] text-signal">LIVE STRIPE CHECKOUT</p>
+        <h2 id="self-serve-heading" className="mt-3 font-display text-xl font-semibold text-ink">ClearCheck™ Self-Serve</h2>
+        <p className="mt-3 text-sm leading-relaxed text-ink/65">
+          Start with a free consistency preview, then view the report and use the unlock action if payment is required. Review the current price and terms in Stripe before paying.
+        </p>
+        <a href="#clearcheck-module" className="focus-ring mt-5 inline-flex rounded bg-ink px-5 py-2.5 font-display text-sm font-medium text-paper transition hover:bg-ink/85">
+          Start ClearCheck →
+        </a>
+      </section>
+
+      <section id="arkheia7" aria-labelledby="arkheia7-heading" className="scroll-mt-24 border-t border-ink/10 pt-10">
+        <p className="font-display text-xs uppercase tracking-[0.2em] text-signal">
+          ARKHEIA 7™ · DETERMINISTIC AGENT GATE v1.0.1
+        </p>
+        <h2 id="arkheia7-heading" className="mt-3 font-display text-xl font-semibold text-ink">
+          The ARKHEIA 7™ Architecture
+        </h2>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink/55">
+          ARKHEIA 7™ is the clearance engine behind the Live ARKHEIA 7™ Mandate Verifier below. It implements the ARKHEIA Mandate Standalone Product Architecture v1.0 and the ARKHEIA Aegis Swarm Defense Specification v1.0 under policy <code className="text-signal">arkheia.mandate-aegis/1.0.1</code>. Verdicts and permits are engine outputs, not legal authorization or professional advice.
+        </p>
+        <div className="mt-6 grid gap-px overflow-hidden rounded-lg border border-line bg-ink/10 sm:grid-cols-2">
+          {ARKHEIA7_PILLARS.map((pillar) => (
+            <div key={pillar.title} className="flex flex-col bg-card p-5">
+              <h3 className="font-display text-sm font-semibold text-ink">{pillar.title}</h3>
+              <code className="mt-1 font-display text-[11px] text-signal">{pillar.code}</code>
+              <p className="mt-3 text-sm leading-relaxed text-ink/65">{pillar.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="buyer-value-heading"
+        className="overflow-hidden rounded-xl border border-[#263249] bg-[#0F1420]"
+      >
+        <div className="px-6 py-8 sm:px-8">
+          <p className="font-display text-xs uppercase tracking-[0.2em] text-[#4F8CFF]">
+            BUYER VALUE
+          </p>
+          <h2 id="buyer-value-heading" className="mt-3 font-display text-2xl font-semibold text-ink sm:text-3xl">
+            Quantified Buyer ROI
+          </h2>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted">
+            ARKHEIA 7™ places policy enforcement before execution so unauthorized actions are blocked, evidence is retained, and impact is bounded.
+          </p>
+          <div className="mt-7 grid gap-4 lg:grid-cols-3">
+            {BUYER_ROI_CARDS.map((card, index) => (
+              <article key={card.title} className="rounded-lg border border-[#263249] bg-[#1A2232] p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-display text-xs text-[#4F8CFF]">0{index + 1}</span>
+                  <span className="rounded-full border border-[#4F8CFF]/30 bg-[#4F8CFF]/10 px-2.5 py-1 font-display text-[10px] font-semibold tracking-wide text-[#4F8CFF]">
+                    {card.metric}
+                  </span>
+                </div>
+                <h3 className="mt-5 font-display text-base font-semibold text-ink">{card.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted">{card.body}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <LiveMandateVerifier />
+
+      <section aria-labelledby="enterprise-tiers-heading" className="overflow-hidden rounded-xl border border-[#263249] bg-[#0F1420]">
+        <div className="bg-[#0F1420] px-6 py-10 sm:px-8">
+          <div>
+            <p className="font-display text-xs uppercase tracking-[0.2em] text-[#4F8CFF]">
+              COMMERCIAL TIERS
+            </p>
+            <h2 id="enterprise-tiers-heading" className="mt-3 font-display text-2xl font-semibold text-ink sm:text-3xl">
+              ARKHEIA 7™ Enterprise Commercial Tiers
+            </h2>
+          </div>
+
+          <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {COMMERCIAL_LANES.map((lane) => (
+              <article
+                key={lane.name}
+                className={`flex flex-col rounded-lg border p-6 ${
+                  lane.featured
+                    ? "border-[#4F8CFF] bg-[#1A2232] shadow-[0_0_0_1px_rgba(79,140,255,0.12)]"
+                    : "border-[#263249] bg-[#1A2232]"
+                }`}
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <h3 className="font-display text-lg font-semibold text-ink">{lane.name}</h3>
+                  {lane.featured && (
+                    <span className="rounded-full bg-[#4F8CFF] px-2.5 py-1 font-display text-[10px] font-semibold uppercase tracking-wide text-white">
+                      3 Founding Slots
+                    </span>
+                  )}
+                </div>
+                <p className="mt-3 font-display text-sm font-semibold text-[#4F8CFF]">{lane.commercialModel}</p>
+                <p className="mt-4 text-sm leading-relaxed text-muted">{lane.body}</p>
+                <p className="mt-3 text-xs leading-relaxed text-ink/60">{lane.detail}</p>
+                <div className="mt-auto pt-6">
+                  <a
+                    href={lane.action.href}
+                    className="focus-ring inline-flex rounded border border-[#4F8CFF]/50 bg-[#4F8CFF]/10 px-4 py-2.5 font-display text-xs font-medium text-[#4F8CFF] transition hover:border-[#4F8CFF] hover:bg-[#4F8CFF]/15"
+                  >
+                    {lane.action.label}
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <p className="mt-5 text-xs leading-relaxed text-muted">
+            Receipt and mandate-verification claims describe ARKHEIA 7™ execution-governance workflows. ClearCheck™ account-consistency checks remain informational and do not authorize payments or record changes.
+          </p>
+        </div>
+      </section>
 
       <section aria-label="How the engine behaves" className="grid gap-6 border-t border-ink/10 pt-10 sm:grid-cols-3">
         <Feature
@@ -308,174 +436,6 @@ export default function LandingPage({ onEnter }) {
         </p>
       </section>
 
-      <section id="clearcheck-module" aria-labelledby="clearcheck-heading" className="scroll-mt-24 border-t border-ink/10 pt-10">
-        <p className="mb-3 font-display text-xs uppercase tracking-[0.2em] text-signal">
-          CLEARCHECK™ · ACCOUNT TIMELINE, BALANCE &amp; STATUS CHECKS
-        </p>
-        <div className="mb-6 flex flex-wrap items-center gap-3">
-          <h2 id="clearcheck-heading" className="font-display text-xl font-semibold text-ink">
-            Enter Your Account Data for a Consistency Preview
-          </h2>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-risk-low/30 bg-risk-low/10 px-3 py-1 font-display text-xs font-medium uppercase tracking-wide text-risk-low">
-            <span className="h-1.5 w-1.5 rounded-full bg-current" />
-            Informational Only
-          </span>
-        </div>
-        <p className="mb-6 max-w-xl text-sm text-ink/55">
-          Three steps: enter account details, review the consistency preview, and retrieve the full findings when access is unlocked. Browser-side masking applies to account numbers, not every field.
-        </p>
-        <ClearCheckPage inputContext={<InstitutionalGateSelector />} />
-      </section>
-
-      <section
-        aria-labelledby="buyer-value-heading"
-        className="overflow-hidden rounded-xl border border-[#263249] bg-[#0F1420]"
-      >
-        <div className="border-b border-[#263249] px-6 py-8 sm:px-8">
-          <p className="font-display text-xs uppercase tracking-[0.2em] text-[#4F8CFF]">
-            BUYER VALUE
-          </p>
-          <h2 id="buyer-value-heading" className="mt-3 font-display text-2xl font-semibold text-ink sm:text-3xl">
-            Quantified Buyer ROI
-          </h2>
-          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted">
-            ARKHEIA 7™ places policy enforcement before execution so unauthorized actions are blocked, evidence is retained, and impact is bounded.
-          </p>
-          <div className="mt-7 grid gap-4 lg:grid-cols-3">
-            {BUYER_ROI_CARDS.map((card, index) => (
-              <article key={card.title} className="rounded-lg border border-[#263249] bg-[#1A2232] p-5">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="font-display text-xs text-[#4F8CFF]">0{index + 1}</span>
-                  <span className="rounded-full border border-[#4F8CFF]/30 bg-[#4F8CFF]/10 px-2.5 py-1 font-display text-[10px] font-semibold tracking-wide text-[#4F8CFF]">
-                    {card.metric}
-                  </span>
-                </div>
-                <h3 className="mt-5 font-display text-base font-semibold text-ink">{card.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted">{card.body}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-
-        <div className="bg-[#0F1420] px-6 py-10 sm:px-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <p className="font-display text-xs uppercase tracking-[0.2em] text-[#4F8CFF]">
-                COMMERCIAL TIERS
-              </p>
-              <h2 className="mt-3 font-display text-2xl font-semibold text-ink sm:text-3xl">
-                Four Commercial Lanes &amp; Clear Pilot-to-Paid Path
-              </h2>
-            </div>
-            <p className="max-w-md text-xs leading-relaxed text-muted">
-              Founding pilot fees are applied to the annual enterprise license after successful scope sign-off.
-            </p>
-          </div>
-
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
-            {COMMERCIAL_LANES.map((lane) => (
-              <article
-                key={lane.name}
-                className={`flex flex-col rounded-lg border p-6 ${
-                  lane.featured
-                    ? "border-[#4F8CFF] bg-[#1A2232] shadow-[0_0_0_1px_rgba(79,140,255,0.12)]"
-                    : "border-[#263249] bg-[#1A2232]"
-                }`}
-              >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <h3 className="font-display text-lg font-semibold text-ink">{lane.name}</h3>
-                  {lane.featured && (
-                    <span className="rounded-full bg-[#4F8CFF] px-2.5 py-1 font-display text-[10px] font-semibold uppercase tracking-wide text-white">
-                      3 Founding Slots
-                    </span>
-                  )}
-                </div>
-                <p className="mt-3 font-display text-sm font-semibold text-[#4F8CFF]">{lane.commercialModel}</p>
-                <p className="mt-4 text-sm leading-relaxed text-muted">{lane.body}</p>
-                <p className="mt-3 text-xs leading-relaxed text-ink/60">{lane.detail}</p>
-                <div className="mt-auto pt-6">
-                  {lane.action.href ? (
-                    <a
-                      href={lane.action.href}
-                      className="focus-ring inline-flex rounded border border-[#4F8CFF]/50 bg-[#4F8CFF]/10 px-4 py-2.5 font-display text-xs font-medium text-[#4F8CFF] transition hover:border-[#4F8CFF] hover:bg-[#4F8CFF]/15"
-                    >
-                      {lane.action.label}
-                    </a>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={lane.action.onClick}
-                      className="focus-ring inline-flex rounded bg-[#4F8CFF] px-4 py-2.5 font-display text-xs font-medium text-white transition hover:bg-[#3A6FD8]"
-                    >
-                      {lane.action.label}
-                    </button>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
-
-          <div className="mt-8 rounded-lg border border-[#263249] bg-[#1A2232] p-6 sm:p-8">
-            <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-center">
-              <div>
-                <p className="font-display text-xs uppercase tracking-[0.18em] text-[#4F8CFF]">
-                  PILOT CONVERSION
-                </p>
-                <h3 className="mt-3 font-display text-xl font-semibold text-ink">
-                  Move from a 30-Day Design Pilot to Enterprise
-                </h3>
-                <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted">
-                  The $25,000 founding fee covers dedicated gate integration and engineering onboarding. Upon scope sign-off, the full fee credits toward the annual enterprise license; pilot scope, acceptance criteria, and contract timing are confirmed during intake.
-                </p>
-              </div>
-              <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
-                <a
-                  href={pilotMailto("Founding Design")}
-                  className="focus-ring rounded bg-[#4F8CFF] px-5 py-3 text-center font-display text-sm font-medium text-white transition hover:bg-[#3A6FD8]"
-                >
-                  Apply for Founding Pilot
-                </a>
-                <a
-                  href={pilotMailto("Enterprise Governance License")}
-                  className="focus-ring rounded border border-[#263249] px-5 py-3 text-center font-display text-sm font-medium text-ink transition hover:border-[#4F8CFF] hover:bg-[#4F8CFF]/10"
-                >
-                  Contact Enterprise Sales
-                </a>
-              </div>
-            </div>
-          </div>
-          <p className="mt-5 text-xs leading-relaxed text-muted">
-            Receipt and mandate-verification claims describe ARKHEIA 7™ execution-governance workflows. ClearCheck™ account-consistency checks remain informational and do not authorize payments or record changes.
-          </p>
-        </div>
-      </section>
-
-      <section aria-labelledby="arkheia7-heading" className="border-t border-ink/10 pt-10">
-        <p className="font-display text-xs uppercase tracking-[0.2em] text-signal">
-          ARKHEIA 7™ · DETERMINISTIC AGENT GATE v1.0.1
-        </p>
-        <h2 id="arkheia7-heading" className="mt-3 font-display text-xl font-semibold text-ink">
-          The ARKHEIA 7™ Architecture
-        </h2>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink/55">
-          ARKHEIA 7™ is the clearance engine behind the Live ARKHEIA 7™ Mandate Verifier below. It implements the ARKHEIA Mandate Standalone Product Architecture v1.0 and the ARKHEIA Aegis Swarm Defense Specification v1.0 under policy <code className="text-signal">arkheia.mandate-aegis/1.0.1</code>. Verdicts and permits are engine outputs, not legal authorization or professional advice.
-        </p>
-        <div className="mt-6 grid gap-px overflow-hidden rounded-lg border border-line bg-ink/10 sm:grid-cols-2">
-          {ARKHEIA7_PILLARS.map((pillar) => (
-            <div key={pillar.title} className="flex flex-col bg-card p-5">
-              <h3 className="font-display text-sm font-semibold text-ink">{pillar.title}</h3>
-              <code className="mt-1 font-display text-[11px] text-signal">{pillar.code}</code>
-              <p className="mt-3 text-sm leading-relaxed text-ink/65">{pillar.body}</p>
-            </div>
-          ))}
-        </div>
-        <a
-          href={pilotMailto("ARKHEIA 7")}
-          className="focus-ring mt-5 inline-block rounded border border-ink/20 px-5 py-2.5 font-display text-sm font-medium text-ink transition hover:bg-ink/5"
-        >
-          Request ARKHEIA 7™ Pilot
-        </a>
-      </section>
     </div>
   );
 }

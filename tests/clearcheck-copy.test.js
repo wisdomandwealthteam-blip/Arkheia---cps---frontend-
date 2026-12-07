@@ -82,15 +82,18 @@ test("footer terms are readable, linkable, and describe the actual account workf
   assert.ok(text(tree).includes(PRIVACY_NOTICE));
 });
 
-test("hero describes entered accounts and places the disclosure before its primary CTA", () => {
+test("hero routes both audiences and places the disclosure before the self-serve link", () => {
   const harness = componentHarness(LandingPage, { onEnter() {}, apiKey: "fixture-key" });
   const tree = view(harness);
   const value = text(tree);
-  assert.match(value, /Catch Inconsistent Account Dates, Balances, and Statuses/);
-  assert.match(value, /Enter account dates, balances, and statuses/);
-  assert.match(value, /private Check ID/);
-  assert.ok(value.indexOf(SCOPE_NOTICE) < value.indexOf("Run Free Consistency Preview"));
-  assert.ok(button(tree, "Run Free Consistency Preview"));
+  assert.match(value, /Same Input\. Same Output\. Every Time\./);
+  assert.match(value, /fixed rules/);
+  assert.match(value, /private Check ID/i);
+  assert.ok(value.indexOf(SCOPE_NOTICE) < value.indexOf("ClearCheck™ Self-Serve →"));
+  for (const [label, href] of [["ClearCheck™ Self-Serve →", "#clearcheck-module"], ["ARKHEIA 7™ Infrastructure →", "#arkheia7"]]) {
+    assert.ok(walk(tree, (node) => node.type === "a" && text(node) === label && node.props.href === href));
+    assert.ok(walk(tree, (node) => node.props?.id === href.slice(1)));
+  }
   for (const claim of ["272 / 272", "100%", "Cryptographically signed audit receipt", "Certify borrower packets", "zero mathematical or statutory defects", "signed GATE: HOLD", "Before You Sign"]) assert.equal(value.includes(claim), false, claim);
   harness.unmount();
 });
@@ -106,11 +109,24 @@ test("account example controls describe actual timeline, balance, and status com
   harness.unmount();
 });
 
-test("buyer value and commercial tiers follow the ClearCheck demo with working conversion paths", () => {
+test("consumer and enterprise tracks keep their commercial actions in the intended order", () => {
   const harness = componentHarness(LandingPage, { onEnter() {}, apiKey: "fixture-key" });
   const tree = view(harness);
   const value = text(tree);
-  assert.ok(value.indexOf("Enter Your Account Data for a Consistency Preview") < value.indexOf("Quantified Buyer ROI"));
+  const sections = harness.tree.props.children;
+  const index = (predicate) => sections.findIndex(predicate);
+  const moduleIndex = index((node) => node.props?.id === "clearcheck-module");
+  const tierIndex = index((node) => node.props?.["aria-labelledby"] === "self-serve-heading");
+  const architectureIndex = index((node) => node.props?.id === "arkheia7");
+  const roiIndex = index((node) => node.props?.["aria-labelledby"] === "buyer-value-heading");
+  const verifierIndex = index((node) => node.type?.name === "LiveMandateVerifier");
+  const enterpriseIndex = index((node) => node.props?.["aria-labelledby"] === "enterprise-tiers-heading");
+  assert.equal(tierIndex, moduleIndex + 1);
+  assert.equal(architectureIndex, tierIndex + 1);
+  assert.equal(roiIndex, architectureIndex + 1);
+  assert.equal(verifierIndex, roiIndex + 1);
+  assert.equal(enterpriseIndex, verifierIndex + 1);
+  assert.ok(value.indexOf("Real engine / isolated sandbox") < value.indexOf("30-Day Founding Design Pilot"));
   for (const heading of [
     "Zero Unauthorized Execution",
     "Tamper-Evident Audit Receipts",
@@ -121,13 +137,18 @@ test("buyer value and commercial tiers follow the ClearCheck demo with working c
     "Enterprise Governance License",
   ]) assert.ok(value.includes(heading), heading);
   assert.ok(value.includes("3 founding slots"));
-  assert.ok(value.includes("credits directly toward an annual enterprise license upon sign-off"));
-  assert.ok(button(tree, "Start ClearCheck →"));
-  for (const label of ["Request Founding Pilot →", "Apply for Founding Pilot", "Start Enterprise Intake →", "Contact Enterprise Sales"]) {
+  const pilot = walk(tree, (node) => node.type === "article" && text(node).includes("30-Day Founding Design Pilot"));
+  assert.ok(text(pilot).includes("$25,000"));
+  assert.ok(text(pilot).includes("full pilot fee credits toward the annual enterprise license"));
+  assert.ok(walk(tree, (node) => node.type === "a" && text(node) === "Start ClearCheck →" && node.props.href === "#clearcheck-module"));
+  for (const label of ["Request Founding Pilot →", "Discuss API Access →", "Start Enterprise Intake →"]) {
     const action = walk(tree, (node) => node.type === "a" && text(node) === label);
     assert.ok(action, label);
     assert.match(action.props.href, /^mailto:admin@aspectsmediagroup\.com\?subject=/);
   }
+  assert.equal(value.includes("PILOT CONVERSION"), false);
+  assert.equal(value.includes("Request ARKHEIA 7™ Pilot"), false);
+  assert.equal(value.includes("Apply for Founding Pilot"), false);
   harness.unmount();
 });
 

@@ -18,7 +18,6 @@ import { SandboxPage, DocsPage, ProofPage, PilotsPage, IndustryPage, NotFoundPag
 import { captureGovernancePilot, syncTabHistory, tabFromLocation } from "./utils/navigation";
 import { readPaymentReturn, forgetPaymentSession } from "./utils/paymentReturn";
 import { api } from "./utils/apiClient";
-import LiveMandateVerifier from "./components/LiveMandateVerifier";
 
 const TABS = [
   { id: "home", label: "Overview" }, { id: "auto", label: "Auto" }, { id: "housing", label: "Housing" },
@@ -122,7 +121,7 @@ export default function App() {
         {returnError && <div role="alert" className="mb-6 rounded border border-risk-high/30 bg-risk-high/5 p-4 text-sm text-risk-high">{returnError} Check access again in Billing. Do not clear browser storage.</div>}
         {tab === "privacy" && <PrivacyPage />}
         {tab === "terms" && <TermsPage />}
-        {tab === "home" && <div><div onClickCapture={(event) => captureGovernancePilot(event, navigateTab)}><LandingPage onEnter={navigateTab} /></div><LiveMandateVerifier /></div>}
+        {tab === "home" && <div onClickCapture={(event) => captureGovernancePilot(event, navigateTab)}><LandingPage onEnter={navigateTab} /></div>}
         {tab === "auto" && <AutoRiskPage onResult={addToHistory} />}
         {tab === "housing" && <HousingRiskPage onResult={addToHistory} />}
         {tab === "clearcheck" && <ClearCheckPage key={clearCheckId ?? "fresh"} initialCheckId={clearCheckId} inputContext={<InstitutionalGateSelector />} onReportVerified={verifiedReport} />}

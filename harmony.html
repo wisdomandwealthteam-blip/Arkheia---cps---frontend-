@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="harmony-public-key" content="a701b0b2c78071a84e22a7702180f00702f41a2b51ac03537144a9cc1a59ce35">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <title>Harmony Portal | ARKHEIA</title>
+  </head>
+  <body>
+    <main id="harmony">
+      <header class="hero">
+        <div><p class="eyebrow">ARKHEIA / SANCTUARY</p><h1>Harmony Portal</h1><p>A local-first space for careful creation and verification.</p></div>
+        <div><span id="phase" class="badge">Phase 1 · Local SHA-256</span><p id="connection">Gateway not yet checked.</p><button id="download" type="button">Download audit bundle</button> <label class="button secondary">Import bundle<input id="import" type="file" accept="application/json,.json" hidden></label></div>
+      </header>
+      <p class="notice">This is a browser-local scaffold, not a secure access-control system. Browser storage and PINs are accessible to anyone with control of this device. Do not store secrets or sensitive personal information.</p>
+      <p id="message" role="status" aria-live="polite"></p>
+      <section id="gate">
+        <div class="section-title"><div><p class="eyebrow">hrm_ / HOUSEHOLD</p><h2>Family Gate</h2></div><span id="gate-status" class="badge"></span></div>
+        <p>Set a PIN on this browser, then unlock as Eric or Amiyah. Guest passes grant only selected modules until expiry. This boundary is a convenience, not encryption or identity verification.</p>
+        <div class="row"><label>PIN <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="At least 6 digits"></label><label>Household member <select id="member"><option>Eric</option><option>Amiyah</option></select></label><button id="unlock" type="button">Set PIN / Unlock</button><button id="lock" type="button" class="secondary">Lock</button></div>
+        <div id="owner-controls" hidden><div class="row"><label>Sanctuary mode <select id="mode"><option>Open Family</option><option>Quiet Focus</option><option>Strict Lockdown</option></select></label><button id="set-mode" type="button">Apply mode</button></div>
+          <div class="row"><label>Guest scope <select id="scope"><option value="verifier">Verifier</option><option value="vault">Creative Vault</option><option value="scratchpad">Scratchpad</option></select></label><label>Hours <input id="hours" type="number" min="1" max="168" value="24"></label><button id="create-pass" type="button">Create guest pass</button></div><p id="pass-output"></p>
+        </div>
+        <div class="row"><label>Guest pass <input id="guest-pass" type="password" autocomplete="off"></label><button id="use-pass" type="button" class="secondary">Enter as guest</button></div>
+      </section>
+      <section id="verifier" data-module="verifier">
+        <p class="eyebrow">chk_ / hrm_</p><h2>Zero-Drift Verifier</h2><p>Compare canonical JSON. Basis-point fields (names containing <code>bps</code> or <code>basis_point</code>) must be integer JSON numbers.</p>
+        <div class="editors"><label>Baseline JSON<textarea id="baseline" spellcheck="false">{"allocation_bps":10000}</textarea></label><label>Candidate JSON<textarea id="candidate" spellcheck="false">{"allocation_bps":10000}</textarea></label></div>
+        <p id="json-status" role="status"></p><button id="verify" type="button">Verify comparison</button><pre id="verify-output"></pre>
+      </section>
+      <section id="vault" data-module="vault">
+        <p class="eyebrow">prv_ / PROVENANCE</p><h2>Creative Vault</h2><p>Drafts stay in this browser until exported or explicitly sealed with gateway sharing enabled. Editing a sealed draft marks it as unsealed immediately.</p>
+        <div class="row"><label>Saved draft <select id="drafts"></select></label><button id="new-draft" type="button" class="secondary">New draft</button></div>
+        <label>Title <input id="title" maxlength="160" placeholder="Untitled spec"></label><label>Spec / draft<textarea id="content" rows="8"></textarea></label>
+        <p id="seal-status" role="status">Unsealed</p><button id="seal" type="button">Seal draft</button><pre id="seal-output"></pre>
+      </section>
+      <section id="scratchpad" data-module="scratchpad">
+        <p class="eyebrow">gov_ / SAFETY</p><h2>Safe AI Scratchpad</h2><p>Screen locally before promoting to the vault. Heuristic detection is not comprehensive; review all content yourself. No AI is executed here.</p>
+        <label>Prompt or draft<textarea id="scratch" rows="8"></textarea></label><p id="screen-status" role="status">Not screened</p><button id="screen" type="button">Screen draft</button> <button id="promote" type="button">Promote to vault</button><pre id="screen-output"></pre>
+      </section>
+      <section><h2>Gateway connection</h2><p>Local receipts work offline. Enabling gateway sharing sends the content of each explicitly submitted operation to the configured API origin. Do not send sensitive information. A server response is not a verified signature without a trusted public-key contract.</p><label><input id="gateway" type="checkbox"> Enable gateway sharing for submitted operations</label></section>
+    </main>
+    <script type="module" src="/src/harmony/app.js"></script>
+  </body>
+</html>
