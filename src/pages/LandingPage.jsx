@@ -3,6 +3,7 @@ import { useState } from "react";
 import ClearCheckPage from "./ClearCheckPage";
 import { ClearCheckScopeNotice, CHECK_ID_NOTICE } from "../components/ClearCheckDisclosures";
 import LiveMandateVerifier from "../components/LiveMandateVerifier";
+import PlatformArchitecture from "../components/PlatformArchitecture";
 
 const CONTRACT_STAGES = ["Account Entry", "Fixed Checks", "Findings", "Check ID", "Full Report"];
 
@@ -234,6 +235,8 @@ export default function LandingPage({ onEnter }) {
           </dl>
         </section>
       </div>
+
+      <PlatformArchitecture />
 
       <section id="clearcheck-module" aria-labelledby="clearcheck-heading" className="scroll-mt-24 border-t border-ink/10 pt-10">
         <p className="mb-3 font-display text-xs uppercase tracking-[0.2em] text-signal">
