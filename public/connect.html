@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#0f1420">
+    <title>Connect with Eric Scott | ARKHEIA</title>
+    <meta name="description" content="Save Eric Scott's contact details, share his digital contact card, or inquire about design pilots, partnerships, and speaking.">
+    <link rel="canonical" href="https://ericscott.ai/connect">
+    <meta property="og:title" content="Connect with Eric Scott | ARKHEIA">
+    <meta property="og:description" content="Save my contact, share this card, and start a conversation.">
+    <meta property="og:url" content="https://ericscott.ai/connect">
+    <meta property="og:type" content="profile">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <style>
+      :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #0f1420; color: #f5f2eb; line-height: 1.6; }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      body { margin: 0; padding: 2rem 1rem; }
+      main { max-width: 42rem; margin: auto; }
+      a { color: #b6e4cc; text-underline-offset: .2em; overflow-wrap: anywhere; }
+      a:focus-visible, button:focus-visible { outline: 3px solid #e6c888; outline-offset: 4px; }
+      h1 { margin: .25rem 0; font-size: clamp(2.4rem, 8vw, 3.5rem); line-height: 1.15; }
+      h2 { font-size: 1.35rem; margin-top: 0; }
+      p { margin: .75rem 0; }
+      .eyebrow { color: #b6e4cc; font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; }
+      .muted, footer { color: #bac3d1; }
+      .panel { margin-top: 1.5rem; border: 1px solid #424e60; border-radius: 1rem; padding: 1.5rem; background: #182130; }
+      .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.5rem 0 .75rem; }
+      .button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: .7rem 1rem; border: 1px solid #b6e4cc; border-radius: .5rem; background: #b6e4cc; color: #0f1420; font: inherit; font-weight: 650; text-decoration: none; cursor: pointer; }
+      .secondary { background: transparent; color: #b6e4cc; }
+      .qr { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; }
+      .qr img { width: 198px; height: 198px; max-width: 100%; }
+      .qr div { flex: 1 1 12rem; }
+      .inquiries { display: grid; gap: .75rem; }
+      .inquiries a { display: block; min-height: 48px; padding: 1rem; border: 1px solid #53627a; border-radius: .5rem; text-decoration: none; }
+      .inquiries a:hover { background: #223147; }
+      .inquiries span { display: block; color: #bac3d1; font-size: .9rem; }
+      #share-status { min-height: 1.6em; }
+      footer { margin-top: 2rem; font-size: .85rem; }
+      footer nav { display: flex; flex-wrap: wrap; gap: 1rem; }
+      @media (max-width: 360px) { .panel { padding: 1rem; } .actions > * { width: 100%; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a href="/">ARKHEIA / ericscott.ai</a>
+      <header class="panel">
+        <p class="eyebrow">Let's connect</p>
+        <h1>Eric Scott</h1>
+        <p>ARKHEIA · Aspects Media Group LLC</p>
+        <p class="muted">Execution governance, account verification, and thoughtful collaboration.</p>
+        <div class="actions">
+          <a class="button" href="/eric-scott.vcf" download="Eric-Scott.vcf">Save Contact (.vcf)</a>
+          <button class="button secondary" id="share" type="button" hidden>Share / copy link</button>
+        </div>
+        <p><a href="mailto:admin@aspectsmediagroup.com">admin@aspectsmediagroup.com</a></p>
+        <p id="share-status" class="muted" role="status" aria-live="polite"></p>
+      </header>
+
+      <section class="panel qr" aria-labelledby="qr-title">
+        <img src="/connect-qr.svg" width="198" height="198" alt="QR code for https://ericscott.ai/connect">
+        <div>
+          <h2 id="qr-title">Keep the conversation going</h2>
+          <p class="muted">Scan to open this contact card, or share its permanent link.</p>
+          <a href="https://ericscott.ai/connect">https://ericscott.ai/connect</a>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="inquiry-title">
+        <h2 id="inquiry-title">What would you like to explore?</h2>
+        <div class="inquiries">
+          <a href="mailto:admin@aspectsmediagroup.com?subject=Design%20pilot%20inquiry&amp;body=Hi%20Eric%2C%0D%0A%0D%0AI%27d%20like%20to%20discuss%20a%20design%20pilot.%0D%0A">
+            Design pilot <span>Discuss a bounded ARKHEIA integration and acceptance criteria.</span>
+          </a>
+          <a href="mailto:admin@aspectsmediagroup.com?subject=Partnership%20inquiry&amp;body=Hi%20Eric%2C%0D%0A%0D%0AI%27d%20like%20to%20explore%20a%20partnership.%0D%0A">
+            Partnership <span>Explore a collaboration, integration, or shared opportunity.</span>
+          </a>
+          <a href="mailto:admin@aspectsmediagroup.com?subject=Speaking%20inquiry&amp;body=Hi%20Eric%2C%0D%0A%0D%0AI%27d%20like%20to%20discuss%20a%20speaking%20opportunity.%0D%0A">
+            Speaking <span>Start a conversation about a talk, panel, or interview.</span>
+          </a>
+        </div>
+        <p class="muted">Each option opens a draft in your email app. Nothing is sent until you send it there; no booking or payment is confirmed. Do not include credentials, account numbers, or sensitive customer data.</p>
+        <noscript><p>Saving the contact, scanning the QR code, and email inquiries work without JavaScript. Share the permanent link above.</p></noscript>
+      </section>
+      <footer>
+        <nav aria-label="Site links"><a href="/">Home</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+        <p>&copy; 2026 Aspects Media Group LLC</p>
+      </footer>
+    </main>
+    <script>
+      (() => {
+        const url = "https://ericscott.ai/connect";
+        const button = document.getElementById("share");
+        const status = document.getElementById("share-status");
+        button.hidden = false;
+        button.textContent = typeof navigator.share === "function" ? "Share Contact" : "Copy contact link";
+        button.addEventListener("click", async () => {
+          status.textContent = "";
+          try {
+            if (typeof navigator.share === "function") {
+              await navigator.share({ title: "Connect with Eric Scott", text: "Save my contact and let's connect.", url });
+              status.textContent = "Contact link shared.";
+            } else if (navigator.clipboard && window.isSecureContext) {
+              await navigator.clipboard.writeText(url);
+              status.textContent = "Contact link copied.";
+            } else {
+              status.textContent = "Copy the permanent link shown below to share this contact.";
+            }
+          } catch (error) {
+            status.textContent = error.name === "AbortError"
+              ? "Sharing canceled."
+              : "Could not share or copy the link. Use the permanent link shown below.";
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
