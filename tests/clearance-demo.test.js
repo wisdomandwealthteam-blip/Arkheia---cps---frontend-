@@ -6,6 +6,10 @@ import {
 } from "../src/utils/clearanceDemo.js";
 import { button, componentHarness, expand, loadComponents, mockBrowser, text, walk } from "./helpers/componentHarness.js";
 
+test("clearance defaults to the production API origin when no Vite environment is set", () => {
+  assert.equal(CLEARANCE_API_URL, "https://arkheia-cps-10.onrender.com");
+});
+
 const HASH = "b".repeat(64);
 const REQUEST_HASH = "c".repeat(64);
 const signature = () => ({ algorithm: "Ed25519", public_key_id: "ed25519:0123456789abcdef", value: "a".repeat(128) });
