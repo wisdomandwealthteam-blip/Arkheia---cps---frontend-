@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "../utils/apiOrigin.js";
+import { readHarmonyPublicKey } from "../utils/harmonyGateway.js";
 import { canonical, sha256 } from "./core.js";
 
 export const RECEIPT_SCHEMA = "arkheia-receipt-1.0.0";
@@ -73,6 +74,7 @@ function getSignedFields(receipt, requestDigest, expected) {
 }
 
 export async function verifyHarmonyReceipt(receipt, request, expected, publicKey, subtle = globalThis.crypto?.subtle) {
+  publicKey = publicKey || readHarmonyPublicKey();
   if (!publicKey) throw new Error("VITE_HARMONY_PUBLIC_KEY is not configured.");
   if (!subtle) throw new Error("Ed25519 verification is unavailable in this browser.");
   const requestDigest = await sha256(canonical(request));
@@ -88,7 +90,7 @@ export async function verifyHarmonyReceipt(receipt, request, expected, publicKey
 
 export async function requestHarmonyPhase2(path, payload, expected, {
   apiOrigin = API_BASE_URL,
-  publicKey = import.meta.env?.VITE_HARMONY_PUBLIC_KEY,
+  publicKey = readHarmonyPublicKey(),
   fetchImpl = globalThis.fetch,
   verifyReceipt = verifyHarmonyReceipt,
 } = {}) {
