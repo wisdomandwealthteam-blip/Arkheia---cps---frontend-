@@ -30,6 +30,7 @@ const TABS = [
 function initialTab(paymentReturn) {
   const direct = tabFromLocation(window.location);
   if (direct === "notfound") return direct;
+  if (direct === "connect") return direct;
   
   if (paymentReturn.trial) return "billing";
   if (paymentReturn.checkId) return "clearcheck";
@@ -61,7 +62,6 @@ export default function App() {
   
   
   // No public development key or owner token is passed to product components.
-   { syncTabHistory(window, tab, true); }, [tab]);
   useEffect(() => {
     const onPopState = () => {
       const value = readPaymentReturn(window);
