@@ -4,14 +4,16 @@ export const ROUTES = Object.freeze({
   home: "/", auto: "/auto", housing: "/housing", clearcheck: "/clearcheck", governance: "/governance",
   settlement: "/settlement", provenance: "/provenance", custody: "/custody", edge: "/edge",
   dashboard: "/dashboard", billing: "/billing", developer: "/developer", privacy: "/privacy", terms: "/terms",
-  sandbox: "/sandbox", docs: "/docs", proof: "/proof", pilots: "/pilots", portal: "/portal", orders: "/orders",
+  sandbox: "/sandbox", docs: "/docs", proof: "/proof", pilots: "/pilots", portal: "/portal", orders: "/orders",connect: "/connect",
   "ai-governance": "/industries/ai-governance", devops: "/industries/devops",
 });
 const ALIASES = { "/musicguard": "provenance", "/custos": "custody" };
 export function tabFromLocation(location) {
   const path = location.pathname === "/" ? "/" : location.pathname.replace(/\/$/, "");
   const direct = Object.keys(ROUTES).find((tab) => ROUTES[tab] === path) || ALIASES[path];
-  if (!direct) return "notfound";
+  if (!direct) return "notfound";  if (!direct) return "notfound";
+  if (direct === "connect") return direct;
+  
   const params = new URLSearchParams(location.search);
   if (["active", "canceled"].includes(params.get("trial"))) return "billing";
   if (params.get("check_id")) return "clearcheck";
