@@ -14,3 +14,13 @@
   for = "/sw.js"
   [headers.values]
     Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/wasm/verification/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/wasm/verification/*.wasm"
+  [headers.values]
+    Content-Type = "application/wasm"

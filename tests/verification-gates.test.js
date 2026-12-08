@@ -208,6 +208,14 @@ for (const [Page, gate] of [
   [components.CustodyCheckPage, "custody"], [components.EdgeVerifyPage, "edge"],
 ]) {
   test(`${gate}: named page delegates to the shared layout with the correct API key`, async () => {
+    if (gate === "edge") {
+      const page = Page({ apiKey: "key" });
+      assert.equal(page.type, "div");
+      const layout = walk(page, (node) => node.type === components.VerificationGatePage);
+      assert.deepEqual(layout.props, { gate, apiKey: "key" });
+      assert.ok(walk(page, (node) => typeof node.type === "function" && node.type.name === "EdgeWasmPanel"));
+      return;
+    }
     if (gate !== "provenance") {
       const page = Page({ apiKey: "key" });
       assert.equal(page.type, components.VerificationGatePage);
