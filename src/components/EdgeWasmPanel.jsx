@@ -158,16 +158,16 @@ export default function EdgeWasmPanel() {
 
   return (
     <div>
-      <section className="overflow-hidden rounded-2xl border border-ink/10 bg-[#f6f3ec]">
+      <section className="overflow-hidden rounded-2xl border border-ink/10 bg-[#f6f3ec] text-slate-950">
         <div className="border-b border-ink/10 px-6 py-12 md:px-10 md:py-16">
-          <p className="text-xs font-bold uppercase tracking-[0.24em] text-risk-low">ARKHEIA DVE™ • EDGEVERIFY™ RUNTIME GATE</p>
+          <p className="text-xs font-bold uppercase tracking-[0.24em] text-slate-700">ARKHEIA DVE™ • EDGEVERIFY™ RUNTIME GATE</p>
           <div className="mt-5 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-            <h1 className="max-w-3xl font-display text-4xl font-semibold leading-[1.02] tracking-tight text-ink md:text-6xl">Deterministic Guardrails for Autonomous AI Agents.</h1>
+            <h1 className="max-w-3xl font-display text-4xl font-semibold leading-[1.02] tracking-tight text-slate-950 md:text-6xl">Deterministic Guardrails for Autonomous AI Agents.</h1>
             <div className="max-w-sm space-y-4 lg:text-right">
-              <div className={`inline-flex rounded-full border px-4 py-2 text-left text-xs ${kernelState === "verified" ? "border-risk-low/30 bg-risk-low/5" : "border-ink/15 bg-white"}`}>
+              <div className={`inline-flex rounded-full border px-4 py-2 text-left text-xs ${kernelState === "verified" ? "border-risk-low/30 bg-risk-low/5" : "border-ink/15 bg-slate-50"}`}>
                 <div>
-                  <span className="block font-mono text-ink/70">{checksum ? `sha256:${checksum.slice(0, 8)}...` : "sha256:477b38af..."}</span>
-                  <span className="mt-1 block font-bold tracking-wide text-risk-low">{kernelState === "verified" ? "VERIFIED LOCAL WASM KERNEL" : kernelState === "loading" ? "VERIFYING LOCAL WASM KERNEL" : "LOCAL WASM KERNEL UNAVAILABLE"}</span>
+                  <span className="block font-mono text-slate-700">{checksum ? `sha256:${checksum.slice(0, 8)}...` : "sha256:477b38af..."}</span>
+                  <span className="mt-1 block font-bold tracking-wide text-slate-700">{kernelState === "verified" ? "VERIFIED LOCAL WASM KERNEL" : kernelState === "loading" ? "VERIFYING LOCAL WASM KERNEL" : "LOCAL WASM KERNEL UNAVAILABLE"}</span>
                 </div>
               </div>
               <div className="flex flex-wrap gap-3 lg:justify-end">
@@ -183,12 +183,12 @@ export default function EdgeWasmPanel() {
 
         <div className="grid lg:grid-cols-[0.9fr_1.15fr_1.25fr]">
           <aside className="border-b border-ink/10 p-5 lg:border-b-0 lg:border-r">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-ink/50">One-click referee presets</p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-700">One-click referee presets</p>
             <div className="mt-4 space-y-3">
               {PRESETS.map((preset) => (
                 <button key={preset.name} type="button" onClick={() => activatePreset(preset)} disabled={loading} className="focus-ring w-full rounded-lg border border-ink/10 bg-white p-4 text-left transition hover:border-signal/40 disabled:opacity-50">
-                  <span className="font-display text-sm font-semibold text-ink">{preset.name}</span>
-                  <span className="mt-1 block text-xs text-ink/60">{preset.detail}</span>
+                  <span className="font-display text-sm font-semibold text-slate-950">{preset.name}</span>
+                  <span className="mt-1 block text-xs text-slate-700">{preset.detail}</span>
                   <span className="mt-3 flex items-center justify-between gap-2 text-[11px]">
                     <span className="font-semibold text-risk-low">{preset.pass}</span>
                     <span className="text-risk-high">{preset.fail}</span>
@@ -196,11 +196,11 @@ export default function EdgeWasmPanel() {
                 </button>
               ))}
             </div>
-            <label htmlFor="edge-local-bps" className="mt-5 block text-xs font-bold uppercase tracking-[0.18em] text-ink/50">Manual integrity</label>
+            <label htmlFor="edge-local-bps" className="mt-5 block text-xs font-bold uppercase tracking-[0.18em] text-slate-700">Manual integrity</label>
             <div className="mt-3 flex items-center gap-2">
-              <button type="button" onClick={() => setInput(String(Math.max(0, (Number(input) || 0) - 1)))} className="h-10 w-10 rounded border border-ink/15 bg-white font-semibold">−</button>
-              <input id="edge-local-bps" type="number" min="0" max="10000" step="1" value={input} onChange={(event) => setInput(event.target.value)} className="focus-ring h-10 min-w-0 flex-1 rounded border border-ink/15 px-3 text-center font-mono text-sm" />
-              <button type="button" onClick={() => setInput(String(Math.min(10000, (Number(input) || 0) + 1)))} className="h-10 w-10 rounded border border-ink/15 bg-white font-semibold">+</button>
+              <button type="button" onClick={() => setInput(String(Math.max(0, (Number(input) || 0) - 1)))} className="h-10 w-10 rounded border border-ink/15 bg-white font-semibold text-ink">−</button>
+              <input id="edge-local-bps" type="number" min="0" max="10000" step="1" value={input} onChange={(event) => setInput(event.target.value)} className="focus-ring h-10 min-w-0 flex-1 rounded border border-ink/15 bg-white px-3 text-center font-mono text-sm text-ink" />
+              <button type="button" onClick={() => setInput(String(Math.min(10000, (Number(input) || 0) + 1)))} className="h-10 w-10 rounded border border-ink/15 bg-white font-semibold text-ink">+</button>
             </div>
             <div className="mt-3 flex gap-2">
               <button type="button" onClick={() => run(state ? false : true)} disabled={loading} className="focus-ring flex-1 rounded bg-signal px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">{loading ? "Verifying..." : "Run Check"}</button>
@@ -209,27 +209,27 @@ export default function EdgeWasmPanel() {
           </aside>
 
           <section className="border-b border-ink/10 p-5 lg:border-b-0 lg:border-r">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-ink/50">Local referee console</p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-700">Local referee console</p>
             <div className="mx-auto mt-5 flex h-52 w-52 items-center justify-center rounded-full p-[16px]" style={gaugeStyle}>
               <div className="flex h-full w-full flex-col items-center justify-center rounded-full border border-ink/10 bg-[#f6f3ec]">
-                <span className="font-mono text-3xl font-semibold text-ink">{bps.toLocaleString()}</span>
-                <span className="text-xs font-bold uppercase tracking-widest text-ink/50">bps</span>
+                <span className="font-mono text-3xl font-semibold text-slate-950">{bps.toLocaleString()}</span>
+                <span className="text-xs font-bold uppercase tracking-widest text-slate-700">bps</span>
               </div>
             </div>
-            <div className="mt-3 text-center text-xs font-semibold text-risk-high">red ≤ 100 bps threshold</div>
-            <div className="mt-5 grid grid-cols-2 gap-2">
+            <div className="mt-3 text-center text-xs font-semibold text-red-700">red ≤ 100 bps threshold</div>
+            <div className="mt-5 grid grid-cols-2 gap-2 text-ink">
               <div className="rounded-lg border border-ink/10 bg-white p-3"><span className="block text-xs text-ink/50">Step</span><strong className="font-mono text-lg">{state?.step ?? 0}</strong></div>
               <div className="rounded-lg border border-ink/10 bg-white p-3"><span className="block text-xs text-ink/50">Quarantine</span><strong className={`text-sm ${quarantined ? "text-risk-high" : "text-risk-low"}`}>{quarantined ? "ACTIVE" : "INACTIVE"}</strong></div>
               <div className="rounded-lg border border-ink/10 bg-white p-3"><span className="block text-xs text-ink/50">Latency</span><strong className="text-sm">&lt; 1 ms local</strong></div>
               <div className="rounded-lg border border-ink/10 bg-white p-3"><span className="block text-xs text-ink/50">Network</span><strong className="text-sm">0 External Network Calls</strong></div>
             </div>
-            {error && <p role="alert" className="mt-4 text-xs text-risk-high">{error}</p>}
+            {error && <p role="alert" className="mt-4 text-xs text-red-700">{error}</p>}
           </section>
 
           <section className="p-5">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-ink/50">Live SHA-256 receipt log</p>
-              <span className="rounded-full bg-risk-low/10 px-2 py-1 text-[10px] font-bold text-risk-low">HASH CHAIN</span>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-700">Live SHA-256 receipt log</p>
+              <span className="rounded-full bg-risk-low/10 px-2 py-1 text-[10px] font-bold text-slate-700">HASH CHAIN</span>
             </div>
             <div className="mt-4 h-72 overflow-y-auto rounded-lg border border-ink/10 bg-[#11110f] p-3" aria-live="polite">
               {receiptLog.length === 0 ? (
@@ -242,7 +242,7 @@ export default function EdgeWasmPanel() {
                 </div>
               ))}
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-2">
+            <div className="mt-3 grid grid-cols-2 gap-2 text-ink">
               <button type="button" onClick={downloadReceipt} disabled={!receiptLog.length} className="focus-ring rounded border border-ink/15 bg-white px-3 py-2 text-xs font-semibold disabled:opacity-40">Download Verifiable Receipt (.json)</button>
               <button type="button" onClick={copyDigest} disabled={!receiptLog.length} className="focus-ring rounded border border-ink/15 bg-white px-3 py-2 text-xs font-semibold disabled:opacity-40">{copied ? "SHA-256 Copied" : "Copy SHA-256 Digest"}</button>
             </div>
@@ -273,3 +273,6 @@ export default function EdgeWasmPanel() {
     </div>
   );
 }
+
+
+                                              
