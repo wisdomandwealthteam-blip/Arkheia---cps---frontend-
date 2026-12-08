@@ -232,7 +232,8 @@ export default function EdgeWasmPanel() {
             <div className="flex items-center justify-between">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-700">Live SHA-256 receipt log</p>
               <span className="rounded-full bg-risk-low/10 px-2 py-1 text-[10px] font-bold text-slate-700">HASH CHAIN</span>
-            </div>
+            <p className="py-16 text-center text-xs text-slate-400">Run a preset or manual check to begin the receipt chain.</p>
+              
             <div className="mt-4 h-72 overflow-y-auto rounded-lg border border-ink/10 bg-[#11110f] p-3" aria-live="polite">
               {receiptLog.length === 0 ? (
                 <p className="py-16 text-center text-xs text-paper/50">Run a preset or manual check to begin the receipt chain.</p>
