@@ -187,8 +187,10 @@ export default function EdgeWasmPanel() {
             <div className="mt-4 space-y-3">
               {PRESETS.map((preset) => (
                 <button key={preset.name} type="button" onClick={() => activatePreset(preset)} disabled={loading} className="focus-ring w-full rounded-lg border border-ink/10 bg-white p-4 text-left transition hover:border-signal/40 disabled:opacity-50">
-                  <span className="font-display text-sm font-semibold text-slate-950">{preset.name}</span>
-                  <span className="mt-1 block text-xs text-slate-700">{preset.detail}</span>
+                  <span className="font-display text-sm font-semibold text-white">{preset.name}</span>
+<span className="mt-1 block text-xs text-white/75">{preset.detail}</span>
+                  
+                  
                   <span className="mt-3 flex items-center justify-between gap-2 text-[11px]">
                     <span className="font-semibold text-risk-low">{preset.pass}</span>
                     <span className="text-risk-high">{preset.fail}</span>
