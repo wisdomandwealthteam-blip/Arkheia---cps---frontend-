@@ -26,6 +26,12 @@ export default function EdgeWasmPanel() {
   const [copied, setCopied] = useState(false);
   const busy = useRef(false);
   const verifier = useRef(null);
+  const receiptLogRef = useRef([]);
+  const receiptQueueRef = useRef(Promise.resolve());
+
+  useEffect(() => {
+    receiptLogRef.current = receiptLog;
+  }, [receiptLog]);
 
   useEffect(() => {
     let active = true;
@@ -42,84 +48,92 @@ export default function EdgeWasmPanel() {
     return () => { active = false; };
   }, []);
 
-  async function appendReceipt(nextState, presetName) {
-    setReceiptLog((entries) => {
-      const prevDigest = entries.at(-1)?.current_digest || "0".repeat(64);
+  function resetReceiptChain() {
+    receiptLogRef.current = [];
+    receiptQueueRef.current = Promise.resolve();
+    setReceiptLog([]);
+  }
+
+  function appendReceipt(nextState, presetName) {
+    const label = presetName || "Manual integrity observation";
+    const nextTask = receiptQueueRef.current.then(async () => {
+      const prevDigest = receiptLogRef.current.at(-1)?.current_digest || "0".repeat(64);
       const payload = JSON.stringify({
         architecture: "ARKHEIA-EDGEVERIFY-RUNTIME-GATE-V1",
         prev_digest: prevDigest,
         state: nextState,
-        preset: presetName || "Manual integrity observation",
+        preset: label,
       });
-      sha256(`${prevDigest}:${payload}`).then((currentDigest) => {
-        setReceiptLog((currentEntries) => {
-          const expectedPrev = currentEntries.at(-1)?.current_digest || "0".repeat(64);
-          if (expectedPrev !== prevDigest) return currentEntries;
-          return [...currentEntries, {
-            prev_digest: prevDigest,
-            current_digest: currentDigest,
-            step: nextState.step,
-            integrity_bps: nextState.integrity_bps,
-            region: nextState.region,
-            preset: presetName || "Manual integrity observation",
-          }].slice(-20);
-        });
-      }).catch(() => {});
-      return entries;
-    });
+      const currentDigest = await sha256(`${prevDigest}:${payload}`);
+      const nextEntry = {
+        prev_digest: prevDigest,
+        current_digest: currentDigest,
+        step: nextState.step,
+        integrity_bps: nextState.integrity_bps,
+        region: nextState.region,
+        preset: label,
+      };
+      const updated = [...receiptLogRef.current, nextEntry].slice(-20);
+      receiptLogRef.current = updated;
+      setReceiptLog(updated);
+    }).catch(() => {});
+
+    receiptQueueRef.current = nextTask;
+    return nextTask;
+  }
+
+  async function executeKernelStep(bpsValue, computeNext, presetName, clearLogFirst = false) {
+    if (busy.current) return;
+    busy.current = true;
+    setLoading(true);
+    setError(null);
+    try {
+      const kernel = verifier.current || await loadEdgeVerifier();
+      verifier.current = kernel;
+      setChecksum(kernel.checksum);
+      setKernelState("verified");
+      const next = computeNext(kernel, bpsValue);
+      setState(next);
+      if (clearLogFirst) {
+        resetReceiptChain();
+      }
+      await appendReceipt(next, presetName);
+    } catch (err) {
+      setKernelState("unavailable");
+      setError(typeof err?.message === "string" ? err.message : String(err));
+    } finally {
+      busy.current = false;
+      setLoading(false);
+    }
   }
 
   async function run(genesis) {
-    if (busy.current) return;
-    busy.current = true;
-    setLoading(true);
-    setError(null);
-    try {
-      if (!/^\d+$/.test(input) || Number(input) > 10000) throw new Error("Enter a whole number from 0 to 10,000 bps.");
-      const kernel = verifier.current || await loadEdgeVerifier();
-      verifier.current = kernel;
-      setChecksum(kernel.checksum);
-      setKernelState("verified");
-      const next = genesis ? kernel.initGenesis(Number(input)) : kernel.stepVerify(state, Number(input)).state;
-      setState(next);
-      await appendReceipt(next, "Manual integrity observation");
-    } catch (err) {
-      setKernelState("unavailable");
-      setError(typeof err?.message === "string" ? err.message : String(err));
-    } finally {
-      busy.current = false;
-      setLoading(false);
+    if (!/^\d+$/.test(input) || Number(input) > 10000) {
+      setError("Enter a whole number from 0 to 10,000 bps.");
+      return;
     }
+    await executeKernelStep(
+      Number(input),
+      (kernel, bpsValue) => (genesis ? kernel.initGenesis(bpsValue) : kernel.stepVerify(state, bpsValue).state),
+      "Manual integrity observation",
+      false,
+    );
   }
 
   async function activatePreset(preset) {
-    if (busy.current) return;
-    busy.current = true;
-    setLoading(true);
-    setError(null);
     setInput(String(preset.bps));
-    try {
-      const kernel = verifier.current || await loadEdgeVerifier();
-      verifier.current = kernel;
-      setChecksum(kernel.checksum);
-      setKernelState("verified");
-      const next = kernel.initGenesis(preset.bps);
-      setState(next);
-      setReceiptLog([]);
-      await appendReceipt(next, preset.name);
-    } catch (err) {
-      setKernelState("unavailable");
-      setError(typeof err?.message === "string" ? err.message : String(err));
-    } finally {
-      busy.current = false;
-      setLoading(false);
-    }
+    await executeKernelStep(
+      preset.bps,
+      (kernel, bpsValue) => kernel.initGenesis(bpsValue),
+      preset.name,
+      true,
+    );
   }
 
   function resetConsole() {
     setInput("9850");
     setState(null);
-    setReceiptLog([]);
+    resetReceiptChain();
     setError(null);
   }
 
@@ -188,9 +202,7 @@ export default function EdgeWasmPanel() {
               {PRESETS.map((preset) => (
                 <button key={preset.name} type="button" onClick={() => activatePreset(preset)} disabled={loading} className="focus-ring w-full rounded-lg border border-ink/10 bg-white p-4 text-left transition hover:border-signal/40 disabled:opacity-50">
                   <span className="font-display text-sm font-semibold text-white">{preset.name}</span>
-<span className="mt-1 block text-xs text-white/75">{preset.detail}</span>
-                  
-                  
+                  <span className="mt-1 block text-xs text-white/75">{preset.detail}</span>
                   <span className="mt-3 flex items-center justify-between gap-2 text-[11px]">
                     <span className="font-semibold text-risk-low">{preset.pass}</span>
                     <span className="text-risk-high">{preset.fail}</span>
@@ -232,11 +244,10 @@ export default function EdgeWasmPanel() {
             <div className="flex items-center justify-between">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-700">Live SHA-256 receipt log</p>
               <span className="rounded-full bg-risk-low/10 px-2 py-1 text-[10px] font-bold text-slate-700">HASH CHAIN</span>
-            <p className="py-16 text-center text-xs text-slate-400">Run a preset or manual check to begin the receipt chain.</p>
-              
+            </div>
             <div className="mt-4 h-72 overflow-y-auto rounded-lg border border-ink/10 bg-[#11110f] p-3" aria-live="polite">
               {receiptLog.length === 0 ? (
-                <p className="py-16 text-center text-xs text-paper/50">Run a preset or manual check to begin the receipt chain.</p>
+                <p className="py-16 text-center text-xs text-slate-400">Run a preset or manual check to begin the receipt chain.</p>
               ) : receiptLog.map((entry, index) => (
                 <div key={`${entry.current_digest}-${index}`} className="mb-3 border-b border-paper/10 pb-3 last:border-0">
                   <p className="text-[10px] uppercase tracking-wider text-paper/50">{entry.preset} · step {entry.step}</p>
@@ -275,4 +286,4 @@ export default function EdgeWasmPanel() {
       </section>
     </div>
   );
-}
+                             }
