@@ -1,9 +1,8 @@
 // Consumer landing copy describes the implemented account-data workflow.
 import { useState } from "react";
-import ClearCheckScopeNotice from "../components/ClearCheckScopeNotice";
-import HeroDeterminismDemo from "../components/HeroDeterminismDemo";
-import LiveMandateSection from "../components/LiveMandateSection";
-import { STRIPE_TERMS_NOTICE } from "../constants/legalDisclaimers";
+
+const STRIPE_TERMS_NOTICE =
+  "Informational verification only; does not replace legal, financial, or tax advice.";
 
 const PILLARS = [
   {
@@ -40,8 +39,45 @@ const PILLARS = [
   },
 ];
 
-export default function LandingPage() {
+export function InstitutionalGateSelector({ value, onChange }) {
+  const gates = [
+    { id: "clearcheck", label: "ClearCheck™ Account Consistency" },
+    { id: "arkheia7", label: "ARKHEIA 7™ Pre-Execution Mandate Gate" },
+  ];
+
+  return (
+    <div className="institutional-gate-selector" role="group" aria-label="Verification gate selector">
+      {gates.map((gate) => (
+        <button
+          key={gate.id}
+          type="button"
+          className={`gate-pill ${value === gate.id ? "active" : ""}`}
+          onClick={() => onChange && onChange(gate.id)}
+        >
+          {gate.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export default function LandingPage({ onEnter }) {
   const [selectedPillar, setSelectedPillar] = useState(0);
+  const [demoBalance, setDemoBalance] = useState("12500");
+  const [demoLimit, setDemoLimit] = useState("10000");
+
+  const parsedBalance = Number(demoBalance) || 0;
+  const parsedLimit = Number(demoLimit) || 0;
+  const withinLimit = parsedBalance <= parsedLimit;
+
+  const handleNavigate = (e, tab, fallbackHref) => {
+    if (typeof onEnter === "function") {
+      e.preventDefault();
+      onEnter(tab);
+    } else if (fallbackHref) {
+      window.location.href = fallbackHref;
+    }
+  };
 
   return (
     <main className="landing-page">
@@ -65,20 +101,53 @@ export default function LandingPage() {
         </p>
 
         <div className="hero-cta-group">
-          <a href="#clearcheck-module" className="btn-primary">
+          <a
+            href="/clearcheck"
+            className="btn-primary"
+            onClick={(e) => handleNavigate(e, "clearcheck", "/clearcheck")}
+          >
             See it verify a real account
           </a>
-          <a href="#live-mandate-heading" className="btn-secondary">
+          <a
+            href="/pilots"
+            className="btn-secondary"
+            onClick={(e) => handleNavigate(e, "pilots", "/pilots")}
+          >
             Request a technical walkthrough
           </a>
         </div>
         <p className="stripe-terms-note">{STRIPE_TERMS_NOTICE}</p>
 
-        <ClearCheckScopeNotice privacy />
-        <HeroDeterminismDemo />
+        {/* Deterministic Check Preview */}
+        <div className="hero-determinism-card" aria-label="Deterministic rule check preview">
+          <div className="demo-inputs">
+            <label>
+              Entered Amount ($)
+              <input
+                type="number"
+                value={demoBalance}
+                onChange={(e) => setDemoBalance(e.target.value)}
+              />
+            </label>
+            <label>
+              Mandate Limit ($)
+              <input
+                type="number"
+                value={demoLimit}
+                onChange={(e) => setDemoLimit(e.target.value)}
+              />
+            </label>
+          </div>
+          <p className="demo-verdict">
+            <strong>Gate Decision:</strong>{" "}
+            {withinLimit
+              ? "ALLOW — Within mandate ceiling; receipt issued."
+              : "HOLD / DENY — Exceeds mandate ceiling before execution."}
+          </p>
+        </div>
       </section>
 
-      {/* 2. Problem Section (immediately below the hero) */}
+      {/* 2. Problem Section */}
       <section className="problem-section" aria-labelledby="problem-heading">
         <h2 id="problem-heading">Why It Matters</h2>
         <p>
@@ -96,7 +165,7 @@ export default function LandingPage() {
         </p>
       </section>
 
-      {/* 3. How It Works (above technical depth) */}
+      {/* 3. How It Works */}
       <section className="how-it-works-section" aria-labelledby="how-heading">
         <h2 id="how-heading">How It Works</h2>
         <ol className="how-steps-list">
@@ -118,10 +187,7 @@ export default function LandingPage() {
         </ol>
       </section>
 
-      {/* Interactive Mandate & ClearCheck Modules */}
-      <LiveMandateSection />
-
-      {/* 4. Technical Depth Section (below the fold) */}
+      {/* 4. Technical Depth Section */}
       <section
         id="platform-architecture"
         className="technical-depth-section"
@@ -218,21 +284,24 @@ export default function LandingPage() {
           informational and do not replace legal, financial, or tax advice.
         </p>
 
-                <div className="bottom-cta-group">
-          <a href="#clearcheck-module" className="btn-primary">
+        <div className="bottom-cta-group">
+          <a
+            href="/clearcheck"
+            className="btn-primary"
+            onClick={(e) => handleNavigate(e, "clearcheck", "/clearcheck")}
+          >
             See it verify a real account
           </a>
-          <a href="/pilots" className="btn-secondary">
+          <a
+            href="/pilots"
+            className="btn-secondary"
+            onClick={(e) => handleNavigate(e, "pilots", "/pilots")}
+          >
             Request a technical walkthrough
           </a>
         </div>
-      
-          
-            
-    
-        
         <p className="stripe-terms-note">{STRIPE_TERMS_NOTICE}</p>
       </section>
     </main>
   );
-}
+          }
