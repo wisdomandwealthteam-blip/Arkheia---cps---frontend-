@@ -53,7 +53,8 @@ const STYLES = {
     marginBottom: "2.5rem",
   },
   card: {
-    background: "linear-gradient(180deg, rgba(15, 29, 48, 0.92) 0%, rgba(9, 19, 34, 0.96) 100%)",
+    background:
+      "linear-gradient(180deg, rgba(15, 29, 48, 0.92) 0%, rgba(9, 19, 34, 0.96) 100%)",
     border: "1px solid rgba(148, 163, 184, 0.18)",
     borderRadius: "14px",
     padding: "1.5rem",
@@ -117,6 +118,8 @@ const STYLES = {
     alignItems: "center",
     justifyContent: "center",
     padding: "0.75rem 1.35rem",
+    marginRight: "0.85rem",
+    marginBottom: "0.65rem",
     borderRadius: "10px",
     fontWeight: 700,
     fontSize: "0.95rem",
@@ -132,6 +135,8 @@ const STYLES = {
     alignItems: "center",
     justifyContent: "center",
     padding: "0.75rem 1.35rem",
+    marginRight: "0.85rem",
+    marginBottom: "0.65rem",
     borderRadius: "10px",
     fontWeight: 600,
     fontSize: "0.95rem",
@@ -293,6 +298,8 @@ export function InstitutionalGateSelector({ value, onChange }) {
             onClick={() => onChange && onChange(gate.id)}
             style={{
               padding: "0.5rem 0.95rem",
+              marginRight: "0.5rem",
+              marginBottom: "0.4rem",
               borderRadius: "999px",
               fontSize: "0.85rem",
               fontWeight: 600,
@@ -504,7 +511,13 @@ export default function LandingPage({ onEnter }) {
                   {pillar.badge}
                 </span>
                 <h3 style={STYLES.h3}>{pillar.title}</h3>
-                <p style={{ margin: "0.4rem 0", color: "#cbd5e1", fontSize: "0.92rem" }}>
+                <p
+                  style={{
+                    margin: "0.4rem 0",
+                    color: "#cbd5e1",
+                    fontSize: "0.92rem",
+                  }}
+                >
                   {pillar.summary}
                 </p>
                 <p className="why-it-matters" style={STYLES.whyMatters}>
@@ -590,8 +603,4 @@ export default function LandingPage({ onEnter }) {
         </h2>
         <p style={{ margin: "0 0 1.25rem", color: "#cbd5e1" }}>
           Every check produces a receipt you can audit. ClearCheck™ returns a
-          private Check ID linked to the exact findings from the fixed rules you
-          ran. ARKHEIA 7™ returns hash-chained, signed decision receipts. The
-          1,861+ tests confirm the engineering baseline that produces these
-          consistent results—they are not a certification. All findings remain
-          infor
+          private Ch
