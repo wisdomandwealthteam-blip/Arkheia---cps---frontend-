@@ -600,7 +600,47 @@ export default function LandingPage({ onEnter }) {
       >
         <h2 id="trust-heading" style={STYLES.h2}>
           Auditability &amp; Verifiability
+                <h2 id="trust-heading" style={STYLES.h2}>
+          Auditability &amp; Verifiability
         </h2>
         <p style={{ margin: "0 0 1.25rem", color: "#cbd5e1" }}>
+          
+        <p style={{ margin: "0 0 1.25rem", color: "#cbd5e1" }}>
           Every check produces a receipt you can audit. ClearCheck™ returns a
-          private Ch
+          private Check ID linked to the exact findings from the fixed rules you
+          ran. ARKHEIA 7™ returns hash-chained, signed decision receipts. The
+          1,861+ tests confirm the engineering baseline that produces these
+          consistent results—they are not a certification. All findings remain
+          informational and do not replace legal, financial, or tax advice.
+        </p>
+
+        <div className="bottom-cta-group" style={STYLES.ctaGroup}>
+          <a
+            href="/clearcheck"
+            className="btn-primary"
+            style={STYLES.btnPrimary}
+            onClick={(e) => handleNavigate(e, "clearcheck", "/clearcheck")}
+          >
+            See it verify a real account
+          </a>
+          <a
+            href="/pilots"
+            className="btn-secondary"
+            style={STYLES.btnSecondary}
+            onClick={(e) => handleNavigate(e, "pilots", "/pilots")}
+          >
+            Request a technical walkthrough
+          </a>
+        </div>
+        <p
+          className="stripe-terms-note"
+          style={{ ...STYLES.termsNote, marginBottom: 0 }}
+        >
+          {STRIPE_TERMS_NOTICE}
+        </p>
+      </section>
+    </main>
+  );
+        }
+        
+          
