@@ -591,7 +591,6 @@ export default function LandingPage({ onEnter }) {
           </li>
         </ul>
       </section>
-
       {/* 5. Trust Signals & 6. Dual-Audience Call to Action */}
       <section
         className="trust-cta-section"
@@ -600,11 +599,7 @@ export default function LandingPage({ onEnter }) {
       >
         <h2 id="trust-heading" style={STYLES.h2}>
           Auditability &amp; Verifiability
-                <h2 id="trust-heading" style={STYLES.h2}>
-          Auditability &amp; Verifiability
         </h2>
-        <p style={{ margin: "0 0 1.25rem", color: "#cbd5e1" }}>
-          
         <p style={{ margin: "0 0 1.25rem", color: "#cbd5e1" }}>
           Every check produces a receipt you can audit. ClearCheck™ returns a
           private Check ID linked to the exact findings from the fixed rules you
@@ -641,6 +636,6 @@ export default function LandingPage({ onEnter }) {
       </section>
     </main>
   );
-        }
-        
-          
+}
+
+      
