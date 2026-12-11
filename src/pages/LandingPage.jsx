@@ -1,6 +1,5 @@
 // Consumer landing copy describes the implemented account-data workflow.
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import ClearCheckScopeNotice from "../components/ClearCheckScopeNotice";
 import HeroDeterminismDemo from "../components/HeroDeterminismDemo";
 import LiveMandateSection from "../components/LiveMandateSection";
@@ -219,14 +218,19 @@ export default function LandingPage() {
           informational and do not replace legal, financial, or tax advice.
         </p>
 
-        <div className="bottom-cta-group">
-          <Link to="/#clearcheck-module" className="btn-primary">
+                <div className="bottom-cta-group">
+          <a href="#clearcheck-module" className="btn-primary">
             See it verify a real account
-          </Link>
-          <Link to="/pilots" className="btn-secondary">
+          </a>
+          <a href="/pilots" className="btn-secondary">
             Request a technical walkthrough
-          </Link>
+          </a>
         </div>
+      
+          
+            
+    
+        
         <p className="stripe-terms-note">{STRIPE_TERMS_NOTICE}</p>
       </section>
     </main>
