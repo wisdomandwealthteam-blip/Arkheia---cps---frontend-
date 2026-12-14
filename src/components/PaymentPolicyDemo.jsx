@@ -5,6 +5,12 @@ import {
   downloadDemoProof,
   evaluatePaymentDemo,
 } from "../utils/paymentDemo";
+import {
+  ACCOUNT_DATA_WARNING,
+  PILOT_INQUIRY_FORM_NAME,
+  submitPilotInquiry,
+  validatePilotInquiry,
+} from "../utils/pilotInquiry";
 
 export const PILOT_MAILTO =
   "mailto:admin@aspectsmediagroup.com?subject=Paid%20Pilot%20%E2%80%94%20Payment%20Verification";
@@ -126,16 +132,139 @@ export function PaidPilotOffer({ headingId = "paid-pilot-heading" }) {
       <p className="mt-4 rounded border border-signal/20 bg-signal/5 p-3 text-sm font-medium leading-relaxed text-ink/80">
         The customer's workflow stays in control; no live money moves during the pilot.
       </p>
-      <a
-        href={PILOT_MAILTO}
-        className="focus-ring mt-4 inline-flex rounded bg-ink px-4 py-2.5 font-display text-sm font-medium text-paper transition hover:bg-ink/85"
-      >
-        Discuss a paid pilot
-      </a>
+      <PilotInquiryForm />
+      <p className="mt-4 text-sm leading-relaxed text-ink/70">
+        Backup: email directly instead —{" "}
+        <a href={PILOT_MAILTO} className="focus-ring font-display font-medium text-signal underline transition hover:text-signal/80">
+          Discuss a paid pilot
+        </a>
+      </p>
       <p className="mt-3 text-xs leading-relaxed text-ink/50">
-        Pilot intake is an email conversation. Scope, acceptance cases, and terms are
+        Pilot intake is a conversation. Scope, acceptance cases, and terms are
         confirmed before any fee; this page does not charge a payment.
       </p>
     </section>
+  );
+}
+
+const FIELD_CLASS =
+  "focus-ring w-full min-w-0 rounded border border-ink/20 bg-white px-3 py-2 text-sm text-ink";
+const LABEL_CLASS = "block font-display text-sm font-medium text-ink";
+
+export function PilotInquiryForm() {
+  const [email, setEmail] = useState("");
+  const [workflow, setWorkflow] = useState("");
+  const [prevent, setPrevent] = useState("");
+  const [botField, setBotField] = useState("");
+  const [sending, setSending] = useState(false);
+  const [notice, setNotice] = useState(null);
+  const [sentTo, setSentTo] = useState(null);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (sending) return;
+    setSentTo(null);
+    const problem = validatePilotInquiry({ email, workflow, prevent });
+    if (problem) {
+      setNotice(problem);
+      return;
+    }
+    setNotice(null);
+    setSending(true);
+    try {
+      await submitPilotInquiry({ email, workflow, prevent, botField });
+      setSentTo(email.trim());
+    } catch {
+      setNotice(
+        "Delivery did not go through — this inquiry was not sent. Use the backup email link below to reach Eric directly."
+      );
+    } finally {
+      setSending(false);
+    }
+  }
+
+  if (sentTo) {
+    return (
+      <p role="status" className="mt-5 rounded border border-risk-low/30 bg-risk-low/5 p-4 text-sm font-medium leading-relaxed text-risk-low">
+        Received — Eric has your pilot inquiry and will follow up at {sentTo}.
+      </p>
+    );
+  }
+
+  return (
+    <form
+      name={PILOT_INQUIRY_FORM_NAME}
+      method="POST"
+      data-netlify="true"
+      netlify-honeypot="bot-field"
+      onSubmit={handleSubmit}
+      aria-label="Pilot inquiry"
+      className="mt-5 min-w-0 space-y-4 rounded border border-ink/10 bg-paper p-4"
+    >
+      <input type="hidden" name="form-name" value={PILOT_INQUIRY_FORM_NAME} />
+      <p className="hidden" aria-hidden="true">
+        <label>
+          Leave this field empty:{" "}
+          <input name="bot-field" tabIndex={-1} autoComplete="off" value={botField} onChange={(event) => setBotField(event.target.value)} />
+        </label>
+      </p>
+      <p className="font-display text-sm font-semibold text-ink">Send a pilot inquiry from this page</p>
+      <div className="space-y-1">
+        <label htmlFor="pilot-inquiry-email" className={LABEL_CLASS}>Work email</label>
+        <input
+          id="pilot-inquiry-email"
+          name="email"
+          type="email"
+          required
+          autoComplete="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          className={FIELD_CLASS}
+        />
+      </div>
+      <div className="space-y-1">
+        <label htmlFor="pilot-inquiry-workflow" className={LABEL_CLASS}>Payment workflow you want Eric to look at</label>
+        <input
+          id="pilot-inquiry-workflow"
+          name="workflow"
+          type="text"
+          required
+          maxLength={300}
+          placeholder={'e.g., "Automated vendor ACH payouts over $5,000"'}
+          value={workflow}
+          onChange={(event) => setWorkflow(event.target.value)}
+          className={FIELD_CLASS}
+        />
+      </div>
+      <div className="space-y-1">
+        <label htmlFor="pilot-inquiry-prevent" className={LABEL_CLASS}>What you're trying to prevent</label>
+        <input
+          id="pilot-inquiry-prevent"
+          name="prevent"
+          type="text"
+          required
+          maxLength={300}
+          placeholder={'e.g., "AI agent releasing out-of-policy transfers before review"'}
+          value={prevent}
+          onChange={(event) => setPrevent(event.target.value)}
+          className={FIELD_CLASS}
+        />
+      </div>
+      {notice && (
+        <p role="alert" className="rounded border border-risk-high/30 bg-risk-high/5 p-3 text-sm leading-relaxed text-risk-high">
+          {notice}
+        </p>
+      )}
+      <p className="font-display text-xs font-semibold uppercase tracking-wide text-risk-high">
+        {ACCOUNT_DATA_WARNING}
+      </p>
+      <button
+        type="submit"
+        disabled={sending}
+        className="focus-ring w-full rounded bg-ink px-4 py-2.5 font-display text-sm font-medium text-paper transition hover:bg-ink/85 disabled:opacity-50 sm:w-auto"
+      >
+        {sending ? "Sending…" : "Send pilot inquiry"}
+      </button>
+    </form>
   );
 }
