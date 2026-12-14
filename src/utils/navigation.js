@@ -11,9 +11,9 @@ const ALIASES = { "/musicguard": "provenance", "/custos": "custody" };
 export function tabFromLocation(location) {
   const path = location.pathname === "/" ? "/" : location.pathname.replace(/\/$/, "");
   const direct = Object.keys(ROUTES).find((tab) => ROUTES[tab] === path) || ALIASES[path];
-  if (!direct) return "notfound";  if (!direct) return "notfound";
+  if (!direct) return "notfound";
   if (direct === "connect") return direct;
-  
+
   const params = new URLSearchParams(location.search);
   if (["active", "canceled"].includes(params.get("trial"))) return "billing";
   if (params.get("check_id")) return "clearcheck";

@@ -34,7 +34,7 @@ export default function AutoRiskPage({ apiKey, onResult }) {
   return (
     <div className="grid gap-8 md:grid-cols-2">
       <form onSubmit={handleSubmit} className="space-y-4 rounded border border-ink/10 bg-white p-6">
-        <h2 className="font-display text-lg font-semibold text-ink">Auto risk input</h2>
+        <h2 className="font-display text-lg font-semibold text-ink">Auto risk input <span className="ml-2 inline-flex rounded-full border border-risk-moderate/30 bg-risk-moderate/10 px-2.5 py-0.5 align-middle font-display text-[11px] font-medium uppercase tracking-wide text-risk-moderate">Illustrative</span></h2>
         <FormField
           label="VIN"
           id="vin"

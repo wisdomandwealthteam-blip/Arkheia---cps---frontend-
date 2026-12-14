@@ -275,7 +275,58 @@ export default function ProvenanceCheckPage({ apiKey }) {
           <div className="flex flex-wrap gap-3"><button type="button" onClick={backToPreview} className={SECONDARY_BUTTON}>← Back to preview</button><button type="button" onClick={restart} className={SECONDARY_BUTTON}>Start a new check</button></div>
         </div>
       )}
+
+      <MusicGuardDistributionStory />
     </div>
+  );
+}
+
+function MusicGuardDistributionStory() {
+  return (
+    <section aria-labelledby="musicguard-story-heading" className="space-y-6 border-t border-ink/10 pt-8">
+      <header className="space-y-3">
+        <p className="font-display text-xs uppercase tracking-[0.2em] text-signal">MUSICGUARD v3 · CATALOG RELEASE GATE</p>
+        <h2 id="musicguard-story-heading" className="font-display text-2xl font-semibold text-ink">Verify before distribution</h2>
+        <p className="max-w-2xl text-sm leading-relaxed text-ink/60">
+          A release that ships with broken splits or conflicting fingerprints becomes a royalty
+          dispute after distribution. MusicGuard runs the same fixed checks on every track before
+          it goes out, so a defective release is held while a clean one passes. The examples below
+          are fictional, synthetic test cases — not customer catalogs.
+        </p>
+      </header>
+      <div className="grid gap-4 md:grid-cols-2">
+        <article className="rounded border border-risk-low/30 bg-white p-5">
+          <p className="inline-flex rounded-full border border-risk-low/30 bg-risk-low/10 px-3 py-1 font-display text-xs font-semibold text-risk-low">PASSES</p>
+          <h3 className="mt-3 font-display text-base font-semibold text-ink">Track-104 (Fictional)</h3>
+          <p className="mt-2 text-sm leading-relaxed text-ink/65">
+            100% verified splits and clean metadata. Every declared split conserves the full
+            allocation and the fingerprint matches the declared recording, so the track passes
+            the pre-distribution checks.
+          </p>
+        </article>
+        <article className="rounded border border-risk-high/30 bg-white p-5">
+          <p className="inline-flex rounded-full border border-risk-high/30 bg-risk-high/10 px-3 py-1 font-display text-xs font-semibold text-risk-high">FLAGGED &amp; HELD</p>
+          <h3 className="mt-3 font-display text-base font-semibold text-ink">Track-209 (Fictional)</h3>
+          <p className="mt-2 text-sm leading-relaxed text-ink/65">
+            Splits summing to 112% and a conflicting fingerprint. The over-allocated splits and
+            the fingerprint conflict are both flagged, and the track is held before distribution
+            instead of shipping a dispute.
+          </p>
+        </article>
+      </div>
+      <div className="rounded border border-signal/25 bg-signal/5 p-5">
+        <h3 className="font-display text-base font-semibold text-ink">30-day parallel catalog pilot</h3>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink/70">
+          We run MusicGuard in parallel on an agreed slice of your catalog for 30 days. Your
+          distribution workflow stays in control; nothing is held or released by the pilot. You
+          receive sample decision receipts and a written report on which releases would have
+          passed, which would have been held, and what to fix before going live.
+        </p>
+        <a href={`mailto:admin@aspectsmediagroup.com?subject=${encodeURIComponent("MusicGuard Catalog Pilot")}`} className="focus-ring mt-4 inline-flex rounded bg-ink px-4 py-2.5 font-display text-sm font-medium text-paper transition hover:bg-ink/85">
+          Discuss a catalog pilot
+        </a>
+      </div>
+    </section>
   );
 }
 
