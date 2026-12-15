@@ -1,51 +1,57 @@
-// Pilot inquiry delivery via Netlify Forms. No dedicated inquiry endpoint exists
-// on the configured API origin (see src/utils/apiClient.js), so submissions post
-// the detected static form. A 2xx response is the only confirmation of receipt.
+import { request, ApiError } from "./httpClient.js";
 
+// Logical form name only; delivery uses the CPS API, not Netlify Forms.
 export const PILOT_INQUIRY_FORM_NAME = "pilot-inquiry";
-
+export const PILOT_INQUIRY_PATH = "/api/pilot/inquiries";
 export const ACCOUNT_DATA_WARNING = "Do not include account numbers or client data.";
-
 export const ACCOUNT_PATTERN_NOTICE =
   "A long account or card number pattern was detected. Remove it before sending — " +
   ACCOUNT_DATA_WARNING;
 
-// Flags 12+ digit runs once spaces, dashes, dots, and parentheses are removed,
-// which covers card PANs and long bank account numbers while allowing ordinary
-// amounts such as "$5,000" or "$12,500.00".
+// This is a warning check, not comprehensive sensitive-data redaction.
 export function containsAccountNumberPattern(value) {
   const normalized = String(value ?? "").replace(/[\s().\u00A0-]/g, "");
   return /\d{12,}/.test(normalized);
 }
 
-export function validatePilotInquiry({ email, workflow, prevent }) {
-  if (!String(email ?? "").trim() || !String(workflow ?? "").trim() || !String(prevent ?? "").trim()) {
-    return "All three fields are required before the inquiry can be sent.";
+export function validatePilotInquiry({ name, email, workflow, prevent }) {
+  const fields = [name, email, workflow, prevent];
+  if (fields.some((value) => typeof value !== "string" || !value.trim())) {
+    return "Your name, work email, workflow, and failure to prevent are required.";
   }
-  if (!/^\S+@\S+\.\S+$/.test(String(email).trim())) {
+  if (name.trim().length > 100 || email.trim().length > 254 || workflow.trim().length > 300 || prevent.trim().length > 300) {
+    return "Keep your name within 100 characters, work email within 254, and each workflow field within 300.";
+  }
+  if (fields.some((value) => /[\u0000-\u001f\u007f]/.test(value))) {
+    return "Use plain text without control characters in the inquiry fields.";
+  }
+  if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
     return "Enter a valid work email so the follow-up can reach you.";
   }
-  if ([email, workflow, prevent].some(containsAccountNumberPattern)) {
-    return ACCOUNT_PATTERN_NOTICE;
-  }
+  if (fields.some(containsAccountNumberPattern)) return ACCOUNT_PATTERN_NOTICE;
   return null;
 }
 
-export async function submitPilotInquiry({ email, workflow, prevent, botField = "" }) {
-  const body = new URLSearchParams({
-    "form-name": PILOT_INQUIRY_FORM_NAME,
-    "bot-field": botField,
-    email: String(email).trim(),
-    workflow: String(workflow).trim(),
-    prevent: String(prevent).trim(),
-  }).toString();
-  const response = await fetch("/", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body,
-  });
-  if (!response || !response.ok) {
-    throw new Error("Pilot inquiry delivery failed.");
+export function validateInquiryReceipt(data) {
+  if (data.status !== "received" || typeof data.inquiry_id !== "string" || !/^inq_[a-f0-9]{32}$/.test(data.inquiry_id) ||
+      Object.keys(data).length !== 2) {
+    throw new ApiError("The service did not confirm receipt of the pilot inquiry. Please retry.", 0, "invalid_response");
   }
-  return true;
+  return data;
+}
+
+export async function submitPilotInquiry({ name, email, workflow, prevent, botField = "" }, options = {}) {
+  const problem = validatePilotInquiry({ name, email, workflow, prevent });
+  if (problem || botField) throw new ApiError(problem || "Inquiry could not be accepted.", 0, "invalid_input");
+  return request(PILOT_INQUIRY_PATH, {
+    ...options,
+    method: "POST",
+    body: {
+      name: name.trim(),
+      work_email: email.trim(),
+      workflow_note: `Workflow: ${workflow.trim()}\nFailure to prevent: ${prevent.trim()}`,
+    },
+    // A homepage HTML 200, empty 2xx, or unrecognized JSON is never confirmation.
+    validate: validateInquiryReceipt,
+  });
 }

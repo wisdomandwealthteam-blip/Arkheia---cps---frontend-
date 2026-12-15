@@ -3,13 +3,15 @@ import assert from "node:assert/strict";
 import { button, componentHarness, expand, loadComponents, mockBrowser, text, walk } from "./helpers/componentHarness.js";
 import { PAYMENT_CASES, SIMULATION_NOTICE } from "../src/utils/paymentCases.js";
 
+const INQUIRY_RECEIPT = { status: "received", inquiry_id: "inq_" + "a".repeat(32) };
+
 const components = await loadComponents(`
   export { default as LandingPage } from "./src/pages/LandingPage.jsx";
   export { default as PaymentPolicyDemo, PilotInquiryForm } from "./src/components/PaymentPolicyDemo.jsx";
   export { ProofPage, PilotsPage, DocsPage } from "./src/pages/PublicPages.jsx";
   export { ProductsPage } from "./src/pages/ProductPages.jsx";
 `);
-const { App } = components;
+const { App, API_BASE_URL } = components;
 const preventDefault = () => {};
 const all = (tree, predicate) => {
   const matches = [];
@@ -41,6 +43,7 @@ function click(anchor, overrides = {}) {
 }
 function fill(harness) {
   for (const [id, value] of [
+    ["pilot-inquiry-name", "Sample Buyer"],
     ["pilot-inquiry-email", "buyer@example.test"],
     ["pilot-inquiry-workflow", "Vendor payouts over $5,000"],
     ["pilot-inquiry-prevent", "Out-of-policy transfers"],
@@ -266,13 +269,14 @@ test("homepage, Proof, and Docs present the same three shared non-authorizing pa
   for (const page of [home, proof, docs]) page.unmount();
 });
 
-test("pilot route has one reused three-field inquiry form after scope and no old mailto preparation controls", () => {
+test("pilot route has one reused inquiry form with name after scope and no old mailto preparation controls", () => {
   const app = appAt("/pilot");
   const route = walk(app.tree, (node) => node.type?.name === "PilotsPage");
   const page = rendered(route.type, route.props); page.render();
   assert.equal(all(page.tree, (node) => node.type === "form").length, 1);
   assert.equal(form(page.tree).props["aria-label"], "Pilot inquiry");
   assert.deepEqual(all(page.tree, (node) => node.type === "label" && node.props.htmlFor).map((node) => [node.props.htmlFor, text(node)]), [
+    ["pilot-inquiry-name", "Name"],
     ["pilot-inquiry-email", "Work email"],
     ["pilot-inquiry-workflow", "Which workflow do you want to test?"],
     ["pilot-inquiry-prevent", "What failure are you trying to prevent?"],
@@ -296,11 +300,11 @@ test("pending pilot submission disables all buyer fields and submit, rejects dup
     const pending = form(page.tree).props.onSubmit({ preventDefault }); page.render();
     assert.equal(form(page.tree).props["aria-busy"], true);
     assert.equal(button(page.tree, "Sending…").props.disabled, true);
-    for (const id of ["pilot-inquiry-email", "pilot-inquiry-workflow", "pilot-inquiry-prevent"]) assert.equal(field(page.tree, id).props.disabled, true, id);
+    for (const id of ["pilot-inquiry-name", "pilot-inquiry-email", "pilot-inquiry-workflow", "pilot-inquiry-prevent"]) assert.equal(field(page.tree, id).props.disabled, true, id);
     await form(page.tree).props.onSubmit({ preventDefault });
     assert.equal(calls, 1);
     assert.equal(text(page.tree).includes("We received your pilot inquiry."), false);
-    resolve({ ok: true, status: 200 }); await pending; page.render();
+    resolve({ ok: true, status: 201, json: async () => INQUIRY_RECEIPT }); await pending; page.render();
     assert.equal(form(page.tree), null);
     assert.equal(text(walk(page.tree, (node) => node.props?.role === "status")), "We received your pilot inquiry.");
     assert.equal(text(page.tree).includes("buyer@example.test"), false);
@@ -315,7 +319,7 @@ for (const failure of ["http", "network"]) {
     globalThis.fetch = async (url, options) => {
       calls.push({ url, options });
       if (!succeed && failure === "network") throw new Error("offline");
-      return { ok: succeed, status: succeed ? 201 : 503 };
+      return { ok: succeed, status: succeed ? 201 : 503, json: async () => succeed ? INQUIRY_RECEIPT : { detail: "Unavailable" } };
     };
     const page = rendered(components.PilotsPage); page.render(); fill(page);
     try {
@@ -324,10 +328,10 @@ for (const failure of ["http", "network"]) {
       assert.equal(form(page.tree).props["aria-busy"], false);
       assert.equal(button(page.tree, "Send pilot inquiry").props.disabled, false);
       const alert = walk(page.tree, (node) => node.props?.role === "alert");
-      assert.match(text(alert), /this inquiry was not sent/);
+      assert.match(text(alert), /Delivery could not be confirmed/);
       const directEmail = walk(alert, (node) => node.type === "a" && text(node) === "Email Eric directly");
       assert.match(directEmail.props.href, /^mailto:admin@aspectsmediagroup\.com\?subject=/);
-      for (const [id, value] of [["pilot-inquiry-email", "buyer@example.test"], ["pilot-inquiry-workflow", "Vendor payouts over $5,000"], ["pilot-inquiry-prevent", "Out-of-policy transfers"]]) {
+      for (const [id, value] of [["pilot-inquiry-name", "Sample Buyer"], ["pilot-inquiry-email", "buyer@example.test"], ["pilot-inquiry-workflow", "Vendor payouts over $5,000"], ["pilot-inquiry-prevent", "Out-of-policy transfers"]]) {
         assert.equal(field(page.tree, id).props.value, value);
         assert.equal(field(page.tree, id).props.disabled, false);
       }
@@ -335,9 +339,9 @@ for (const failure of ["http", "network"]) {
       await form(page.tree).props.onSubmit({ preventDefault }); page.render();
       assert.equal(calls.length, 2);
       assert.equal(calls[0].options.body, calls[1].options.body);
-      assert.equal(calls[1].url, "/");
+      assert.equal(calls[1].url, `${API_BASE_URL}/api/pilot/inquiries`);
       assert.equal(calls[1].options.method, "POST");
-      assert.equal(new URLSearchParams(calls[1].options.body).get("email"), "buyer@example.test");
+      assert.equal(JSON.parse(calls[1].options.body).work_email, "buyer@example.test");
       assert.equal(form(page.tree), null);
       assert.equal(text(walk(page.tree, (node) => node.props?.role === "status")), "We received your pilot inquiry.");
     } finally { page.unmount(); globalThis.fetch = originalFetch; }

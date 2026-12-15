@@ -59,6 +59,7 @@ const FIELD_CLASS = "focus-ring w-full min-w-0 min-h-[44px] rounded border borde
 const LABEL_CLASS = "block text-sm font-medium text-ink";
 
 export function PilotInquiryForm() {
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [workflow, setWorkflow] = useState("");
   const [prevent, setPrevent] = useState("");
@@ -71,30 +72,31 @@ export function PilotInquiryForm() {
     event.preventDefault();
     if (sending) return;
     setSentTo(null);
-    const problem = validatePilotInquiry({ email, workflow, prevent });
+    const problem = validatePilotInquiry({ name, email, workflow, prevent });
     if (problem) { setNotice(problem); return; }
     setNotice(null);
     setSending(true);
     try {
-      await submitPilotInquiry({ email, workflow, prevent, botField });
+      await submitPilotInquiry({ name, email, workflow, prevent, botField });
       setSentTo(email.trim());
     } catch {
-      setNotice("Delivery did not go through — this inquiry was not sent. Your text is saved here; please retry, or use the backup email link below.");
+      setNotice("Delivery could not be confirmed. Your text is still here; please retry, or use the backup email link below.");
     } finally { setSending(false); }
   }
 
   if (sentTo) return <p role="status" className="mt-5 rounded border border-risk-low/30 bg-risk-low/5 p-4 text-sm font-medium leading-relaxed text-risk-low">We received your pilot inquiry.</p>;
 
   return (
-    <form name={PILOT_INQUIRY_FORM_NAME} method="POST" data-netlify="true" netlify-honeypot="bot-field" onSubmit={handleSubmit} aria-label="Pilot inquiry" aria-busy={sending} className="mt-6 min-w-0 space-y-5 rounded-lg border border-ink/15 bg-paper p-4 sm:p-5">
-      <input type="hidden" name="form-name" value={PILOT_INQUIRY_FORM_NAME} />
+    <form name={PILOT_INQUIRY_FORM_NAME} onSubmit={handleSubmit} aria-label="Pilot inquiry" aria-busy={sending} className="mt-6 min-w-0 space-y-5 rounded-lg border border-ink/15 bg-paper p-4 sm:p-5">
       <p className="hidden" aria-hidden="true"><label>Leave this field empty: <input name="bot-field" tabIndex={-1} autoComplete="off" value={botField} onChange={(event) => setBotField(event.target.value)} /></label></p>
-      <div className="space-y-2"><label htmlFor="pilot-inquiry-email" className={LABEL_CLASS}>Work email</label><input id="pilot-inquiry-email" name="email" type="email" required autoComplete="email" disabled={sending} value={email} onChange={(event) => setEmail(event.target.value)} className={FIELD_CLASS} /></div>
+      <div className="space-y-2"><label htmlFor="pilot-inquiry-name" className={LABEL_CLASS}>Name</label><input id="pilot-inquiry-name" name="name" type="text" required maxLength={100} autoComplete="name" disabled={sending} value={name} onChange={(event) => setName(event.target.value)} className={FIELD_CLASS} /></div>
+      <div className="space-y-2"><label htmlFor="pilot-inquiry-email" className={LABEL_CLASS}>Work email</label><input id="pilot-inquiry-email" name="work_email" type="email" required maxLength={254} autoComplete="email" disabled={sending} value={email} onChange={(event) => setEmail(event.target.value)} className={FIELD_CLASS} /></div>
       <div className="space-y-2"><label htmlFor="pilot-inquiry-workflow" className={LABEL_CLASS}>Which workflow do you want to test?</label><input id="pilot-inquiry-workflow" name="workflow" type="text" required maxLength={300} disabled={sending} placeholder="e.g., Automated vendor ACH payouts" value={workflow} onChange={(event) => setWorkflow(event.target.value)} className={FIELD_CLASS} /></div>
       <div className="space-y-2"><label htmlFor="pilot-inquiry-prevent" className={LABEL_CLASS}>What failure are you trying to prevent?</label><input id="pilot-inquiry-prevent" name="prevent" type="text" required maxLength={300} disabled={sending} aria-describedby="pilot-data-warning" placeholder="e.g., Out-of-policy transfers before review" value={prevent} onChange={(event) => setPrevent(event.target.value)} className={FIELD_CLASS} /></div>
       {notice && <p role="alert" className="rounded border border-risk-high/30 bg-risk-high/5 p-3 text-sm leading-relaxed text-risk-high">{notice} <a href={PILOT_MAILTO} className="focus-ring inline-flex min-h-[44px] items-center underline">Email Eric directly</a></p>}
       <p id="pilot-data-warning" className="text-sm font-medium text-ink">Don’t include account numbers or client data.</p>
       <p className="text-xs leading-relaxed text-ink/65">{ACCOUNT_DATA_WARNING} This warning and number-pattern check do not redact every sensitive value.</p>
+      <p className="text-xs leading-relaxed text-ink/65">Your name, work email, and workflow note are sent to the CPS API and recorded for pilot follow-up. A receipt confirms recording, not an email delivery or a booked pilot.</p>
       <button type="submit" disabled={sending} className="focus-ring min-h-[44px] w-full rounded bg-signal px-5 py-3 text-sm font-semibold text-white hover:bg-signal/90 disabled:opacity-50 sm:w-auto">{sending ? "Sending…" : "Send pilot inquiry"}</button>
     </form>
   );

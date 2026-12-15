@@ -164,9 +164,10 @@ test("static generation covers every supported route and retains built module re
   const index = await readFile(resolve(temporaryOutput, "index.html"), "utf8");
   assertRoute(index, "/");
   assert.equal(index, await readFile(resolve(temporaryOutput, pageFile("/")), "utf8"), "file-shadowed root uses the same generated homepage");
-  for (const file of ["404.html", "connect.html", "pilot-inquiry-form.html"]) {
+  for (const file of ["404.html", "connect.html"]) {
     assert.equal(await readFile(resolve(temporaryOutput, file), "utf8"), await readFile(resolve(root, "public", file), "utf8"), `${file} copied intact`);
   }
+  await assert.rejects(readFile(resolve(temporaryOutput, "pilot-inquiry-form.html")), { code: "ENOENT" });
   const harmony = await readFile(resolve(temporaryOutput, "harmony.html"), "utf8");
   assert.match(harmony, /src="\/assets\/harmony-[^"/]+\.js"/);
   assert.equal(redirects.at(-1), "/* /404.html 404");

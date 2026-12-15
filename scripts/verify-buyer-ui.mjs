@@ -91,19 +91,21 @@ try {
   const form = page.getByRole("form", { name: "Pilot inquiry", exact: true });
   await form.waitFor();
   assert.equal(await page.locator("form").count(), 1);
+  await page.getByLabel("Name", { exact: true }).fill("Sample Buyer");
   await page.getByLabel("Work email", { exact: true }).fill("buyer@example.test");
   await page.getByLabel("Which workflow do you want to test?", { exact: true }).fill("Synthetic vendor payment workflow");
   await page.getByLabel("What failure are you trying to prevent?", { exact: true }).fill("Over-limit proposals reaching execution");
   let calls = 0;
   let accept = false;
-  await context.route(`${base}/`, async (route) => {
+  await context.route("**/api/pilot/inquiries", async (route) => {
     if (route.request().method() !== "POST") return route.continue();
     calls++;
-    const body = new URLSearchParams(route.request().postData());
-    assert.equal(body.get("form-name"), "pilot-inquiry");
-    assert.equal(body.get("email"), "buyer@example.test");
+    const body = route.request().postDataJSON();
+    assert.deepEqual(Object.keys(body).sort(), ["name", "work_email", "workflow_note"]);
+    assert.equal(body.name, "Sample Buyer");
+    assert.equal(body.work_email, "buyer@example.test");
     await new Promise((done) => setTimeout(done, 400));
-    return route.fulfill({ status: accept ? 202 : 500, body: "Isolated UI test only" });
+    return route.fulfill({ status: accept ? 201 : 503, contentType: "application/json", body: JSON.stringify(accept ? { status: "received", inquiry_id: "inq_" + "a".repeat(32) } : { detail: "Isolated UI test only" }) });
   });
   await page.getByRole("button", { name: "Send pilot inquiry", exact: true }).click();
   assert.ok(await page.getByRole("button", { name: "Sending…", exact: true }).isDisabled());
@@ -113,12 +115,12 @@ try {
   assert.ok(await page.getByRole("alert").getByRole("link", { name: "Email Eric directly", exact: true }).getAttribute("href"));
   assert.ok((await page.getByRole("alert").innerText()).includes("retry"));
   assert.equal(calls, 1);
-  record("Single Netlify inquiry form, disabled sending, failure preserves text and retry/mailto");
+  record("Single JSON inquiry form, disabled sending, failure preserves text and retry/mailto");
   accept = true;
   await page.getByRole("button", { name: "Send pilot inquiry", exact: true }).click();
   await page.getByText("We received your pilot inquiry.", { exact: true }).waitFor();
   assert.equal(calls, 2); assert.equal(await page.locator("form").count(), 0);
-  record("Exact success confirmation only after mocked 2xx acceptance");
+  record("Exact success confirmation only after mocked backend receipt");
 
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(base);
