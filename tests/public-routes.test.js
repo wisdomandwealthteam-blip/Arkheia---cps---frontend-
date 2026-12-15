@@ -95,20 +95,25 @@ test("pilot page has one reused inquiry form and a real backup mailto, without t
   assert.equal(text(tree).includes("We received your pilot inquiry."), false); page.unmount();
 });
 test("deployed rewrites are exact supported routes, legacy aliases explicit 301 and unknown paths true 404", async () => {
-  const redirects = (await readFile("public/_redirects", "utf8")).trim().split("\n").map((line) => line.trim().split(/\s+/));
+  const redirects = (await readFile("public/_redirects", "utf8")).trim().split("\n").filter((line) => !line.startsWith("#")).map((line) => line.trim().split(/\s+/));
   // /connect deliberately serves the standalone no-JavaScript contact card, not the SPA shell.
-  assert.ok(redirects.some(([from, to, code]) => from === "/connect" && to === "/connect.html" && code === "200"));
+  assert.ok(redirects.some(([from, to, code]) => from === "/connect" && to === "/connect.html" && code === "200!"));
   for (const path of Object.values(ROUTES)) {
     if (path === "/connect") continue;
     const metadata = getPageMetadata(path);
     assert.equal(metadata.path, path, path);
     const destination = `/pages/${path === "/" ? "home" : path.slice(1).replaceAll("/", "-")}.html`;
-    assert.ok(redirects.some(([from, to, code]) => from === path && to === destination && code === "200"), path);
+    assert.ok(redirects.some(([from, to, code]) => from === path && to === destination && code === (path === "/" ? "200" : "200!")), path);
   }
-  for (const path of ["/sandbox", "/docs", "/proof", "/pilots", "/portal", "/orders", "/industries/ai-governance", "/industries/devops"]) {
-    assert.ok(redirects.some(([from, to, code]) => from === `${path}/` && to === path && code === "301"), path);
+  const normalize = (path) => path === "/" ? path : path.replace(/\/$/, "");
+  assert.equal(new Set(redirects.map(([from]) => normalize(from))).size, redirects.length, "one rule per normalized path");
+  for (const [from, to, code] of redirects) {
+    if (code.startsWith("3")) assert.notEqual(normalize(from), normalize(to), "Netlify normalizes slashes before matching");
   }
   assert.ok(redirects.some(([from, to, code]) => from === "/musicguard" && to === "/provenance" && code === "301"));
+  assert.ok(redirects.some(([from, to, code]) => from === "/custos" && to === "/custody" && code === "301"));
+  assert.deepEqual(redirects.at(-1), ["/*", "/404.html", "404"]);
+  assert.equal(redirects.filter(([from]) => from.includes("*")).length, 1, "only missing paths reach the unforced 404");
   assert.ok(redirects.some(([from, to, code]) => from === "/*" && to === "/404.html" && code === "404"));
   assert.equal(redirects.some(([from, to, code]) => from.includes("*") && to === "/index.html" && code === "200"), false);
   assert.match(await readFile("public/404.html", "utf8"), /<h1>Page Not Found<\/h1>/);

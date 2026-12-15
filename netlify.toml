@@ -2,7 +2,11 @@
   command = "npm run build"
   publish = "dist"
 
-# Explicit supported routes and a genuine 404 are defined in public/_redirects.
+[build.processing.html]
+  pretty_urls = false
+
+# The prerender build emits dist/_redirects from the supported route registry.
+# public/_redirects is its checked-in snapshot; no blanket SPA rewrite belongs here.
 [[headers]]
   for = "/*"
   [headers.values]

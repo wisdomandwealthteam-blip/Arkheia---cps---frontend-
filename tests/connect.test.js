@@ -51,9 +51,9 @@ test("standalone card and three distinct inquiries work without JavaScript or an
 
 test("Netlify, Vite dev and preview serve the standalone clean route without capturing other paths", async () => {
   const redirects = (await read("public/_redirects")).trim().split("\n");
-  assert.ok(redirects.includes("/connect/ /connect 301"));
-  assert.ok(redirects.includes("/connect /connect.html 200"));
-  assert.ok(redirects.indexOf("/connect /connect.html 200") < redirects.indexOf("/* /404.html 404"));
+  assert.equal(redirects.some((line) => line.startsWith("/connect/ ")), false);
+  assert.ok(redirects.includes("/connect /connect.html 200!"));
+  assert.ok(redirects.indexOf("/connect /connect.html 200!") < redirects.indexOf("/* /404.html 404"));
   const plugin = viteConfig.plugins.find((item) => item.name === "connect-route");
   for (const hook of ["configureServer", "configurePreviewServer"]) {
     let middleware;
