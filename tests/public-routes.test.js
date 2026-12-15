@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
+import { getPageMetadata } from "../src/utils/pageMetadata.js";
 import { ROUTES, syncTabHistory, tabFromLocation, tabUrl } from "../src/utils/navigation.js";
 import { button, componentHarness, expand, loadComponents, mockBrowser, text, walk } from "./helpers/componentHarness.js";
 const { App, SandboxPage, DocsPage, ProofPage, PilotsPage, IndustryPage, NotFoundPage } = await loadComponents('export * from "./src/pages/PublicPages.jsx";');
@@ -51,8 +52,9 @@ test("unmatched paths including wildcard industries deliberately render Not Foun
 test("public resource tab clicks and back/forward restore exact routes without growing history", () => {
   const browser = mockBrowser("/sandbox?campaign=one#detail"); globalThis.window = browser;
   const app = componentHarness(App); app.render();
-  for (const [label, path] of [["Docs", "/docs"], ["Proof", "/proof"], ["Pilots", "/pilots"], ["Portal", "/portal"], ["Orders", "/orders"]]) {
-    button(app.tree, label).props.onClick(); app.render(); assert.equal(window.location.pathname, path);
+  for (const [label, path] of [["Docs", "/docs"], ["Proof", "/proof"], ["Discuss a paid pilot", "/pilot"], ["Portal", "/portal"], ["Orders", "/orders"]]) {
+    const anchor = walk(app.tree, (node) => node.type === "a" && text(node) === label && node.props.href === path && node.props.onClick);
+    assert.ok(anchor, label); anchor.props.onClick({ button: 0, preventDefault() {} }); app.render(); assert.equal(window.location.pathname, path);
   }
   assert.equal(browser.history.length, 6);
   browser.history.back(); app.render(); assert.equal(window.location.pathname, "/portal");
@@ -63,7 +65,7 @@ test("docs, proof, pilots and industry pages have substantive distinct content a
   for (const [Component, props, heading, expected] of [
     [DocsPage, {}, paths["/docs"][2], ["POST /api/clearcheck/session", "GET /api/clearcheck/orders", "Authorization Bearer", "15 seconds", "Production mandate requests"]],
     [ProofPage, {}, paths["/proof"][2], ["independent verification", "does not independently", "ClearCheck evidence is different"]],
-    [PilotsPage, {}, paths["/pilots"][2], ["30-day design-pilot plan", "scope sign-off", "Open pilot request email"]],
+    [PilotsPage, {}, paths["/pilots"][2], ["30-day design-pilot plan", "scope sign-off", "Send pilot inquiry"]],
     [IndustryPage, { industry: "ai-governance" }, paths["/industries/ai-governance"][2], ["two-layer governance", "PASS means", "Open GovernanceCheck"]],
     [IndustryPage, { industry: "devops" }, paths["/industries/devops"][2], ["bounded deployment workflow", "wrong environment", "Try mandate scenarios"]],
   ]) {
@@ -80,14 +82,17 @@ test("sandbox contains only the intended verifier experience, not duplicated con
   assert.ok(walk(tree, (node) => node.type?.name === "LiveMandateVerifier"));
   assert.equal(walk(tree, (node) => node.type?.name === "LandingPage"), null); page.unmount();
 });
-test("pilot intake edits generate an actual mailto request and never fake submission or purchase", () => {
-  const page = componentHarness(PilotsPage); let tree = expand(page.render());
-  walk(tree, (node) => node.props.id === "pilot-lane").props.onChange({ target: { value: "DevOps" } });
-  walk(tree, (node) => node.props.id === "pilot-scope").props.onChange({ target: { value: "One staging executor" } });
-  tree = expand(page.render()); const link = walk(tree, (node) => node.type === "a" && text(node).startsWith("Open pilot request"));
-  const url = new URL(link.props.href); assert.equal(url.protocol, "mailto:");
-  assert.ok(url.searchParams.get("body").includes("DevOps")); assert.ok(url.searchParams.get("body").includes("One staging executor"));
-  assert.ok(text(tree).includes("does not reserve a slot or charge a payment")); page.unmount();
+test("pilot page has one reused inquiry form and a real backup mailto, without the old preparation form", () => {
+  const page = componentHarness(PilotsPage); const tree = expand(page.render());
+  const forms = []; walk(tree, (node) => { if (node.type === "form") forms.push(node); return false; });
+  assert.equal(forms.length, 1);
+  assert.equal(forms[0].props.name, "pilot-inquiry");
+  assert.equal(walk(tree, (node) => node.props?.id === "pilot-lane"), null);
+  assert.equal(walk(tree, (node) => node.props?.id === "pilot-scope"), null);
+  const backup = walk(tree, (node) => node.type === "a" && text(node) === "Discuss a paid pilot");
+  assert.equal(new URL(backup.props.href).protocol, "mailto:");
+  assert.ok(text(tree).includes("does not reserve a slot or charge a payment"));
+  assert.equal(text(tree).includes("We received your pilot inquiry."), false); page.unmount();
 });
 test("deployed rewrites are exact supported routes, legacy aliases explicit 301 and unknown paths true 404", async () => {
   const redirects = (await readFile("public/_redirects", "utf8")).trim().split("\n").map((line) => line.trim().split(/\s+/));
@@ -95,7 +100,10 @@ test("deployed rewrites are exact supported routes, legacy aliases explicit 301 
   assert.ok(redirects.some(([from, to, code]) => from === "/connect" && to === "/connect.html" && code === "200"));
   for (const path of Object.values(ROUTES)) {
     if (path === "/connect") continue;
-    assert.ok(redirects.some(([from, to, code]) => from === path && to === "/index.html" && code === "200"), path);
+    const metadata = getPageMetadata(path);
+    assert.equal(metadata.path, path, path);
+    const destination = `/pages/${path === "/" ? "home" : path.slice(1).replaceAll("/", "-")}.html`;
+    assert.ok(redirects.some(([from, to, code]) => from === path && to === destination && code === "200"), path);
   }
   for (const path of ["/sandbox", "/docs", "/proof", "/pilots", "/portal", "/orders", "/industries/ai-governance", "/industries/devops"]) {
     assert.ok(redirects.some(([from, to, code]) => from === `${path}/` && to === path && code === "301"), path);

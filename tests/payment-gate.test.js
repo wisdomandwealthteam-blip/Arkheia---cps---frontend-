@@ -14,6 +14,7 @@ const components = await loadComponents(`
   export { default as ProvenanceCheckPage } from "./src/pages/ProvenanceCheckPage.jsx";
   export { default as EdgeVerifyPage } from "./src/pages/EdgeVerifyPage.jsx";
   export { PilotsPage, ProofPage } from "./src/pages/PublicPages.jsx";
+  export { ProductsPage } from "./src/pages/ProductPages.jsx";
   export { default as PaymentPolicyDemo, PaidPilotOffer } from "./src/components/PaymentPolicyDemo.jsx";
 `);
 
@@ -85,54 +86,53 @@ test("every demo proof is marked non-authorizing and the download writes only th
   }
 });
 
-test("demo component toggles all three cases, keeps the proof download and pilot link in every state, and discloses the simulation", () => {
+test("demo component toggles three presentation cases with a proof link, download, and simulation boundaries", () => {
   const harness = componentHarness(components.PaymentPolicyDemo);
   let tree = view(harness);
-  const states = [
-    ["$10,000 limit", "HELD"],
-    ["$13,000 limit", "ALLOWED (Simulated)"],
-    ["Verifier unavailable", "HELD / BLOCKED"],
-  ];
-  for (const [label, decision] of states) {
+  for (const [label, decision, reason] of [
+    ["$10,000 limit", "Held", "The proposed payment is $2,500 over the limit."],
+    ["$13,000 limit", "Allowed (simulated)", "The proposed payment is within the limit."],
+    ["Verifier unavailable", "Held", "The system couldn’t verify the payment against the rule."],
+  ]) {
     button(tree, label).props.onClick();
     tree = view(harness);
-    const value = text(tree);
-    assert.ok(value.includes(decision), decision);
-    assert.ok(button(tree, "Download sample proof"), label);
-    const pilot = walk(tree, (node) => node.type === "a" && text(node) === "Discuss a paid pilot");
-    assert.ok(pilot, label);
-    assert.match(pilot.props.href, /^mailto:admin@aspectsmediagroup\.com\?subject=/);
-    for (const cell of ["Proposed Action", "Active Rule", "Decision", "Reason"]) assert.ok(value.includes(cell), cell);
+    const result = walk(tree, (node) => node.props?.id === "payment-demo-result");
+    const rows = result.props.children;
+    assert.deepEqual(rows.map((row) => text(row.props.children[0])), ["Rule", "Decision", "Reason"]);
+    assert.equal(text(rows[0].props.children[1]), label);
+    assert.equal(text(rows[1].props.children[1]), decision);
+    assert.equal(text(rows[2].props.children[1]), reason);
+    assert.ok(text(tree).includes("$12,500"));
+    assert.ok(button(tree, "Download sample proof"));
+    assert.ok(walk(tree, (node) => node.type === "a" && node.props.href === "/proof#sample-record"));
+    assert.equal(walk(tree, (node) => node.type === "a" && node.props.href?.startsWith("mailto:")), null);
   }
-  const value = text(tree);
-  assert.ok(value.includes(DEMO_DISCLOSURE));
-  assert.ok(value.includes("does not claim to read or parse invoices"));
-  assert.ok(value.includes("no live money moves"));
-  assert.ok(value.includes("does not authorize real-world settlement"));
+  assert.ok(text(tree).includes("Simulation. No invoice is scanned and no money moves."));
+  assert.ok(text(tree).includes(DEMO_DISCLOSURE));
+  assert.ok(text(tree).includes('"status": "DEMO_ONLY_NON_AUTHORIZING"'));
   harness.unmount();
 });
 
-test("homepage leads with the payment headline, then the demo, with Try the demo as the first CTA", () => {
-  const harness = componentHarness(components.LandingPage, { onEnter() {} });
+test("homepage pairs the payment headline and demo in the hero, with the compact pilot offer below proof", () => {
+  const harness = componentHarness(components.LandingPage);
   harness.render();
   const sections = harness.tree.props.children;
   const hero = sections[0];
-  const headline = walk(hero, (node) => node.type === "h1");
-  assert.equal(text(headline), "Verify AI-initiated payments before money moves.");
-  const demoSection = sections[1];
-  assert.ok(walk(demoSection, (node) => node.type?.name === "PaymentPolicyDemo"));
-  assert.ok(walk(demoSection, (node) => node.type?.name === "PaidPilotOffer"));
-
+  assert.equal(text(walk(hero, (node) => node.type === "h1")), "Verify AI-initiated payments before money moves.");
+  assert.ok(walk(hero, (node) => node.type?.name === "PaymentPolicyDemo"));
+  assert.equal(walk(hero, (node) => node.type?.name === "PaidPilotOffer"), null);
   const heroLinks = [];
   walk(hero, (node) => { if (node.type === "a") heroLinks.push(node); return false; });
-  assert.deepEqual(heroLinks.map(text), ["Try the demo", "Discuss a paid pilot"]);
-  assert.equal(heroLinks[0].props.href, "#payment-demo");
-
-  const value = text(expand(harness.tree));
-  assert.ok(value.indexOf("Verify AI-initiated payments before money moves.") < value.indexOf("Test a proposed $12,500.00 payment"));
-  assert.ok(value.indexOf("Try the demo") < value.indexOf("Discuss a paid pilot"));
-  assert.ok(value.includes(PILOT_CONTROL_SENTENCE));
-  harness.unmount();
+  assert.deepEqual(heroLinks.map(text), ["Try the payment demo", "Discuss a paid pilot"]);
+  assert.deepEqual(heroLinks.map((node) => node.props.href), ["/#payment-demo", "/pilot"]);
+  assert.equal(sections[3].type.name, "PaidPilotOffer");
+  assert.equal(sections[3].props.inquiry, false);
+  const offer = componentHarness(components.PaidPilotOffer, sections[3].props);
+  const offerTree = view(offer);
+  assert.ok(text(offerTree).includes(PILOT_CONTROL_SENTENCE));
+  assert.equal(walk(offerTree, (node) => node.type === "form"), null);
+  assert.ok(walk(offerTree, (node) => node.type === "a" && node.props.href === "/pilot"));
+  offer.unmount(); harness.unmount();
 });
 
 for (const [name, Component] of [["landing", null], ["pilots page", "PilotsPage"]]) {
@@ -194,12 +194,18 @@ test("EdgeVerify page tells the verify-before-sync story with both fictional nod
   assert.match(value, /quarantined/i);
 });
 
-test("navigation labels Auto and Housing explicitly as Illustrative", () => {
+test("grouped Docs tools label Auto and Housing explicitly as Illustrative, outside primary navigation", () => {
   const harness = componentHarness(components.App);
   harness.render();
-  assert.ok(button(harness.tree, "Auto (Illustrative)"));
-  assert.ok(button(harness.tree, "Housing (Illustrative)"));
-  assert.equal(button(harness.tree, "Auto"), null);
-  assert.equal(button(harness.tree, "Housing"), null);
-  harness.unmount();
+  const primary = walk(harness.tree, (node) => node.type === "nav" && node.props["aria-label"] === "Primary navigation");
+  assert.equal(walk(primary, (node) => node.type === "a" && node.props.href === "/auto"), null);
+  const docsLink = walk(primary, (node) => node.type === "a" && node.props.href === "/docs");
+  docsLink.props.onClick({ button: 0, preventDefault() {} }); harness.render();
+  const docs = walk(harness.tree, (node) => node.type?.name === "DocsPage");
+  const docsHarness = componentHarness(docs.type, docs.props);
+  const tree = expand(docsHarness.render());
+  for (const [label, href] of [["Auto (Illustrative)", "/auto"], ["Housing (Illustrative)", "/housing"]]) {
+    assert.ok(walk(tree, (node) => node.type === "a" && text(node) === label && node.props.href === href));
+  }
+  docsHarness.unmount(); harness.unmount();
 });

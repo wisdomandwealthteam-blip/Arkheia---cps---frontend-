@@ -1,17 +1,23 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { componentHarness, loadComponents, text, walk } from "./helpers/componentHarness.js";
+import { componentHarness, expand, loadComponents, text, walk } from "./helpers/componentHarness.js";
 
-const { PlatformArchitecture, LandingPage } = await loadComponents(
+const { PlatformArchitecture, LandingPage, DocsPage } = await loadComponents(
   'export { default as PlatformArchitecture } from "./src/components/PlatformArchitecture.jsx";' +
-  'export { default as LandingPage } from "./src/pages/LandingPage.jsx";'
+  'export { default as LandingPage } from "./src/pages/LandingPage.jsx"; export { DocsPage } from "./src/pages/PublicPages.jsx";'
 );
 
-test("the public overview mounts the architecture section", () => {
-  const page = componentHarness(LandingPage, { onEnter() {} });
-  assert.ok(walk(page.render(), (node) => node.type === PlatformArchitecture));
-  page.unmount();
+test("Docs mounts the architecture section at #architecture while the homepage links to it", () => {
+  const page = componentHarness(DocsPage);
+  const tree = page.render();
+  const section = walk(tree, (node) => node.props?.id === "architecture");
+  assert.ok(section);
+  assert.ok(walk(section, (node) => node.type === PlatformArchitecture));
+  const home = componentHarness(LandingPage);
+  assert.equal(walk(home.render(), (node) => node.type === PlatformArchitecture), null);
+  assert.ok(walk(home.tree, (node) => node.type === "a" && node.props.href === "/docs#architecture"));
+  home.unmount(); page.unmount();
 });
 
 test("architecture connects five systems in three ordered layers with explicit scope", () => {
@@ -27,11 +33,10 @@ test("architecture connects five systems in three ordered layers with explicit s
   assert.equal(walk(tree, (node) => node.type === "h2").props.id, "platform-architecture-heading");
 });
 
-test("architecture also exists in readable initial public HTML", async () => {
-  const html = await readFile("index.html", "utf8");
-  assert.match(html, /<section id="platform-architecture"/);
-  assert.match(html, /Single-Loop Agent Harness/);
-  assert.match(html, /ARKHEIA 7™ \/ ClearGate/);
-  assert.match(html, /CreatorGuard/);
-  assert.match(html, /not contracts or royalty rights/);
+test("relocated architecture remains readable within the real Docs component", () => {
+  const page = componentHarness(DocsPage);
+  const section = walk(expand(page.render()), (node) => node.props?.id === "architecture");
+  assert.ok(walk(section, (node) => node.props?.id === "platform-architecture"));
+  for (const phrase of ["Single-Loop Agent Harness", "ARKHEIA 7", "ClearGate", "CreatorGuard", "does not review contracts", "royalty rights"]) assert.ok(text(section).includes(phrase), phrase);
+  page.unmount();
 });

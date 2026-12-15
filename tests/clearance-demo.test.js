@@ -427,22 +427,29 @@ test("invalid server statuses never render a forged verdict, then an explicit re
   assert.match(verifierText(harness), /Server decisionCLEARED/);
 });
 
-test("App wires one verifier within the landing infrastructure track without consumer credentials", (t) => {
+test("App wires one verifier on Sandbox, not the homepage, without consumer credentials", (t) => {
   const original = globalThis.window;
-  globalThis.window = mockBrowser("/");
+  globalThis.window = mockBrowser("/sandbox");
   const harness = componentHarness(components.App);
   t.after(() => { harness.unmount(); globalThis.window = original; });
+  harness.render();
+  const sandbox = walk(harness.tree, (node) => node.type?.name === "SandboxPage");
+  assert.ok(sandbox);
+  const page = componentHarness(sandbox.type, sandbox.props);
+  t.after(() => page.unmount()); page.render();
+  const verifier = walk(page.tree, (node) => node.type === components.LiveMandateVerifier);
+  assert.ok(verifier);
+  assert.deepEqual(verifier.props, {});
+  assert.equal(walk(harness.tree, (node) => node.type === components.LiveMandateVerifier), null);
+  walk(harness.tree, (node) => node.type === "a" && node.props.href === "/").props.onClick({ button: 0, preventDefault() {} });
   harness.render();
   const wrapper = walk(harness.tree, (node) => node.type === "div" && typeof node.props?.onClickCapture === "function");
   assert.equal(wrapper.props.children.type.name, "LandingPage");
   const landing = componentHarness(wrapper.props.children.type, wrapper.props.children.props);
-  t.after(() => landing.unmount());
-  landing.render();
-  const verifier = walk(landing.tree, (node) => node.type === components.LiveMandateVerifier);
-  assert.ok(verifier);
-  assert.deepEqual(verifier.props, {});
-  assert.equal(walk(harness.tree, (node) => node.type === components.LiveMandateVerifier), null);
-  button(harness.tree, "ClearCheck").props.onClick();
-  harness.render();
+  t.after(() => landing.unmount()); landing.render();
+  assert.equal(walk(landing.tree, (node) => node.type === components.LiveMandateVerifier), null);
+  window.history.pushState({}, "", "/products/clearcheck");
+  window.history.back(); window.history.forward(); harness.render();
+  assert.ok(walk(harness.tree, (node) => node.type?.name === "ClearCheckProductPage"));
   assert.equal(walk(harness.tree, (node) => node.type === components.LiveMandateVerifier), null);
 });

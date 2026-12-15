@@ -47,3 +47,31 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Buyer navigation remains separate from the technical module styles. */
+.site-shell { min-width: 0; }
+.site-shell main > * { min-width: 0; }
+.site-shell input, .site-shell select, .site-shell textarea { max-width: 100%; }
+.site-shell a, .site-shell button, .site-shell summary { touch-action: manipulation; }
+.site-nav a, .account-menu summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0.65rem 0.8rem; border-radius: 0.3rem; }
+.site-nav a:hover, .account-menu summary:hover { background: rgba(232, 237, 246, 0.06); }
+.account-menu { position: relative; }
+.account-menu summary { cursor: pointer; }
+.account-menu[open] > div { position: absolute; right: 0; top: 100%; z-index: 20; min-width: 190px; padding: 0.5rem; border: 1px solid var(--card-edge); border-radius: 0.4rem; background: var(--card); box-shadow: 0 12px 30px #0005; }
+.account-menu[open] > div a { display: flex; }
+.skip-link { position: absolute; left: 1rem; top: -5rem; z-index: 50; padding: 0.8rem 1rem; background: var(--card); }
+.skip-link:focus { top: 1rem; }
+@media (max-width: 767px) {
+  .buyer-hero h1 { font-size: 2.2rem; }
+  .mobile-nav a { display: flex; min-height: 44px; align-items: center; padding: 0.6rem 0; }
+  .decision-record { overflow-wrap: anywhere; }
+}
+
+/* Nested product intake panels must not inherit a grid item's min-content width. */
+.site-shell .grid > * { min-width: 0; }
+.site-shell input, .site-shell select, .site-shell textarea { min-width: 0; }
+
+/* Tailwind's remapped white is a card surface, not a readable footer color. */
+.site-shell footer p { color: #b8c5d7; }
+.site-shell footer a { color: #d3dcea; }
+.site-shell footer a:hover { color: #ffffff; }

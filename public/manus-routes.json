@@ -1,0 +1,132 @@
+{
+  "routes": [
+    {
+      "path": "/",
+      "title": "home"
+    },
+    {
+      "path": "/auto",
+      "title": "auto"
+    },
+    {
+      "path": "/housing",
+      "title": "housing"
+    },
+    {
+      "path": "/clearcheck",
+      "title": "clearcheck"
+    },
+    {
+      "path": "/governance",
+      "title": "governance"
+    },
+    {
+      "path": "/settlement",
+      "title": "settlement"
+    },
+    {
+      "path": "/provenance",
+      "title": "provenance"
+    },
+    {
+      "path": "/custody",
+      "title": "custody"
+    },
+    {
+      "path": "/edge",
+      "title": "edge"
+    },
+    {
+      "path": "/dashboard",
+      "title": "dashboard"
+    },
+    {
+      "path": "/billing",
+      "title": "billing"
+    },
+    {
+      "path": "/developer",
+      "title": "developer"
+    },
+    {
+      "path": "/privacy",
+      "title": "privacy"
+    },
+    {
+      "path": "/terms",
+      "title": "terms"
+    },
+    {
+      "path": "/sandbox",
+      "title": "sandbox"
+    },
+    {
+      "path": "/docs",
+      "title": "docs"
+    },
+    {
+      "path": "/proof",
+      "title": "proof"
+    },
+    {
+      "path": "/pilots",
+      "title": "pilots"
+    },
+    {
+      "path": "/portal",
+      "title": "portal"
+    },
+    {
+      "path": "/orders",
+      "title": "orders"
+    },
+    {
+      "path": "/connect",
+      "title": "connect"
+    },
+    {
+      "path": "/industries/ai-governance",
+      "title": "ai-governance"
+    },
+    {
+      "path": "/industries/devops",
+      "title": "devops"
+    },
+    {
+      "path": "/products",
+      "title": "products"
+    },
+    {
+      "path": "/products/arkheia",
+      "title": "arkheia"
+    },
+    {
+      "path": "/products/clearcheck",
+      "title": "clearcheck-product"
+    },
+    {
+      "path": "/products/musicguard",
+      "title": "musicguard"
+    },
+    {
+      "path": "/products/edgeverify",
+      "title": "edgeverify-product"
+    },
+    {
+      "path": "/pilot",
+      "title": "pilot"
+    },
+    {
+      "path": "/signin",
+      "title": "signin"
+    },
+    {
+      "path": "/harmony.html",
+      "title": "Harmony"
+    },
+    {
+      "path": "/connect.html",
+      "title": "Contact"
+    }
+  ]
+}

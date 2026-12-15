@@ -6,6 +6,8 @@ export const ROUTES = Object.freeze({
   dashboard: "/dashboard", billing: "/billing", developer: "/developer", privacy: "/privacy", terms: "/terms",
   sandbox: "/sandbox", docs: "/docs", proof: "/proof", pilots: "/pilots", portal: "/portal", orders: "/orders",connect: "/connect",
   "ai-governance": "/industries/ai-governance", devops: "/industries/devops",
+  products: "/products", arkheia: "/products/arkheia", "clearcheck-product": "/products/clearcheck",
+  musicguard: "/products/musicguard", "edgeverify-product": "/products/edgeverify", pilot: "/pilot", signin: "/signin",
 });
 const ALIASES = { "/musicguard": "provenance", "/custos": "custody" };
 export function tabFromLocation(location) {
