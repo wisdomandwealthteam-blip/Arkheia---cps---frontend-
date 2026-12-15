@@ -12,7 +12,7 @@ const components = await loadComponents(`
   export { PaidPilotOffer, PilotInquiryForm } from "./src/components/PaymentPolicyDemo.jsx";
 `);
 
-const CONFIRMATION = "Received — Eric has your pilot inquiry and will follow up at ";
+const CONFIRMATION = "We received your pilot inquiry.";
 const preventDefault = () => {};
 const view = (harness) => { harness.render(); return expand(harness.tree); };
 const field = (tree, id) => walk(tree, (node) => node.type === "input" && node.props.id === id);
@@ -71,8 +71,8 @@ test("form renders the three required fields, the client-data warning above subm
   }
   const value = text(tree);
   assert.ok(value.includes("Work email"));
-  assert.ok(value.includes("Payment workflow you want Eric to look at"));
-  assert.ok(value.includes("What you're trying to prevent"));
+  assert.ok(value.includes("Which workflow do you want to test?"));
+  assert.ok(value.includes("What failure are you trying to prevent?"));
   assert.ok(value.indexOf(ACCOUNT_DATA_WARNING) < value.indexOf("Send pilot inquiry"));
   assert.ok(button(tree, "Send pilot inquiry"));
   assert.ok(walk(tree, (node) => node.type === "input" && node.props.name === "form-name" && node.props.value === "pilot-inquiry"));
@@ -114,7 +114,7 @@ test("empty fields are blocked client-side without a request", async () => {
   harness.unmount();
 });
 
-test("confirmation appears only after an actual 2xx response and echoes the work email", async () => {
+test("confirmation appears only after an actual 2xx response without echoing the work email", async () => {
   const calls = [];
   globalThis.fetch = async (url, options) => { calls.push({ url, options }); return { ok: true, status: 200 }; };
   const harness = componentHarness(components.PilotInquiryForm);
@@ -133,7 +133,8 @@ test("confirmation appears only after an actual 2xx response and echoes the work
   assert.equal(body.get("prevent"), "AI agent releasing out-of-policy transfers before review");
 
   const value = text(after);
-  assert.ok(value.includes(`${CONFIRMATION}buyer@example.test.`));
+  assert.equal(text(walk(after, (node) => node.props?.role === "status")), CONFIRMATION);
+  assert.equal(value.includes("buyer@example.test"), false);
   assert.equal(formOf(after), null);
   harness.unmount();
 });

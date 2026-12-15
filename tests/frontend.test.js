@@ -338,25 +338,35 @@ test("governance client encodes receipt paths and retains API key behavior", asy
   assert.equal(calls[0].options.headers["X-API-Key"], "key");
 });
 
-test("App direct governance route, tab clicks, and popstate stay in sync", () => {
+test("App direct governance route, anchor navigation, grouped reference links, and popstate stay in sync", () => {
   globalThis.window = mockBrowser("/governance?campaign=one");
   const harness = componentHarness(App);
   harness.render();
   assert.ok(walk(harness.tree, (element) => element.type === GovernanceCheckPage));
-  button(harness.tree, "Overview").props.onClick();
+  walk(harness.tree, (element) => element.type === "a" && element.props.href === "/").props.onClick({ button: 0, preventDefault });
   harness.render();
   assert.equal(window.location.pathname, "/");
   assert.ok(walk(harness.tree, (element) => element.type?.name === "LandingPage"));
-  button(harness.tree, "GovernanceCheck").props.onClick();
+  const docsLink = walk(harness.tree, (element) => element.type === "a" && element.props.href === "/docs" && element.props.onClick);
+  docsLink.props.onClick({ button: 0, preventDefault }); harness.render();
+  const docs = walk(harness.tree, (element) => element.type?.name === "DocsPage");
+  const docsPage = componentHarness(docs.type, docs.props);
+  const reference = walk(expand(docsPage.render()), (element) => element.type === "a" && element.props.href === "/governance");
+  assert.ok(reference); docsPage.unmount();
+  // A grouped reference is a real anchor; simulate the browser following its href.
+  window.history.pushState({}, "", reference.props.href + window.location.search);
+  window.history.back(); window.history.forward();
   harness.render();
   assert.equal(window.location.pathname, "/governance");
   window.history.back();
   harness.render();
+  assert.ok(walk(harness.tree, (element) => element.type?.name === "DocsPage"));
+  window.history.back(); harness.render();
   assert.ok(walk(harness.tree, (element) => element.type?.name === "LandingPage"));
-  window.history.forward();
+  window.history.forward(); window.history.forward();
   harness.render();
   assert.ok(walk(harness.tree, (element) => element.type === GovernanceCheckPage));
-  assert.equal(window.history.length, 3);
+  assert.equal(window.history.length, 4);
   assert.equal(window.location.search, "?campaign=one");
   harness.unmount();
   assert.equal(window.listenerCount, 0);

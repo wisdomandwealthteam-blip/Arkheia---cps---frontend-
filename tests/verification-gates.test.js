@@ -278,7 +278,7 @@ test("unknown paths cannot resolve inherited alias keys", () => {
   for (const path of ["__proto__", "constructor", "toString"]) assert.equal(tabFromLocation(new URL(`https://frontend.test/${path}`)), "notfound");
 });
 
-test("all four gates appear alongside existing navigation and support back/forward", async () => {
+test("all four gates remain in grouped reference navigation and support direct links and back/forward", async () => {
   const { App } = await loadComponents();
   const previousWindow = globalThis.window;
   const browser = mockBrowser("/settlement");
@@ -286,13 +286,25 @@ test("all four gates appear alongside existing navigation and support back/forwa
   const harness = componentHarness(App);
   try {
     harness.render();
-    for (const label of ["ClearCheck", "GovernanceCheck", "SettlementCheck", "ProvenanceCheck", "CustodyCheck", "EdgeVerify"]) assert.ok(button(harness.tree, label));
-    button(harness.tree, "ProvenanceCheck").props.onClick();
+    const docsLink = walk(harness.tree, (node) => node.type === "a" && node.props.href === "/docs" && node.props.onClick);
+    docsLink.props.onClick({ button: 0, preventDefault() {} }); harness.render();
+    const docs = walk(harness.tree, (node) => node.type?.name === "DocsPage");
+    const reference = componentHarness(docs.type, docs.props);
+    const tree = expand(reference.render());
+    for (const path of ["/products/clearcheck", "/governance", "/settlement", "/provenance", "/custody", "/edge"]) assert.ok(walk(tree, (node) => node.type === "a" && node.props.href === path), path);
+    const provenance = walk(tree, (node) => node.type === "a" && node.props.href === "/provenance");
+    const edge = walk(tree, (node) => node.type === "a" && node.props.href === "/edge");
+    reference.unmount();
+    browser.history.pushState({}, "", provenance.props.href);
+    browser.history.back(); browser.history.forward();
     harness.render();
     assert.equal(browser.location.pathname, "/provenance");
-    button(harness.tree, "EdgeVerify").props.onClick();
+    assert.ok(walk(harness.tree, (node) => node.type?.name === "ProvenanceCheckPage"));
+    browser.history.pushState({}, "", edge.props.href);
+    browser.history.back(); browser.history.forward();
     harness.render();
     assert.equal(browser.location.pathname, "/edge");
+    assert.ok(walk(harness.tree, (node) => node.type?.name === "EdgeVerifyPage"));
     browser.history.back();
     harness.render();
     assert.equal(browser.location.pathname, "/provenance");

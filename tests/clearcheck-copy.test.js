@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { button, componentHarness, expand, loadComponents, mockBrowser, text, walk } from "./helpers/componentHarness.js";
+import { getPageMetadata } from "../src/utils/pageMetadata.js";
 import { maskAccountNumber } from "../src/utils/redaction.js";
 
 const {
@@ -82,17 +83,15 @@ test("footer terms are readable, linkable, and describe the actual account workf
   assert.ok(text(tree).includes(PRIVACY_NOTICE));
 });
 
-test("hero routes both audiences and places the disclosure before the self-serve link", () => {
-  const harness = componentHarness(LandingPage, { onEnter() {}, apiKey: "fixture-key" });
-  const tree = view(harness);
+test("payment hero keeps consumer intake on its dedicated product route rather than a homepage form", () => {
+  const harness = componentHarness(LandingPage);
+  const tree = harness.render();
   const value = text(tree);
-  assert.match(value, /Same Input\. Same Output\. Every Time\./);
-  assert.match(value, /fixed rules/);
-  assert.match(value, /private Check ID/i);
-  assert.ok(value.indexOf(SCOPE_NOTICE) < value.indexOf("ClearCheck™ Self-Serve →"));
-  for (const [label, href] of [["ClearCheck™ Self-Serve →", "#clearcheck-module"], ["ARKHEIA 7™ Infrastructure →", "#arkheia7"]]) {
+  assert.match(value, /Verify AI-initiated payments before money moves/);
+  assert.match(value, /check it against your rules/);
+  assert.equal(walk(tree, (node) => node.type === ClearCheckPage), null);
+  for (const [label, href] of [["ClearCheck™ self-serve intake", "/products/clearcheck"], ["ARKHEIA 7™ architecture", "/docs#architecture"]]) {
     assert.ok(walk(tree, (node) => node.type === "a" && text(node) === label && node.props.href === href));
-    assert.ok(walk(tree, (node) => node.props?.id === href.slice(1)));
   }
   for (const claim of ["272 / 272", "100%", "Cryptographically signed audit receipt", "Certify borrower packets", "zero mathematical or statutory defects", "signed GATE: HOLD", "Before You Sign"]) assert.equal(value.includes(claim), false, claim);
   harness.unmount();
@@ -109,46 +108,23 @@ test("account example controls describe actual timeline, balance, and status com
   harness.unmount();
 });
 
-test("consumer and enterprise tracks keep their commercial actions in the intended order", () => {
-  const harness = componentHarness(LandingPage, { onEnter() {}, apiKey: "fixture-key" });
-  const tree = view(harness);
-  const value = text(tree);
+test("homepage keeps the payment workflow, sample proof, compact pilot, and other tools in buyer order", () => {
+  const harness = componentHarness(LandingPage);
+  harness.render();
   const sections = harness.tree.props.children;
-  const index = (predicate) => sections.findIndex(predicate);
-  const moduleIndex = index((node) => node.props?.id === "clearcheck-module");
-  const tierIndex = index((node) => node.props?.["aria-labelledby"] === "self-serve-heading");
-  const architectureIndex = index((node) => node.props?.id === "arkheia7");
-  const roiIndex = index((node) => node.props?.["aria-labelledby"] === "buyer-value-heading");
-  const verifierIndex = index((node) => node.type?.name === "LiveMandateVerifier");
-  const enterpriseIndex = index((node) => node.props?.["aria-labelledby"] === "enterprise-tiers-heading");
-  assert.equal(tierIndex, moduleIndex + 1);
-  assert.equal(architectureIndex, tierIndex + 1);
-  assert.equal(roiIndex, architectureIndex + 1);
-  assert.equal(verifierIndex, roiIndex + 1);
-  assert.equal(enterpriseIndex, verifierIndex + 1);
-  assert.ok(value.indexOf("Real engine / isolated sandbox") < value.indexOf("30-Day Founding Design Pilot"));
-  for (const heading of [
-    "Zero Unauthorized Execution",
-    "Tamper-Evident Audit Receipts",
-    "Bounded Blast Radius",
-    "ClearCheck™ Self-Serve",
-    "30-Day Founding Design Pilot",
-    "Metered Verification API",
-    "Enterprise Governance License",
-  ]) assert.ok(value.includes(heading), heading);
-  assert.ok(value.includes("3 founding slots"));
-  const pilot = walk(tree, (node) => node.type === "article" && text(node).includes("30-Day Founding Design Pilot"));
-  assert.ok(text(pilot).includes("$25,000"));
-  assert.ok(text(pilot).includes("full pilot fee credits toward the annual enterprise license"));
-  assert.ok(walk(tree, (node) => node.type === "a" && text(node) === "Start ClearCheck →" && node.props.href === "#clearcheck-module"));
-  for (const label of ["Request Founding Pilot →", "Discuss API Access →", "Start Enterprise Intake →"]) {
-    const action = walk(tree, (node) => node.type === "a" && text(node) === label);
-    assert.ok(action, label);
-    assert.match(action.props.href, /^mailto:admin@aspectsmediagroup\.com\?subject=/);
-  }
-  assert.equal(value.includes("PILOT CONVERSION"), false);
-  assert.equal(value.includes("Request ARKHEIA 7™ Pilot"), false);
-  assert.equal(value.includes("Apply for Founding Pilot"), false);
+  assert.equal(sections[0].props["aria-labelledby"], "payment-hero-heading");
+  assert.equal(sections[1].props["aria-labelledby"], "how-it-fits-heading");
+  assert.equal(sections[2].props["aria-labelledby"], "sample-proof-heading");
+  assert.equal(sections[3].type.name, "PaidPilotOffer");
+  assert.equal(sections[3].props.inquiry, false);
+  assert.equal(sections[4].props["aria-label"], "Other verification tools");
+  const value = text(harness.tree);
+  assert.match(value, /Your workflow proposes/);
+  assert.match(value, /ARKHEIA checks the rule/);
+  assert.match(value, /Your system decides what happens next/);
+  for (const href of ["/proof", "/pilot", "/products", "/products/clearcheck", "/docs#architecture"]) assert.ok(walk(harness.tree, (node) => node.type === "a" && node.props.href === href), href);
+  for (const name of ["ClearCheckPage", "LiveMandateVerifier", "PlatformArchitecture"]) assert.equal(walk(harness.tree, (node) => node.type?.name === name), null, name);
+  for (const obsolete of ["3 founding slots", "Zero Unauthorized Execution", "PILOT CONVERSION", "Request ARKHEIA 7™ Pilot", "Apply for Founding Pilot"]) assert.equal(value.includes(obsolete), false, obsolete);
   harness.unmount();
 });
 
@@ -314,7 +290,8 @@ test("metadata and modified consumer copy contain neither the forbidden adjectiv
     assert.equal(source.includes("Cryptographically signed audit receipt"), false, file);
     assert.equal(source.includes("Only your SHA-256 verification digest"), false, file);
   }
-  const html = await readFile("index.html", "utf8");
-  assert.match(html, /<title>ARKHEIA 7™ &amp; ClearCheck™ \| Execution &amp; Account Verification<\/title>/);
-  assert.match(html, /Findings are informational and do not replace legal, financial, or tax advice\./);
+  const home = getPageMetadata("/");
+  assert.equal(home.title, "Verify AI-Initiated Payments | EricScott.ai");
+  assert.match(home.description, /synthetic payment-policy demo/);
+  assert.match(getPageMetadata("/products/clearcheck").description, /fixed rules/);
 });

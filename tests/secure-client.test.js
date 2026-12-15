@@ -387,7 +387,17 @@ test("verified trial banner is downgraded when access expires and removed when n
   billing.props.onVerified(trial(true)); app.render(); assert.match(text(app.tree), /service confirmed/);
   billing = walk(app.tree, (node) => node.type === BillingPage);
   billing.props.onVerified(trial(false)); app.render(); assert.match(text(app.tree), /Current 7-day report access is not active/);
-  button(app.tree, "ClearCheck").props.onClick(); app.render();
+  const productsLink = walk(app.tree, (node) => node.type === "a" && node.props.href === "/products" && node.props.onClick);
+  productsLink.props.onClick({ button: 0, preventDefault() {} }); app.render();
+  const products = walk(app.tree, (node) => node.type?.name === "ProductsPage");
+  const productPage = componentHarness(products.type, products.props);
+  const intakeLink = walk(expand(productPage.render()), (node) => node.type === "a" && node.props.href === "/products/clearcheck");
+  assert.ok(intakeLink); productPage.unmount();
+  window.history.pushState({}, "", intakeLink.props.href);
+  window.history.back(); window.history.forward(); app.render();
+  const intake = walk(app.tree, (node) => node.type?.name === "ClearCheckProductPage");
+  assert.ok(intake); assert.equal(intake.props.initialCheckId, null);
+  assert.equal(intake.props.apiKey, undefined);
   assert.doesNotMatch(text(app.tree), /service confirmed|access is active|Checkout returned/); app.unmount();
 });
 
