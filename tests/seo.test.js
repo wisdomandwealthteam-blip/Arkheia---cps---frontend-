@@ -141,9 +141,11 @@ test("Netlify retains vite build, exact static pages, legacy assets, and true 40
   const config = await read("netlify.toml");
   assert.match(config, /\[build\][\s\S]*command = "npm run build"[\s\S]*publish = "dist"/);
   assert.doesNotMatch(config, /^\s*VITE_API_BASE_URL\s*=/m);
+  assert.match(config, /\[build\.processing\.html\]\s+pretty_urls = false/);
+  assert.doesNotMatch(config, /\[\[redirects\]\]/, "one authoritative generated routing file");
   const redirects = (await read("public/_redirects")).trim().split("\n");
-  for (const path of Object.keys(PAGE_METADATA)) assert.ok(redirects.includes(`${path} /${pageFile(path)} 200`), path);
-  assert.ok(redirects.includes("/connect /connect.html 200"));
+  for (const path of Object.keys(PAGE_METADATA)) assert.ok(redirects.includes(`${path} /${pageFile(path)} ${path === "/" ? "200" : "200!"}`), path);
+  assert.ok(redirects.includes("/connect /connect.html 200!"));
   assert.ok(redirects.includes("/musicguard /provenance 301"));
   assert.ok(redirects.includes("/custos /custody 301"));
   assert.ok(redirects.includes("/* /404.html 404"));

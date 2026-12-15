@@ -1,13 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { copyFile, mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createServer, preview } from "vite";
+import { build, createServer, preview } from "vite";
 import { PAGE_METADATA, PUBLIC_ROUTES, PRIVATE_ROUTES, SITE_ORIGIN, getPageMetadata, updatePageMetadata } from "../src/utils/pageMetadata.js";
-import { escapeHtml, generatePublicPages, pageFile, renderMetadata, renderPageHtml, STATIC_PAGE_PATHS } from "../scripts/generate-public-pages.mjs";
+import { escapeHtml, pageFile, renderMetadata, renderNetlifyRedirects, renderPageHtml, STATIC_PAGE_PATHS } from "../scripts/generate-public-pages.mjs";
 import { PAYMENT_CASES, SIMULATION_NOTICE } from "../src/utils/paymentCases.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -48,9 +48,7 @@ let devOrigin;
 let previewOrigin;
 test.before(async () => {
   temporaryOutput = await mkdtemp(resolve(tmpdir(), "ericscott-route-seo-"));
-  const builtLike = source.replace('<script type="module" src="/src/main.jsx"></script>', '<script type="module" crossorigin src="/assets/main-sample.js"></script>');
-  await generatePublicPages({ outDir: temporaryOutput, template: builtLike });
-  await copyFile(resolve(root, "public/connect.html"), resolve(temporaryOutput, "connect.html"));
+  await build({ root, logLevel: "silent", build: { outDir: temporaryOutput, emptyOutDir: true } });
   devServer = await createServer({ root, logLevel: "silent", server: { host: "127.0.0.1", port: 0, hmr: false }, optimizeDeps: { noDiscovery: true, include: [] } });
   await devServer.listen();
   devOrigin = `http://127.0.0.1:${devServer.httpServer.address().port}`;
@@ -149,14 +147,29 @@ test("allowlisted verification JS and WASM serve original bytes before Vite publ
 
 test("static generation covers every supported route and retains built module resources", async () => {
   assert.equal(new Set(STATIC_PAGE_PATHS.map(pageFile)).size, STATIC_PAGE_PATHS.length);
-  const redirects = (await readFile(resolve(root, "public/_redirects"), "utf8")).trim().split("\n");
+  const generatedRules = await readFile(resolve(temporaryOutput, "_redirects"), "utf8");
+  assert.equal(generatedRules, renderNetlifyRedirects());
+  assert.equal(generatedRules, await readFile(resolve(root, "public/_redirects"), "utf8"), "checked-in routing snapshot cannot drift");
+  const redirects = generatedRules.trim().split("\n");
   for (const path of STATIC_PAGE_PATHS) {
-    assert.ok(redirects.includes(`${path} /${pageFile(path)} 200`), path);
+    assert.ok(redirects.includes(`${path} /${pageFile(path)} ${path === "/" ? "200" : "200!"}`), path);
     const html = await readFile(resolve(temporaryOutput, pageFile(path)), "utf8");
     assertRoute(html, path);
-    assert.match(html, /src="\/assets\/main-sample\.js"/);
+    assert.match(html, /src="\/assets\/main-[^"/]+\.js"/);
+    const resources = [...html.matchAll(/(?:src|href)="(\/assets\/[^"?]+)"/g)];
+    assert.ok(resources.length >= 2, "built JS and CSS remain linked");
+    for (const [, resource] of resources) assert.ok((await readFile(resolve(temporaryOutput, resource.slice(1)))).length > 0);
     assert.doesNotMatch(html, /src="\/src\/main\.jsx"/);
   }
+  const index = await readFile(resolve(temporaryOutput, "index.html"), "utf8");
+  assertRoute(index, "/");
+  assert.equal(index, await readFile(resolve(temporaryOutput, pageFile("/")), "utf8"), "file-shadowed root uses the same generated homepage");
+  for (const file of ["404.html", "connect.html", "pilot-inquiry-form.html"]) {
+    assert.equal(await readFile(resolve(temporaryOutput, file), "utf8"), await readFile(resolve(root, "public", file), "utf8"), `${file} copied intact`);
+  }
+  const harmony = await readFile(resolve(temporaryOutput, "harmony.html"), "utf8");
+  assert.match(harmony, /src="\/assets\/harmony-[^"/]+\.js"/);
+  assert.equal(redirects.at(-1), "/* /404.html 404");
   assert.throws(() => renderPageHtml(source, "/unknown"), /Unsupported static page/);
   assert.throws(() => renderPageHtml(source.replace(scrub(source), ""), "/docs"), /Missing required early payment-return scrub/);
 });
