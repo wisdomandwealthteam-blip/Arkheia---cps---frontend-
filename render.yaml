@@ -3,10 +3,12 @@
 # Remove old Dashboard blanket rewrites manually; a Blueprint does not delete omitted rules.
 services:
   - type: web
-    name: arkheia-cps-web
+    name: Arkheia---cps---frontend-
     runtime: static
+    repo: https://github.com/wisdomandwealthteam-blip/Arkheia---cps---frontend-
     branch: main
-    buildCommand: "npm ci && npm run build"
+    autoDeployTrigger: commit
+    buildCommand: "npm install && npm run build"
     staticPublishPath: dist
     envVars:
       - key: VITE_API_BASE_URL

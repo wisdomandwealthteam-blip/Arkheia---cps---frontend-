@@ -42,7 +42,7 @@ const physicalFiles = () => new Set([
 test("Render Blueprint snapshot matches the pure renderer and uses the supported static-site fields", async () => {
   const snapshot = await readFile(resolve(root, "render.yaml"), "utf8");
   assert.equal(snapshot, renderRenderBlueprint(), "regenerate render.yaml when the registry changes");
-  assert.match(snapshot, /^services:\n  - type: web\n    name: arkheia-cps-web\n    runtime: static\n    branch: main\n    buildCommand: "npm ci && npm run build"\n    staticPublishPath: dist\n/m);
+  assert.match(snapshot, /^services:\n  - type: web\n    name: Arkheia---cps---frontend-\n    runtime: static\n    repo: https:\/\/github\.com\/wisdomandwealthteam-blip\/Arkheia---cps---frontend-\n    branch: main\n    autoDeployTrigger: commit\n    buildCommand: "npm install && npm run build"\n    staticPublishPath: dist\n/m);
   assert.match(snapshot, /key: VITE_API_BASE_URL\n        value: "https:\/\/arkheia-cps-10\.onrender\.com"/);
   const snapshotRoutes = [...snapshot.matchAll(/^      - type: (rewrite|redirect)\n        source: (".*")\n        destination: (".*")$/gm)]
     .map(([, type, from, to]) => ({ type, source: JSON.parse(from), destination: JSON.parse(to) }));
