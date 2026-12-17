@@ -30,13 +30,13 @@ function ProductSection({ id, title, children }) {
   );
 }
 
-function ToolCard({ name, label, description, href, action }) {
+function ToolCard({ name, label, description, href, action, target, rel }) {
   return (
     <article className={`${PANEL} flex flex-col`}>
       <p className="font-display text-xs uppercase tracking-wide text-signal">{label}</p>
       <h3 className="font-display text-lg font-semibold text-ink">{name}</h3>
       <p className={BODY}>{description}</p>
-      <div className="mt-auto pt-2"><a className={ACTION} href={href}>{action}</a></div>
+      <div className="mt-auto pt-2"><a className={ACTION} href={href} target={target} rel={rel}>{action}</a></div>
     </article>
   );
 }
@@ -65,6 +65,7 @@ export function ProductsPage() {
           <ToolCard name="SettlementCheck™" label="Technical / reference" description="Check a declared positive gross amount and integer basis-point split conservation. The form does not settle or transfer funds." href="/settlement" action="Open SettlementCheck reference" />
           <ToolCard name="GovernanceCheck™" label="Technical / reference" description="Compare supplied model-output declarations against configured thresholds. PASS is not collected human approval or execution authority." href="/governance" action="Open GovernanceCheck reference" />
           <ToolCard name="CustodyCheck™" label="Technical / reference" description="Check declared signature counts, an active policy window, and a release limit. The form does not collect signatures or release assets." href="/custody" action="Open CustodyCheck reference" />
+          <ToolCard name="ARKHEIA Grid Harness (v1.0)" label="TECHNICAL / REFERENCE" description="Hardened checkpoint verification with authenticated audit checkpoints, signature-to-lineage binding, monotonic lease/replay guards, and seven adversarial red-team scenario proofs. Merged to univ_engine main (7e5e084) with passing Rust CI on 1.85.0 and stable. (In-memory proof validation.)" href="https://github.com/wisdomandwealthteam-blip/ARKHEIA--CPS--/blob/main/VERSION.md" action="View verification milestone" target="_blank" rel="noopener noreferrer" />
           <ToolCard name="Auto" label="Illustrative evaluator" description="Explore the existing structured-input auto risk example. Its informational score is not a transaction approval." href="/auto" action="Open Auto illustrative evaluator" />
           <ToolCard name="Housing" label="Illustrative evaluator" description="Explore the existing structured-input housing risk example. Its informational score is not underwriting or a transaction approval." href="/housing" action="Open Housing illustrative evaluator" />
         </div>
