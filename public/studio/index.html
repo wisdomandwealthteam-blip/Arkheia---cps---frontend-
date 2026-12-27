@@ -2176,6 +2176,7 @@
       overflow: hidden;
     }
     body[data-audience="calm"].lifelike-view .hero-toolbar { display: none !important; }
+    body[data-audience="calm"].build-mode .hero-toolbar { display: none !important; }
     body[data-audience="calm"] .hero-toolbar {
       left: 14px;
       bottom: 14px;
@@ -2258,7 +2259,138 @@
     .dock-save { background: #1F2937; color: #FFFFFF; border-color: #1F2937; display: inline-flex; align-items: center; gap: 7px; }
     .dock-save:hover { background: #111827; }
     .dock-save svg { width: 20px; height: 20px; }
+
+    /* Tactile Studio Builder Strip (Calm · Build with Blocks) */
+    .builder-strip {
+      position: fixed;
+      left: 50%;
+      bottom: 100px;
+      z-index: 94;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      width: max-content;
+      max-width: calc(100vw - 20px);
+      padding: 9px 12px;
+      border-radius: 28px;
+      background: rgba(255,255,255,0.76);
+      border: 1px solid rgba(255,255,255,0.78);
+      box-shadow: 0 20px 50px rgba(5,18,28,0.28), 0 2px 8px rgba(5,18,28,0.12);
+      backdrop-filter: blur(24px) saturate(1.3);
+      -webkit-backdrop-filter: blur(24px) saturate(1.3);
+      opacity: 0;
+      transform: translate(-50%, 14px);
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+    body[data-audience="calm"].build-mode .builder-strip { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .builder-tools {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.55);
+      border: 1px solid rgba(255,255,255,0.65);
+    }
+    .builder-tool {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #26313B;
+      min-height: 48px;
+      padding: 9px 13px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 650;
+      line-height: 1.05;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease, opacity 0.16s ease;
+    }
+    .builder-tool svg { width: 20px; height: 20px; flex: 0 0 auto; }
+    .builder-tool:hover { background: rgba(255,255,255,0.9); }
+    .builder-tool:active { transform: scale(0.97); }
+    .builder-tool.active { background: #173A35; color: #FFFFFF; border-color: #173A35; box-shadow: 0 4px 14px rgba(23,58,53,0.28); }
+    .builder-tool[aria-pressed="true"] { background: #2E5E57; color: #FFFFFF; border-color: #2E5E57; box-shadow: 0 4px 14px rgba(46,94,87,0.26); }
+    .builder-tool.undo-tool { background: rgba(255,255,255,0.72); border-color: rgba(31,41,55,0.12); }
+    .builder-tool.undo-tool:disabled { opacity: 0.42; cursor: default; }
+    .builder-orbs {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.55);
+      border: 1px solid rgba(255,255,255,0.65);
+    }
+    .builder-orb-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
+    .builder-orb {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.92);
+      background: var(--orb, #CCC);
+      box-shadow: 0 2px 8px rgba(8,20,30,0.2), inset 0 -3px 6px rgba(0,0,0,0.18), inset 0 2px 3px rgba(255,255,255,0.35);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .builder-orb:hover { transform: translateY(-1px) scale(1.05); }
+    .builder-orb:active { transform: scale(0.95); }
+    .builder-orb.active { border-color: #FFFFFF; box-shadow: 0 0 0 3px #173A35, 0 4px 12px rgba(8,20,30,0.26), inset 0 -3px 6px rgba(0,0,0,0.18); }
+    .builder-orb-label {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 650;
+      color: #33414D;
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+      line-height: 1.1;
+    }
+    .lifelike-hint {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translate(-50%, -8px);
+      z-index: 6;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.82);
+      border: 1px solid rgba(255,255,255,0.85);
+      box-shadow: 0 10px 26px rgba(5,18,28,0.22);
+      backdrop-filter: blur(18px) saturate(1.25);
+      -webkit-backdrop-filter: blur(18px) saturate(1.25);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 650;
+      color: #26313B;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .lifelike-hint.show { opacity: 1; transform: translate(-50%, 0); }
+    body:not([data-audience="calm"]) .lifelike-hint { display: none; }
     @media (max-width: 1280px) {
+      .builder-strip { gap: 6px 8px; padding: 8px 10px; }
+      .builder-tool { font-size: 14px; padding: 8px 10px; min-height: 48px; gap: 6px; }
+      .builder-tool svg { width: 18px; height: 18px; }
+      .builder-orbs { gap: 5px; padding: 4px 7px; }
+      .builder-orb-label { font-size: 9.5px; }
+      .lifelike-hint { font-size: 13px; padding: 8px 14px; }
       .studio-dock { gap: 6px; padding: 8px 9px; }
       .dock-pill { font-size: 15px; padding: 8px 11px; min-height: 48px; }
       .dock-mode .dock-pill { font-size: 14px; padding: 8px 11px; }
@@ -2492,6 +2624,7 @@
                 <div id="hero-3d-root" class="hero-3d-root" aria-label="Interactive 3D build lot">
                   <canvas id="hero-3d-canvas" class="hero-3d-canvas"></canvas>
                   <div id="hero-3d-loading" class="hero-3d-loading">Loading 3D build lot…</div>
+                  <div class="lifelike-hint" id="lifelike-hint" role="status" aria-live="polite">Tap the water, an animal, or the house to play</div>
                   <div class="hero-blueprint-bar" id="blueprint-bar" role="group" aria-label="Starter blueprints">
                     <button type="button" class="bp-btn active" data-blueprint="modern-home">Modern Cantilever Home</button>
                     <button type="button" class="bp-btn" data-blueprint="modern-villa">Modern Villa</button>
@@ -2558,6 +2691,32 @@
       </div>
     </div>
   </main>
+
+  <div class="builder-strip" id="builder-strip" role="group" aria-label="Studio builder strip">
+    <div class="builder-tools" role="group" aria-label="Touch tools">
+      <button type="button" class="builder-tool active" data-builder-tool="place" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.2"/><path d="M12 8.4v7.2M8.4 12h7.2"/></svg>
+        <span>Add Block</span>
+      </button>
+      <button type="button" class="builder-tool" data-builder-tool="paint" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6c3.1 4 5.4 6.7 5.4 9.5a5.4 5.4 0 0 1-10.8 0c0-2.8 2.3-5.5 5.4-9.5Z"/><path d="M9.6 13.6a2.5 2.5 0 0 0 2.4 2.5"/></svg>
+        <span>Paint Color</span>
+      </button>
+      <button type="button" class="builder-tool" data-builder-tool="erase" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 15.4 12.7 7.3a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8l-6.1 6.1H8.3Z"/><path d="M9.2 19.4h10.4"/><path d="M9.4 10.6l5.4 5.4"/></svg>
+        <span>Erase</span>
+      </button>
+      <button type="button" class="builder-tool" id="builder-mirror" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6v16.8"/><path d="M9.2 7.4 4.2 12l5 4.6Z"/><path d="M14.8 7.4 19.8 12l-5 4.6Z"/></svg>
+        <span>Mirror Symmetry</span>
+      </button>
+      <button type="button" class="builder-tool undo-tool" id="builder-undo" disabled aria-disabled="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.6 5.4 4.4 9.6l4.2 4.2"/><path d="M4.6 9.6h9.6a5 5 0 0 1 0 10h-3.4"/></svg>
+        <span>Undo</span>
+      </button>
+    </div>
+    <div class="builder-orbs" id="builder-orbs" role="group" aria-label="Block colors"></div>
+  </div>
 
   <div class="studio-dock" id="studio-dock" role="group" aria-label="Visual studio controls">
     <div class="dock-group dock-scenes" role="group" aria-label="Scene switcher">
@@ -4320,7 +4479,8 @@ function hexToRgb(hex) {
    blueprintId: "modern-home",
    blueprintKind: "arch",
    organic: null,
-   dirty: false
+   dirty: false,
+   undoStack: []
  };
  let hero3D = null;
  let heroUiBound = false;
@@ -4741,6 +4901,8 @@ function hexToRgb(hex) {
    const mirror = document.getElementById("mirror-x-btn");
    if (mirror) mirror.setAttribute("aria-pressed", buildState.mirrorX ? "true" : "false");
    document.body.classList.toggle("lifelike-view", !!buildState.materialize);
+   document.body.classList.toggle("build-mode", !buildState.materialize);
+   try { syncBuilderStrip(); } catch (err) {}
    syncStudioDock();
  }
 
@@ -4759,6 +4921,7 @@ function hexToRgb(hex) {
    buildState.blueprintKind = bp.kind;
    buildState.organic = bp.organic || null;
    buildState.dirty = false;
+   buildState.undoStack = [];
    if (opts.resetCompass) buildState.compass = 0;
    if (!opts.keepPreset) activePreset = null;
    if (!opts.initial) invalidateReceiptForBuild("blueprint " + bp.label);
@@ -4806,7 +4969,17 @@ function hexToRgb(hex) {
 
  function toggleMaterialize(checked) {
    buildState.materialize = !!checked;
-   if (hero3D) hero3D.matTarget = buildState.materialize ? 1 : 0;
+   if (buildState.materialize) {
+     buildState.tool = "orbit";
+   } else if (buildState.tool === "orbit") {
+     buildState.tool = "place";
+   }
+   if (hero3D) {
+     hero3D.matTarget = buildState.materialize ? 1 : 0;
+     if (hero3D.controls) hero3D.controls.enabled = buildState.materialize ? true : buildState.tool === "orbit";
+     if (hero3D.canvas) hero3D.canvas.style.cursor = buildState.materialize || buildState.tool === "orbit" ? "grab" : "crosshair";
+     if (hero3D.hoverCell) hero3D.hoverCell.visible = false;
+   }
    syncBuildUI();
    render();
    scheduleWeaverWires();
@@ -4876,33 +5049,64 @@ function hexToRgb(hex) {
 
  function bindStudioDock() {
    const dock = document.getElementById("studio-dock");
-   if (!dock || dock.getAttribute("data-dock-bound") === "1") return;
-   dock.setAttribute("data-dock-bound", "1");
-   dock.addEventListener("click", function (e) {
-     const sceneBtn = e.target && e.target.closest ? e.target.closest(".dock-pill[data-dock-scene]") : null;
-     if (sceneBtn) {
-       const key = sceneBtn.getAttribute("data-dock-scene");
-       const bpId = DOCK_SCENE_BLUEPRINTS[key];
-       if (bpId) loadBlueprint(bpId, { initial: false });
-       return;
-     }
-     const modeBtn = e.target && e.target.closest ? e.target.closest(".dock-pill[data-dock-mode]") : null;
-     if (modeBtn) {
-       toggleMaterialize(modeBtn.getAttribute("data-dock-mode") === "lifelike");
-     }
-   });
+   if (dock && dock.getAttribute("data-dock-bound") !== "1") {
+     dock.setAttribute("data-dock-bound", "1");
+     dock.addEventListener("click", function (e) {
+       const sceneBtn = e.target && e.target.closest ? e.target.closest(".dock-pill[data-dock-scene]") : null;
+       if (sceneBtn) {
+         const key = sceneBtn.getAttribute("data-dock-scene");
+         const bpId = DOCK_SCENE_BLUEPRINTS[key];
+         if (bpId) loadBlueprint(bpId, { initial: false });
+         return;
+       }
+       const modeBtn = e.target && e.target.closest ? e.target.closest(".dock-pill[data-dock-mode]") : null;
+       if (modeBtn) {
+         toggleMaterialize(modeBtn.getAttribute("data-dock-mode") === "lifelike");
+       }
+     });
+   }
+   const strip = document.getElementById("builder-strip");
+   if (strip && strip.getAttribute("data-builder-bound") !== "1") {
+     strip.setAttribute("data-builder-bound", "1");
+     strip.addEventListener("click", function (e) {
+       const target = e.target && e.target.closest ? e.target : null;
+       if (!target) return;
+       const toolBtn = target.closest(".builder-tool[data-builder-tool]");
+       if (toolBtn) { setBuildTool(toolBtn.getAttribute("data-builder-tool")); return; }
+       const mirrorBtn = target.closest("#builder-mirror");
+       if (mirrorBtn) { toggleMirrorX(); return; }
+       const undoBtn = target.closest("#builder-undo");
+       if (undoBtn) { undoBuildEdit(); return; }
+       const orb = target.closest(".builder-orb[data-builder-mat]");
+       if (orb) { setMaterial(orb.getAttribute("data-builder-mat")); return; }
+     });
+   }
+   renderBuilderOrbs();
+   syncBuilderStrip();
+   positionBuilderStrip();
+   if (dock && window.ResizeObserver && !dock.__builderRO) {
+     try {
+       dock.__builderRO = new ResizeObserver(function () { positionBuilderStrip(); });
+       dock.__builderRO.observe(dock);
+     } catch (err) {}
+   }
+   if (!window.__builderPosBound) {
+     window.__builderPosBound = true;
+     window.addEventListener("resize", positionBuilderStrip);
+   }
  }
 
  function setBuildTool(tool) {
-   if (tool !== "place" && tool !== "erase" && tool !== "orbit") return;
+   if (tool !== "place" && tool !== "erase" && tool !== "paint" && tool !== "orbit") return;
    buildState.tool = tool;
-   if ((tool === "place" || tool === "erase") && buildState.materialize) {
+   if (tool !== "orbit" && buildState.materialize) {
      buildState.materialize = false;
      if (hero3D) hero3D.matTarget = 0;
      document.body.classList.remove("lifelike-view");
    }
    if (hero3D && hero3D.controls) hero3D.controls.enabled = tool === "orbit";
    if (hero3D && hero3D.canvas) hero3D.canvas.style.cursor = tool === "orbit" ? "grab" : "crosshair";
+   if (hero3D && hero3D.hoverCell) hero3D.hoverCell.visible = false;
    syncBuildUI();
  }
 
@@ -4919,6 +5123,145 @@ function hexToRgb(hex) {
    activePreset = null;
    invalidateReceiptForBuild(note || "3D build edited");
    if (state.mode === "arch") refreshArchVerification({ render: false });
+ }
+
+ const BUILD_UNDO_LIMIT = 40;
+ const BUILDER_SWATCHES = [
+   { id: "cedar", label: "Cedar", name: "Warm Cedar" },
+   { id: "glass", label: "Glass", name: "Clear Glass" },
+   { id: "concrete", label: "Stone", name: "River Stone" },
+   { id: "fur", label: "Fur", name: "Soft Fur" },
+   { id: "iridescent", label: "Wing", name: "Iridescent Wing" },
+   { id: "terracotta", label: "Terracotta", name: "Terracotta" },
+   { id: "moss", label: "Moss", name: "Living Moss" }
+ ];
+
+ function snapshotBuildState() {
+   const blocks = [];
+   buildState.blocks.forEach(function (b) { blocks.push([b.x, b.y, b.z, b.mat]); });
+   return {
+     blocks: blocks,
+     material: buildState.material,
+     blueprintId: buildState.blueprintId,
+     blueprintKind: buildState.blueprintKind,
+     organic: buildState.organic,
+     dirty: buildState.dirty
+   };
+ }
+
+ function pushBuildUndo() {
+   if (!Array.isArray(buildState.undoStack)) buildState.undoStack = [];
+   buildState.undoStack.push(snapshotBuildState());
+   if (buildState.undoStack.length > BUILD_UNDO_LIMIT) buildState.undoStack.shift();
+   try { syncBuilderStrip(); } catch (err) {}
+ }
+
+ function undoBuildEdit() {
+   if (!Array.isArray(buildState.undoStack) || !buildState.undoStack.length) return false;
+   const snap = buildState.undoStack.pop();
+   const map = new Map();
+   for (let i = 0; i < snap.blocks.length; i++) {
+     const a = snap.blocks[i];
+     map.set(blockKey(a[0], a[1], a[2]), { x: a[0], y: a[1], z: a[2], mat: a[3] });
+   }
+   buildState.blocks = map;
+   buildState.material = snap.material;
+   buildState.blueprintId = snap.blueprintId;
+   buildState.blueprintKind = snap.blueprintKind;
+   buildState.organic = snap.organic;
+   buildState.dirty = !!snap.dirty;
+   activePreset = null;
+   invalidateReceiptForBuild("build undone");
+   if (state.mode === "arch") refreshArchVerification({ render: false });
+   if (hero3D) {
+     rebuildBuildGeometry();
+     if (snap.blueprintId !== "custom" && BLUEPRINTS[snap.blueprintId] && hero3D.frameBlueprint) {
+       hero3D.frameBlueprint(snap.blueprintId, false);
+     }
+   }
+   syncBuildUI();
+   render();
+   scheduleWeaverWires();
+   return true;
+ }
+
+ function paintBuildBlock(x, y, z, mat) {
+   const ix = Math.round(Number(x));
+   const iy = Math.round(Number(y));
+   const iz = Math.round(Number(z));
+   if (!isFinite(ix) || !isFinite(iy) || !isFinite(iz)) return false;
+   const key = blockKey(ix, iy, iz);
+   const cur = buildState.blocks.get(key);
+   const materialId = MATERIAL_DEFS[mat] ? mat : buildState.material;
+   if (!cur || cur.mat === materialId) return false;
+   pushBuildUndo();
+   cur.mat = materialId;
+   markBuildEdited("block painted");
+   if (hero3D) rebuildBuildGeometry();
+   render();
+   scheduleWeaverWires();
+   return true;
+ }
+
+ function renderBuilderOrbs() {
+   const host = document.getElementById("builder-orbs");
+   if (!host || host.children.length) return;
+   for (let i = 0; i < BUILDER_SWATCHES.length; i++) {
+     const sw = BUILDER_SWATCHES[i];
+     const def = MATERIAL_DEFS[sw.id] || {};
+     const wrap = document.createElement("span");
+     wrap.className = "builder-orb-wrap";
+     const btn = document.createElement("button");
+     btn.type = "button";
+     btn.className = "builder-orb";
+     btn.setAttribute("data-builder-mat", sw.id);
+     btn.setAttribute("title", sw.name);
+     btn.setAttribute("aria-label", sw.name);
+     btn.style.setProperty("--orb", def.swatch || def.color || "#CCC");
+     const label = document.createElement("span");
+     label.className = "builder-orb-label";
+     label.textContent = sw.label;
+     wrap.appendChild(btn);
+     wrap.appendChild(label);
+     host.appendChild(wrap);
+   }
+ }
+
+ function syncBuilderStrip() {
+   renderBuilderOrbs();
+   const toolBtns = document.querySelectorAll(".builder-tool[data-builder-tool]");
+   for (let i = 0; i < toolBtns.length; i++) {
+     const on = toolBtns[i].getAttribute("data-builder-tool") === buildState.tool;
+     toolBtns[i].classList.toggle("active", on);
+     toolBtns[i].setAttribute("aria-pressed", on ? "true" : "false");
+   }
+   const mirror = document.getElementById("builder-mirror");
+   if (mirror) {
+     mirror.classList.toggle("active", !!buildState.mirrorX);
+     mirror.setAttribute("aria-pressed", buildState.mirrorX ? "true" : "false");
+   }
+   const undo = document.getElementById("builder-undo");
+   if (undo) {
+     const depth = Array.isArray(buildState.undoStack) ? buildState.undoStack.length : 0;
+     undo.disabled = depth === 0;
+     undo.setAttribute("aria-disabled", depth === 0 ? "true" : "false");
+   }
+   const orbs = document.querySelectorAll(".builder-orb[data-builder-mat]");
+   for (let j = 0; j < orbs.length; j++) {
+     const on = orbs[j].getAttribute("data-builder-mat") === buildState.material;
+     orbs[j].classList.toggle("active", on);
+     orbs[j].setAttribute("aria-pressed", on ? "true" : "false");
+   }
+ }
+
+ function positionBuilderStrip() {
+   const strip = document.getElementById("builder-strip");
+   const dock = document.getElementById("studio-dock");
+   if (!strip || !dock) return;
+   const rect = dock.getBoundingClientRect();
+   if (rect.height > 0 && rect.top > 0) {
+     strip.style.bottom = Math.max(12, Math.round(window.innerHeight - rect.top + 10)) + "px";
+   }
  }
 
  function onSunSliderInputAfter() {
@@ -5901,7 +6244,7 @@ function createSculptedOrganicGroup(THREE, type, primaryMatId) {
       const edgeCurve = new THREE.CatmullRomCurve3(edgePts);
       add(makeTaperedTubeGeometry(THREE, edgeCurve, 22, 0.025, 0.01, 6), edgeMat, null, null, null, plane);
     });
-    group.userData.anim = { type: "butterfly", body: body, wingL: wingL, wingR: wingR, baseY: 2.35, baseL: -0.07, baseR: 0.07 };
+    group.userData.anim = { type: "butterfly", body: body, wingL: wingL, wingR: wingR, baseX: 0, baseY: 2.35, baseZ: 0.05, baseL: -0.07, baseR: 0.07 };
     group.userData.materials = mats;
     group.userData.textures = textures;
     return group;
@@ -5959,17 +6302,19 @@ function createSculptedOrganicGroup(THREE, type, primaryMatId) {
     head.position.set(0, 2.92, 0.12);
     owl.add(head);
     add(sphere(0.74, 34, 26), featherMat, [0, 0, 0], null, [1.05, 0.98, 0.9], head);
+    const eyeMeshes = [];
     [-1, 1].forEach(function (side) {
       add(sphere(0.5, 26, 18), darkMat, [side * 0.31, 0.0, 0.55], null, [1.02, 1.12, 0.24], head);
       add(sphere(0.45, 26, 18), lightMat, [side * 0.31, 0.03, 0.65], null, [0.94, 1.02, 0.3], head);
       // Amber eyes with black pupils and glints.
       const ex = side * 0.31;
       const ey = 0.06;
-      add(sphere(0.205, 28, 20), amberMat, [ex, ey, 0.83], null, [1, 1, 0.62], head);
-      add(sphere(0.095, 22, 16), pupilMat, [ex, ey, 0.94], null, [1, 1, 0.4], head);
-      add(sphere(0.032, 12, 10), glintMat, [ex - 0.04, ey + 0.05, 0.975], null, [1, 1, 0.5], head);
+      const amberEye = add(sphere(0.205, 28, 20), amberMat, [ex, ey, 0.83], null, [1, 1, 0.62], head);
+      const pupilEye = add(sphere(0.095, 22, 16), pupilMat, [ex, ey, 0.94], null, [1, 1, 0.4], head);
+      const glintEye = add(sphere(0.032, 12, 10), glintMat, [ex - 0.04, ey + 0.05, 0.975], null, [1, 1, 0.5], head);
       const rim = new THREE.TorusGeometry(0.21, 0.035, 8, 30);
-      add(rim, darkMat, [ex, ey, 0.86], null, [1, 1, 0.72], head);
+      const rimEye = add(rim, darkMat, [ex, ey, 0.86], null, [1, 1, 0.72], head);
+      eyeMeshes.push({ mesh: amberEye, baseY: 1 }, { mesh: pupilEye, baseY: 1 }, { mesh: glintEye, baseY: 1 }, { mesh: rimEye, baseY: 1 });
       // Feathery brow.
       add(tapered([[side * 0.06, 0.32, 0.7], [side * 0.28, 0.36, 0.74], [side * 0.48, 0.3, 0.64]], 0.085, 0.025, 18, 8), darkMat, null, null, null, head);
       // Great horned ear tufts, two overlapping feathers per side.
@@ -5987,7 +6332,7 @@ function createSculptedOrganicGroup(THREE, type, primaryMatId) {
         add(new THREE.ConeGeometry(0.045, 0.16, 12), beakMat, [side * 0.31 + t * 0.08, -0.28, 0.42], [1.2, 0, 0], null, owl);
       }
     });
-    group.userData.anim = { type: "owl", head: head, baseY: head.rotation.y, owl: owl, baseScale: 0.92 };
+    group.userData.anim = { type: "owl", head: head, baseY: head.rotation.y, owl: owl, baseScale: 0.92, eyes: eyeMeshes };
     group.userData.materials = mats;
     group.userData.textures = textures;
     return group;
@@ -7209,24 +7554,76 @@ function createArchitecturalHome(THREE, variant) {
   return group;
 }
 
- function animateSculptedOrganic(h, time) {
+ function animateSculptedOrganic(h, time, dt) {
    const anim = h.organicGroup.userData.anim;
    if (!anim) return;
+   const step = typeof dt === "number" && isFinite(dt) ? Math.max(0, dt) : 0.016;
+   let reactP = -1;
+   if (anim.react) {
+     anim.react.t += step;
+     reactP = Math.min(1, anim.react.t / anim.react.dur);
+     if (reactP >= 1) {
+       anim.react = null;
+       reactP = -1;
+     }
+   }
    if (anim.type === "butterfly") {
+     const baseX = anim.baseX !== undefined ? anim.baseX : 0;
+     const baseZ = anim.baseZ !== undefined ? anim.baseZ : 0.05;
+     let env = 0;
+     if (reactP >= 0) {
+       env = smooth01(0, 0.2, reactP) * (1 - smooth01(0.8, 1, reactP));
+       const q = smooth01(0.08, 0.92, reactP);
+       const theta = Math.PI / 2 + Math.PI * 2 * q;
+       const radius = 0.05 + (3.65 - 0.05) * env;
+       const bx = Math.cos(theta) * radius;
+       const bz = Math.sin(theta) * radius;
+       const by = anim.baseY - 0.6 * env + Math.sin(q * Math.PI * 6) * 0.24 * env;
+       anim.body.position.set(bx, by, bz);
+       anim.body.rotation.y = -theta * env;
+       anim.body.rotation.z = Math.sin(time * 0.8) * 0.05 + 0.2 * env;
+     } else {
+       anim.body.position.set(baseX + Math.sin(time * 0.55) * 0.08, anim.baseY + Math.sin(time * 1.7) * 0.09, baseZ);
+       anim.body.rotation.y = 0;
+       anim.body.rotation.z = Math.sin(time * 0.8) * 0.05;
+     }
      const glide = 0.6 + 0.4 * Math.sin(time * 0.9);
-     const flap = Math.sin(time * 3.4);
-     anim.wingL.rotation.z = anim.baseL + flap * 0.36 * glide;
-     anim.wingR.rotation.z = anim.baseR - flap * 0.36 * glide;
-     anim.body.position.y = anim.baseY + Math.sin(time * 1.7) * 0.09;
-     anim.body.position.x = Math.sin(time * 0.55) * 0.08;
-     anim.body.rotation.z = Math.sin(time * 0.8) * 0.05;
+     const flap = Math.sin(time * (3.4 + 3.6 * env));
+     const amp = 0.36 + 0.18 * env;
+     anim.wingL.rotation.z = anim.baseL + flap * amp * glide;
+     anim.wingR.rotation.z = anim.baseR - flap * amp * glide;
    } else if (anim.type === "cat") {
-     anim.tail.rotation.z = Math.sin(time * 1.25) * 0.14;
-     anim.tail.rotation.x = Math.sin(time * 0.72 + 0.6) * 0.07;
-     if (anim.root) anim.root.scale.setScalar(1 + Math.sin(time * 1.5) * 0.008);
+     const env = reactP >= 0 ? Math.sin(Math.PI * Math.min(1, reactP)) : 0;
+     const swish = reactP >= 0 ? Math.sin(reactP * Math.PI * 3) : 0;
+     anim.tail.rotation.z = Math.sin(time * 1.25) * 0.14 + 0.62 * env * swish;
+     anim.tail.rotation.x = Math.sin(time * 0.72 + 0.6) * 0.07 + 0.38 * env;
+     if (anim.root) {
+       anim.root.rotation.x = -0.13 * env;
+       anim.root.scale.set(1 + 0.045 * env, 1 + Math.sin(time * 1.5) * 0.008 - 0.07 * env, 1 + 0.045 * env);
+     }
    } else if (anim.type === "owl") {
-     anim.head.rotation.y = anim.baseY + Math.sin(time * 0.55) * 0.42 + Math.sin(time * 0.21) * 0.16;
-     anim.head.rotation.x = Math.sin(time * 0.4 + 1.1) * 0.05;
+     if (reactP >= 0) {
+       const env = Math.sin(Math.PI * Math.min(1, reactP));
+       anim.head.rotation.y = anim.baseY + 0.95 * Math.sin(reactP * Math.PI * 2) * env;
+       anim.head.rotation.x = Math.sin(time * 0.4 + 1.1) * 0.05 + 0.07 * env;
+       if (anim.eyes) {
+         const pulse = function (c) { return Math.exp(-Math.pow((reactP - c) / 0.045, 2)); };
+         const blink = Math.min(1, pulse(0.18) + pulse(0.52) + pulse(0.86));
+         for (let e = 0; e < anim.eyes.length; e++) {
+           const eye = anim.eyes[e];
+           eye.mesh.scale.y = eye.baseY * (1 - 0.92 * blink);
+         }
+       }
+     } else {
+       anim.head.rotation.y = anim.baseY + Math.sin(time * 0.55) * 0.42 + Math.sin(time * 0.21) * 0.16;
+       anim.head.rotation.x = Math.sin(time * 0.4 + 1.1) * 0.05;
+       if (anim.eyes) {
+         for (let e = 0; e < anim.eyes.length; e++) {
+           const eye = anim.eyes[e];
+           eye.mesh.scale.y = eye.baseY;
+         }
+       }
+     }
      if (anim.owl) anim.owl.scale.setScalar(anim.baseScale * (1 + Math.sin(time * 1.5) * 0.012));
    }
  }
@@ -7247,7 +7644,10 @@ function createArchitecturalHome(THREE, variant) {
      const child = group.children[i];
      if (child.children && child.children.length) disposeHeroGroupChildren(child);
      if (child.isMesh && child.geometry) {
-       try { child.geometry.dispose(); } catch (err) {}
+       const sharedGeo = hero3D && (child.geometry === hero3D.sharpGeo || child.geometry === hero3D.smoothGeo);
+       if (!sharedGeo) {
+         try { child.geometry.dispose(); } catch (err) {}
+       }
      }
      if (child.isSprite && child.material) {
        try { child.material.dispose(); } catch (err) {}
@@ -7256,7 +7656,7 @@ function createArchitecturalHome(THREE, variant) {
    }
  }
 
- function setupHero3D(THREE, OrbitControls, RoundedBoxGeometry, WaterClass) {
+ function setupHero3D(THREE, OrbitControls, RoundedBoxGeometry, WaterClass, PostClasses) {
    const root = document.getElementById("hero-3d-root");
    const canvas = document.getElementById("hero-3d-canvas");
    const stage = document.querySelector(".sim-stage");
@@ -7272,16 +7672,36 @@ function createArchitecturalHome(THREE, variant) {
    renderer.shadowMap.enabled = true;
    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-   renderer.toneMappingExposure = 1.04;
+   renderer.toneMappingExposure = 1.05;
    renderer.outputColorSpace = THREE.SRGBColorSpace;
 
    const scene = new THREE.Scene();
-   scene.fog = new THREE.Fog(0xffd0a0, 24, 82);
+   scene.fog = new THREE.FogExp2(0xffd0a0, 0.0105);
    scene.environment = createHeroEnvTexture(THREE);
    if ("environmentIntensity" in scene) scene.environmentIntensity = 0.62;
 
    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 150);
    camera.position.set(9.4, 5.1, 12.3);
+
+   // Cinematic post: subtle photographic bloom on sun glints, lamps and iridescent wings.
+   let composer = null;
+   let bloomPass = null;
+   try {
+     if (PostClasses && PostClasses.EffectComposer && PostClasses.RenderPass && PostClasses.UnrealBloomPass) {
+       const w0 = Math.max(1, root.clientWidth || 640);
+       const h0 = Math.max(1, root.clientHeight || 420);
+       composer = new PostClasses.EffectComposer(renderer);
+       composer.setPixelRatio(renderer.getPixelRatio());
+       composer.setSize(w0, h0);
+       composer.addPass(new PostClasses.RenderPass(scene, camera));
+       bloomPass = new PostClasses.UnrealBloomPass(new THREE.Vector2(w0, h0), 0.32, 0.55, 0.82);
+       composer.addPass(bloomPass);
+       if (PostClasses.OutputPass) composer.addPass(new PostClasses.OutputPass());
+     }
+   } catch (err) {
+     composer = null;
+     bloomPass = null;
+   }
 
    const controls = new OrbitControls(camera, canvas);
    controls.target.set(-0.2, 1.55, 0);
@@ -7320,6 +7740,22 @@ function createArchitecturalHome(THREE, variant) {
    scene.add(sunLight.target);
 
    const env = createWaterfrontEnvironment(THREE, scene, { Water: WaterClass || null });
+
+   // Dynamic sky-dome environment: PMREM reflections sampled straight from the live sky shader.
+   let pmrem = null;
+   let envScene = null;
+   try {
+     if (env && env.skyMaterial && THREE.PMREMGenerator) {
+       pmrem = new THREE.PMREMGenerator(renderer);
+       envScene = new THREE.Scene();
+       const envDome = new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), env.skyMaterial);
+       envDome.frustumCulled = false;
+       envScene.add(envDome);
+     }
+   } catch (err) {
+     pmrem = null;
+     envScene = null;
+   }
 
    const lotGroup = new THREE.Group();
    lotGroup.name = "BuildLot";
@@ -7504,6 +7940,18 @@ function createArchitecturalHome(THREE, variant) {
      matTarget: buildState.materialize ? 1 : 0,
      pickMeshes: [],
      pointerDown: null,
+     composer: composer,
+     bloomPass: bloomPass,
+     pmrem: pmrem,
+     envScene: envScene,
+     envRT: null,
+     envSig: "",
+     envTimer: null,
+     hoverCell: null,
+     ripplePool: [],
+     buildStroke: null,
+     hintShown: false,
+     hintTimer: null,
      frameId: null
    };
 
@@ -7513,12 +7961,39 @@ function createArchitecturalHome(THREE, variant) {
      hero3D.smoothMats[id] = createHeroMaterial(THREE, id, { fade: true, smooth: true });
    }
 
+   const hoverCell = new THREE.Mesh(
+     new THREE.BoxGeometry(1.03, 1.03, 1.03),
+     new THREE.MeshBasicMaterial({ color: 0xFFE7A6, transparent: true, opacity: 0.26, depthWrite: false })
+   );
+   hoverCell.visible = false;
+   hoverCell.renderOrder = 4;
+   hoverCell.name = "BuildHoverCell";
+   lotGroup.add(hoverCell);
+   hero3D.hoverCell = hoverCell;
+
+   const rippleGeo = new THREE.RingGeometry(0.84, 1.0, 56);
+   hero3D.ripplePool = [];
+   for (let rp = 0; rp < 15; rp++) {
+     const rmat = new THREE.MeshBasicMaterial({ color: 0xDDF2FF, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false });
+     const rmesh = new THREE.Mesh(rippleGeo, rmat);
+     rmesh.rotation.x = -Math.PI / 2;
+     rmesh.visible = false;
+     rmesh.renderOrder = 3;
+     rmesh.frustumCulled = false;
+     scene.add(rmesh);
+     hero3D.ripplePool.push({ mesh: rmesh, active: false, t: 0, delay: 0, dur: 1.7, maxR: 2.2 });
+   }
+
    function resizeHeroCanvas() {
      const w = Math.max(1, root.clientWidth || stage.clientWidth || 466);
      const h = Math.max(1, root.clientHeight || stage.clientHeight || 380);
      const dpr = Math.min(window.devicePixelRatio || 1, 2);
      renderer.setPixelRatio(dpr);
      renderer.setSize(w, h, false);
+     if (composer) {
+       composer.setPixelRatio(dpr);
+       composer.setSize(w, h);
+     }
      camera.aspect = w / h;
      camera.updateProjectionMatrix();
    }
@@ -7564,6 +8039,7 @@ function createArchitecturalHome(THREE, variant) {
    bindHeroCanvasInteraction(hero3D);
    rebuildBuildGeometry();
    syncHero3D();
+   updateSkyEnvironment(hero3D);
    startHeroRenderLoop();
  }
 
@@ -7653,6 +8129,7 @@ function createArchitecturalHome(THREE, variant) {
    const h = hero3D;
    if (!h) return;
    const p = Math.max(0, Math.min(1, progress));
+   if (h.hoverCell && (p > 0.03 || buildState.materialize)) h.hoverCell.visible = false;
    const archMats = h.archGroup.userData.materials || [];
    const archActive = archMats.length > 0 && h.archGroup.children.length > 0;
    const organicMats = h.organicGroup.userData.materials || [];
@@ -7741,6 +8218,163 @@ function createArchitecturalHome(THREE, variant) {
    }
  }
 
+ function updateSkyEnvironment(h) {
+   if (!h || !h.pmrem || !h.envScene) return false;
+   try {
+     const prev = h.envRT || null;
+     const rt = h.pmrem.fromScene(h.envScene, 0, 0.1, 100);
+     h.envRT = rt;
+     h.scene.environment = rt.texture;
+     if (prev && prev.dispose) prev.dispose();
+     return true;
+   } catch (err) {
+     return false;
+   }
+ }
+
+ function scheduleSkyEnvironment(h, delay) {
+   if (!h || !h.pmrem) return;
+   if (h.envTimer) clearTimeout(h.envTimer);
+   h.envTimer = setTimeout(function () {
+     h.envTimer = null;
+     if (hero3D === h) updateSkyEnvironment(h);
+   }, delay === undefined ? 150 : delay);
+ }
+
+ function spawnWaterRipple(h, point) {
+   const pool = h && h.ripplePool ? h.ripplePool : [];
+   if (!pool.length || !point) return false;
+   const waterY = h.env && typeof h.env.waterY === "number" ? h.env.waterY : -0.42;
+   const night = Math.max(0, Math.min(1, Number(buildState.nightOverride) || 0));
+   const col = night > 0.5 ? 0xBBD4FF : 0xE6F6FF;
+   for (let k = 0; k < 3; k++) {
+     let slot = null;
+     for (let i = 0; i < pool.length; i++) {
+       if (!pool[i].active) { slot = pool[i]; break; }
+     }
+     if (!slot) {
+       slot = pool[0];
+       for (let j = 1; j < pool.length; j++) {
+         if (pool[j].t > slot.t) slot = pool[j];
+       }
+     }
+     slot.active = true;
+     slot.t = 0;
+     slot.delay = k * 0.17;
+     slot.dur = 1.55 + k * 0.2;
+     slot.maxR = 2.0 + k * 0.6;
+     slot.mesh.position.set(point.x, waterY + 0.035, point.z);
+     slot.mesh.material.color.setHex(col);
+     slot.mesh.material.opacity = 0;
+     slot.mesh.scale.set(0.22, 0.22, 1);
+     slot.mesh.visible = k === 0;
+   }
+   return true;
+ }
+
+ function updateWaterRipples(h, dt) {
+   const pool = h && h.ripplePool ? h.ripplePool : [];
+   for (let i = 0; i < pool.length; i++) {
+     const r = pool[i];
+     if (!r.active) continue;
+     r.t += dt;
+     const tt = r.t - r.delay;
+     if (tt < 0) { r.mesh.visible = false; continue; }
+     const p = tt / r.dur;
+     if (p >= 1) {
+       r.active = false;
+       r.mesh.visible = false;
+       continue;
+     }
+     const ease = 1 - Math.pow(1 - p, 2.4);
+     const s = 0.22 + ease * r.maxR;
+     r.mesh.visible = true;
+     r.mesh.scale.set(s, s, 1);
+     const fade = Math.sin(Math.PI * Math.min(1, p * 1.08));
+     r.mesh.material.opacity = Math.max(0, 0.5 * fade * (1 - p * 0.25));
+   }
+ }
+
+ function triggerOrganicReaction(h) {
+   const anim = h && h.organicGroup ? h.organicGroup.userData.anim : null;
+   if (!anim) return false;
+   const dur = anim.type === "butterfly" ? 6.0 : anim.type === "cat" ? 3.0 : 3.4;
+   anim.react = { t: 0, dur: dur };
+   return true;
+ }
+
+ function toggleHomeLightAt(h, point) {
+   const archData = h && h.archGroup ? h.archGroup.userData : null;
+   const lights = archData && archData.lights ? archData.lights : [];
+   if (!lights.length || !point) return false;
+   const local = h.lotGroup.worldToLocal(point.clone());
+   let best = null;
+   let bestD = Infinity;
+   for (let i = 0; i < lights.length; i++) {
+     const l = lights[i];
+     const dx = l.position.x - local.x;
+     const dy = l.position.y - local.y;
+     const dz = l.position.z - local.z;
+     const d = dx * dx + dy * dy + dz * dz;
+     if (d < bestD) { bestD = d; best = l; }
+   }
+   if (!best) return false;
+   best.userData.manualOff = !best.userData.manualOff;
+   syncHero3D();
+   return true;
+ }
+
+ function hideLifelikeHint(h) {
+   const hint = document.getElementById("lifelike-hint");
+   if (!hint) return;
+   hint.classList.remove("show");
+   if (h && h.hintTimer) {
+     clearTimeout(h.hintTimer);
+     h.hintTimer = null;
+   }
+ }
+
+ function handleLifelikeTap(h, e) {
+   const rect = h.canvas.getBoundingClientRect();
+   h.pointer.x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+   h.pointer.y = -((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
+   h.raycaster.setFromCamera(h.pointer, h.camera);
+   hideLifelikeHint(h);
+   const waterMesh = h.water || h.waterFallback;
+   const groups = [];
+   if (h.organicGroup.children.length) groups.push(h.organicGroup);
+   if (h.archGroup.children.length) groups.push(h.archGroup);
+   if (h.env && h.env.island) groups.push(h.env.island);
+   if (waterMesh) groups.push(waterMesh);
+   if (!groups.length) return false;
+   const hits = h.raycaster.intersectObjects(groups, true);
+   let first = null;
+   for (let i = 0; i < hits.length; i++) {
+     const o = hits[i].object;
+     if (!o || !o.isMesh) continue;
+     if (h.hoverCell && o === h.hoverCell) continue;
+     first = hits[i];
+     break;
+   }
+   if (!first) return false;
+   let node = first.object;
+   while (node && node !== h.organicGroup && node !== h.archGroup && node !== (h.env && h.env.island) && node !== waterMesh) {
+     node = node.parent;
+   }
+   if (!node) return false;
+   if (node === waterMesh) {
+     spawnWaterRipple(h, first.point);
+     return true;
+   }
+   if (node === h.organicGroup) {
+     return triggerOrganicReaction(h);
+   }
+   if (node === h.archGroup) {
+     return toggleHomeLightAt(h, first.point);
+   }
+   return false;
+ }
+
  function syncHero3D() {
    const h = hero3D;
    if (!h) return;
@@ -7787,13 +8421,17 @@ function createArchitecturalHome(THREE, variant) {
    h.hemi.intensity = (0.52 + 0.2 * t) * (1 - 0.55 * night);
    h.ambient.intensity = (0.12 + 0.06 * t) * (1 - 0.4 * night) + 0.04;
    h.fill.intensity = (0.22 + 0.1 * t) * (1 - 0.5 * night) + 0.05 * night;
-   h.renderer.toneMappingExposure = 1.0 + 0.08 * t - 0.08 * night;
+   h.renderer.toneMappingExposure = 1.05 + 0.07 * t - 0.08 * night;
    if ("environmentIntensity" in h.scene) h.scene.environmentIntensity = (0.62 - 0.28 * night) * (0.85 + 0.15 * dayW);
 
    const fogCol = horizonCol.clone().lerp(hazeCol, 0.35);
    h.scene.fog.color.copy(fogCol);
-   h.scene.fog.near = Math.max(12, 26 - dew * 0.12);
-   h.scene.fog.far = Math.max(46, 88 - dew * 0.25);
+   if (h.scene.fog.isFogExp2) {
+     h.scene.fog.density = 0.0105 + dew * 0.000045 + night * 0.0035;
+   } else {
+     h.scene.fog.near = Math.max(12, 26 - dew * 0.12);
+     h.scene.fog.far = Math.max(46, 88 - dew * 0.25);
+   }
 
    const su = h.skyUniforms;
    if (su) {
@@ -7873,19 +8511,51 @@ function createArchitecturalHome(THREE, variant) {
        const al = archLights[l];
        const dayI = al.userData.dayIntensity !== undefined ? al.userData.dayIntensity : 4;
        const nightI = al.userData.nightIntensity !== undefined ? al.userData.nightIntensity : 50;
-       al.intensity = dayI + (nightI - dayI) * (0.18 + 0.82 * night) + goldenW * dayI * 0.8;
+       al.intensity = al.userData.manualOff ? 0 : dayI + (nightI - dayI) * (0.18 + 0.82 * night) + goldenW * dayI * 0.8;
      }
      const halos = archData.halos || [];
      for (let k = 0; k < halos.length; k++) {
-       halos[k].material.opacity = Math.max(0, 0.06 + 0.4 * night + 0.16 * goldenW);
+       const halo = halos[k];
+       let haloDim = 1;
+       if (archLights.length) {
+         let nearLight = null;
+         let nearDist = Infinity;
+         for (let q = 0; q < archLights.length; q++) {
+           const pl = archLights[q];
+           const ddx = pl.position.x - halo.position.x;
+           const ddy = pl.position.y - halo.position.y;
+           const ddz = pl.position.z - halo.position.z;
+           const dd = ddx * ddx + ddy * ddy + ddz * ddz;
+           if (dd < nearDist) { nearDist = dd; nearLight = pl; }
+         }
+         if (nearLight && nearLight.userData.manualOff) haloDim = 0.08;
+       }
+       halo.material.opacity = Math.max(0, 0.06 + 0.4 * night + 0.16 * goldenW) * haloDim;
      }
    }
 
-   h.controls.enabled = buildState.tool === "orbit";
-   h.canvas.style.cursor = buildState.tool === "orbit" ? "grab" : "crosshair";
+   h.controls.enabled = buildState.materialize ? true : buildState.tool === "orbit";
+   h.canvas.style.cursor = buildState.materialize || buildState.tool === "orbit" ? "grab" : "crosshair";
    h.matTarget = buildState.materialize ? 1 : 0;
    if (h.stage) {
      h.stage.style.background = "linear-gradient(180deg, " + topCol.getStyle() + " 0%, " + horizonCol.getStyle() + " 100%)";
+   }
+   const hint = document.getElementById("lifelike-hint");
+   if (hint) {
+     const wantHint = calm && !!buildState.materialize && !!buildState.ready;
+     if (wantHint && !h.hintShown) {
+       h.hintShown = true;
+       hint.classList.add("show");
+       if (h.hintTimer) clearTimeout(h.hintTimer);
+       h.hintTimer = setTimeout(function () { hint.classList.remove("show"); }, 9000);
+     } else if (!wantHint && hint.classList.contains("show")) {
+       hint.classList.remove("show");
+     }
+   }
+   const envSig = angle + "|" + dew + "|" + (Number(buildState.sunAzimuth) || 0) + "|" + night.toFixed(3);
+   if (h.envSig !== envSig) {
+     h.envSig = envSig;
+     scheduleSkyEnvironment(h, 150);
    }
    applyMaterializeVisuals(h.matProgress);
  }
@@ -7909,6 +8579,7 @@ function createArchitecturalHome(THREE, variant) {
        const cell = hit.object.userData.cell;
        if (!cell) return null;
        if (mode === "erase") return { action: "erase", cells: [cell] };
+       if (mode === "paint") return { action: "paint", cells: [cell] };
        const local = h.lotGroup.worldToLocal(hit.point.clone());
        const dx = local.x - cell.x;
        const dy = local.y - (cell.y + 0.5);
@@ -7927,7 +8598,7 @@ function createArchitecturalHome(THREE, variant) {
        return { action: "place", cells: [target] };
      }
      if (plinthHit) {
-       if (mode === "erase") return null;
+       if (mode === "erase" || mode === "paint") return null;
        const local = h.lotGroup.worldToLocal(plinthHit.point.clone());
        const x = Math.max(GRID.minX, Math.min(GRID.maxX, Math.round(local.x)));
        const z = Math.max(GRID.minZ, Math.min(GRID.maxZ, Math.round(local.z)));
@@ -7935,16 +8606,71 @@ function createArchitecturalHome(THREE, variant) {
      }
      return null;
    }
+   function updateHover(e) {
+     const hover = h.hoverCell;
+     if (!hover) return;
+     if (buildState.materialize || buildState.tool === "orbit") {
+       hover.visible = false;
+       return;
+     }
+     const info = cellFromEvent(e, buildState.tool);
+     if (!info) {
+       hover.visible = false;
+       return;
+     }
+     const c = info.cells[0];
+     if (info.action === "place") {
+       if (buildState.blocks.has(blockKey(c.x, c.y, c.z))) {
+         hover.visible = false;
+         return;
+       }
+       hover.position.set(c.x, c.y + 0.5, c.z);
+       hover.material.color.setHex(0xFFF2C4);
+       hover.material.opacity = 0.26;
+       hover.scale.set(1.01, 1.01, 1.01);
+     } else if (info.action === "paint") {
+       hover.position.set(c.x, c.y + 0.5, c.z);
+       hover.material.color.setHex(0xFFD36B);
+       hover.material.opacity = 0.32;
+       hover.scale.set(1.05, 1.05, 1.05);
+     } else {
+       hover.position.set(c.x, c.y + 0.5, c.z);
+       hover.material.color.setHex(0xFF8A73);
+       hover.material.opacity = 0.34;
+       hover.scale.set(1.05, 1.05, 1.05);
+     }
+     hover.visible = true;
+   }
+   function hideHover() {
+     if (h.hoverCell) h.hoverCell.visible = false;
+   }
    function applyCells(info) {
-     if (!info) return;
-     let changed = false;
+     if (!info) return false;
+     const mat = MATERIAL_DEFS[buildState.material] ? buildState.material : "concrete";
+     const plan = [];
      if (info.action === "erase") {
        for (let i = 0; i < info.cells.length; i++) {
          const c = info.cells[i];
-         if (buildState.blocks.delete(blockKey(c.x, c.y, c.z))) changed = true;
+         const k = blockKey(c.x, c.y, c.z);
+         if (buildState.blocks.has(k)) plan.push({ op: "erase", key: k });
+       }
+     } else if (info.action === "paint") {
+       const targets = [];
+       for (let i = 0; i < info.cells.length; i++) {
+         const c = info.cells[i];
+         targets.push(c);
+         if (buildState.mirrorX && c.x !== 0) targets.push({ x: -c.x, y: c.y, z: c.z });
+       }
+       const seen = {};
+       for (let j = 0; j < targets.length; j++) {
+         const c = targets[j];
+         const k = blockKey(c.x, c.y, c.z);
+         if (seen[k]) continue;
+         seen[k] = true;
+         const cur = buildState.blocks.get(k);
+         if (cur && cur.mat !== mat) plan.push({ op: "paint", key: k, mat: mat });
        }
      } else if (info.action === "place") {
-       const mat = MATERIAL_DEFS[buildState.material] ? buildState.material : "concrete";
        const targets = [];
        for (let i = 0; i < info.cells.length; i++) {
          const c = info.cells[i];
@@ -7958,34 +8684,115 @@ function createArchitecturalHome(THREE, variant) {
          const k = blockKey(c.x, c.y, c.z);
          if (seen[k] || buildState.blocks.has(k)) continue;
          seen[k] = true;
-         buildState.blocks.set(k, { x: c.x, y: c.y, z: c.z, mat: mat });
-         changed = true;
+         plan.push({ op: "place", key: k, cell: { x: c.x, y: c.y, z: c.z, mat: mat } });
        }
      }
-     if (!changed) return;
-     markBuildEdited(info.action === "erase" ? "block erased" : "block placed");
+     if (!plan.length) return false;
+     if (h.buildStroke) {
+       if (!h.buildStroke.undoPushed) {
+         pushBuildUndo();
+         h.buildStroke.undoPushed = true;
+       }
+     } else {
+       pushBuildUndo();
+     }
+     for (let p = 0; p < plan.length; p++) {
+       const step = plan[p];
+       if (step.op === "erase") buildState.blocks.delete(step.key);
+       else if (step.op === "paint") {
+         const cur = buildState.blocks.get(step.key);
+         if (cur) cur.mat = step.mat;
+       } else {
+         buildState.blocks.set(step.key, step.cell);
+       }
+     }
+     markBuildEdited(info.action === "erase" ? "block erased" : info.action === "paint" ? "block painted" : "block placed");
      rebuildBuildGeometry();
      render();
      scheduleWeaverWires();
+     return true;
    }
+   let tap = null;
    canvas.addEventListener("pointerdown", function (e) {
      if (e.pointerType === "mouse" && e.button !== 0) return;
      h.cameraTween = null;
-     if (buildState.materialize) return;
+     if (buildState.materialize) {
+       if (!tap) {
+         tap = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: false, multi: false };
+       } else if (tap.id !== e.pointerId) {
+         tap.multi = true;
+       }
+       return;
+     }
+     tap = null;
      if (buildState.tool === "orbit") return;
+     if (h.pointerDown) return;
      h.pointerDown = { id: e.pointerId, x: e.clientX, y: e.clientY };
+     h.buildStroke = { undoPushed: false, lastKey: null };
+     const info = cellFromEvent(e, buildState.tool);
+     if (info) {
+       const c = info.cells[0];
+       h.buildStroke.lastKey = c.x + "," + c.y + "," + c.z;
+       applyCells(info);
+     }
+     updateHover(e);
+     if (e.cancelable) e.preventDefault();
+     try { if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId); } catch (err) {}
+   });
+   canvas.addEventListener("pointermove", function (e) {
+     if (buildState.materialize) {
+       if (tap && tap.id === e.pointerId && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12) tap.moved = true;
+       return;
+     }
+     if (buildState.tool === "orbit") return;
+     if (h.pointerDown && h.pointerDown.id === e.pointerId) {
+       const info = cellFromEvent(e, buildState.tool);
+       if (info) {
+         const c = info.cells[0];
+         const key = c.x + "," + c.y + "," + c.z;
+         if (key !== (h.buildStroke ? h.buildStroke.lastKey : null)) {
+           if (h.buildStroke) h.buildStroke.lastKey = key;
+           applyCells(info);
+         }
+       }
+       if (e.cancelable) e.preventDefault();
+     }
+     updateHover(e);
+   });
+   function endStroke(e) {
+     if (!h.pointerDown) return;
+     if (e && h.pointerDown.id !== e.pointerId) return;
+     h.pointerDown = null;
+     h.buildStroke = null;
+   }
+   canvas.addEventListener("pointerup", function (e) {
+     if (buildState.materialize) {
+       if (tap && tap.id === e.pointerId) {
+         const dist = Math.hypot(e.clientX - tap.x, e.clientY - tap.y);
+         const quick = performance.now() - tap.t < 700;
+         const isTap = !tap.moved && !tap.multi && dist <= 12 && quick;
+         tap = null;
+         if (isTap) handleLifelikeTap(h, e);
+       }
+       return;
+     }
+     if (!h.pointerDown || h.pointerDown.id !== e.pointerId) return;
+     if (h.buildStroke && !h.buildStroke.undoPushed) {
+       applyCells(cellFromEvent(e, buildState.tool));
+     }
+     endStroke(e);
      if (e.cancelable) e.preventDefault();
    });
-   canvas.addEventListener("pointerup", function (e) {
-     if (!h.pointerDown || h.pointerDown.id !== e.pointerId) return;
-     const down = h.pointerDown;
-     h.pointerDown = null;
-     const dist = Math.hypot(e.clientX - down.x, e.clientY - down.y);
-     if (dist > 9) return;
-     if (buildState.tool !== "place" && buildState.tool !== "erase") return;
-     applyCells(cellFromEvent(e, buildState.tool));
+   canvas.addEventListener("pointercancel", function (e) {
+     if (buildState.materialize) {
+       tap = null;
+       return;
+     }
+     endStroke(e);
    });
-   canvas.addEventListener("pointercancel", function () { h.pointerDown = null; });
+   canvas.addEventListener("pointerleave", function () {
+     if (!h.pointerDown) hideHover();
+   });
    canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
  }
 
@@ -8040,7 +8847,8 @@ function createArchitecturalHome(THREE, variant) {
        sh.group.rotation.z = Math.sin(h.animTime * 1.1 + sh.phase) * 0.012;
      }
 
-     animateSculptedOrganic(h, h.animTime);
+     updateWaterRipples(h, dt);
+     animateSculptedOrganic(h, h.animTime, dt);
 
      if (h.cameraTween) {
        const tw = h.cameraTween;
@@ -8052,7 +8860,8 @@ function createArchitecturalHome(THREE, variant) {
      }
 
      h.controls.update();
-     h.renderer.render(h.scene, h.camera);
+     if (h.composer) h.composer.render(dt);
+     else h.renderer.render(h.scene, h.camera);
    }
    h.frameId = requestAnimationFrame(frame);
  }
@@ -8071,13 +8880,23 @@ function createArchitecturalHome(THREE, variant) {
      import("three"),
      import("three/addons/controls/OrbitControls.js"),
      import("three/addons/geometries/RoundedBoxGeometry.js"),
-     import("three/addons/objects/Water.js").catch(function () { return null; })
+     import("three/addons/objects/Water.js").catch(function () { return null; }),
+     import("three/addons/postprocessing/EffectComposer.js").catch(function () { return null; }),
+     import("three/addons/postprocessing/RenderPass.js").catch(function () { return null; }),
+     import("three/addons/postprocessing/UnrealBloomPass.js").catch(function () { return null; }),
+     import("three/addons/postprocessing/OutputPass.js").catch(function () { return null; })
    ]).then(function (mods) {
      const THREE = mods[0];
      const OrbitControls = mods[1].OrbitControls;
      const RoundedBoxGeometry = mods[2].RoundedBoxGeometry;
      const WaterClass = mods[3] && mods[3].Water ? mods[3].Water : null;
-     setupHero3D(THREE, OrbitControls, RoundedBoxGeometry, WaterClass);
+     const PostClasses = {
+       EffectComposer: mods[4] && mods[4].EffectComposer ? mods[4].EffectComposer : null,
+       RenderPass: mods[5] && mods[5].RenderPass ? mods[5].RenderPass : null,
+       UnrealBloomPass: mods[6] && mods[6].UnrealBloomPass ? mods[6].UnrealBloomPass : null,
+       OutputPass: mods[7] && mods[7].OutputPass ? mods[7].OutputPass : null
+     };
+     setupHero3D(THREE, OrbitControls, RoundedBoxGeometry, WaterClass, PostClasses);
      buildState.loading = false;
      buildState.ready = true;
      buildState.error = null;
@@ -8150,7 +8969,13 @@ function createArchitecturalHome(THREE, variant) {
      h.camera.aspect = exportW / exportH;
      h.camera.updateProjectionMatrix();
      h.controls.update();
-     h.renderer.render(h.scene, h.camera);
+     if (h.composer) {
+       h.composer.setPixelRatio(1);
+       h.composer.setSize(exportW, exportH);
+       h.composer.render();
+     } else {
+       h.renderer.render(h.scene, h.camera);
+     }
      const atmo = computeAtmosphere();
      const outCanvas = document.createElement("canvas");
      outCanvas.width = exportW;
@@ -8169,7 +8994,13 @@ function createArchitecturalHome(THREE, variant) {
      h.renderer.setSize(prevSize.x, prevSize.y, false);
      h.camera.aspect = prevAspect;
      h.camera.updateProjectionMatrix();
-     h.renderer.render(h.scene, h.camera);
+     if (h.composer) {
+       h.composer.setPixelRatio(prevDpr);
+       h.composer.setSize(prevSize.x, prevSize.y);
+       h.composer.render();
+     } else {
+       h.renderer.render(h.scene, h.camera);
+     }
      const a = document.createElement("a");
      a.href = dataUrl;
      a.download = "eduit-3d-snapshot.png";
@@ -8317,6 +9148,7 @@ function createArchitecturalHome(THREE, variant) {
    clearReceiptInvalidation();
    buildState.blocks = map;
    buildState.material = MATERIAL_DEFS[blueprint.material] ? blueprint.material : "concrete";
+   buildState.undoStack = [];
    buildState.compass = Math.max(0, Math.min(360, Math.round(Number(blueprint.compass) || 0)));
    const az = Number(blueprint.sunAzimuth);
    buildState.sunAzimuth = isFinite(az) ? az : -118;
@@ -8351,6 +9183,7 @@ function createArchitecturalHome(THREE, variant) {
    const key = blockKey(ix, iy, iz);
    if (buildState.blocks.has(key)) return false;
    const materialId = MATERIAL_DEFS[mat] ? mat : buildState.material;
+   pushBuildUndo();
    buildState.blocks.set(key, { x: ix, y: iy, z: iz, mat: materialId });
    markBuildEdited("block placed");
    if (hero3D) rebuildBuildGeometry();
@@ -8364,7 +9197,9 @@ function createArchitecturalHome(THREE, variant) {
    const iy = Math.round(Number(y));
    const iz = Math.round(Number(z));
    const key = blockKey(ix, iy, iz);
-   if (!buildState.blocks.delete(key)) return false;
+   if (!buildState.blocks.has(key)) return false;
+   pushBuildUndo();
+   buildState.blocks.delete(key);
    markBuildEdited("block erased");
    if (hero3D) rebuildBuildGeometry();
    render();
