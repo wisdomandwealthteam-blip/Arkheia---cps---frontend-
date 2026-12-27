@@ -481,6 +481,68 @@
     }
     .modal h2 { margin: 0 0 8px 0; font-size: 16px; }
     .modal ol { padding-left: 18px; font-size: 13px; line-height: 1.6; }
+
+    /* Weaver Canvas (Slice 1): pan/zoom shell with 44px top clearance */
+    #weaver-canvas {
+      position: relative;
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 240px;
+      padding-top: 44px;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+      border: 1px solid #DFDAD0;
+      border-radius: 12px;
+    }
+
+    #weaver-canvas.dragging {
+      cursor: grabbing;
+    }
+
+    #weaver-surface {
+      display: flow-root;
+      width: 100%;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    .weaver-controls {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      z-index: 5;
+    }
+
+    .weaver-controls button {
+      appearance: none;
+      min-width: 30px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid #CFC9BD;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text-ink);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(31, 41, 51, 0.08);
+    }
+
+    .weaver-controls button:active {
+      background: var(--card-dark);
+      color: var(--text-light);
+      border-color: var(--card-dark);
+    }
   </style>
 </head>
 <body>
@@ -518,7 +580,16 @@
     <!-- Column 2: Visual Connector Canvas -->
     <section class="connector-col">
       <div class="col-header" style="align-self:flex-start;">Visual Connector Canvas</div>
-      <div class="dag-stack" id="dag-container"></div>
+      <div id="weaver-canvas">
+        <div class="weaver-controls">
+          <button type="button" id="weaver-zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+          <button type="button" id="weaver-reset" aria-label="Reset view" title="Reset view">Reset</button>
+          <button type="button" id="weaver-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+        </div>
+        <div id="weaver-surface">
+          <div class="dag-stack" id="dag-container"></div>
+        </div>
+      </div>
     </section>
 
     <!-- Column 3: Living Simulation + EDUIT 4-Point Verification -->
@@ -862,6 +933,166 @@
    document.getElementById("receipt-out").textContent = state.receipt
      ? state.receipt
      : "Complete all 4 checks to stamp receipt.";
+ }
+
+ try {
+   (function initWeaverPanZoom() {
+     const canvas = document.getElementById("weaver-canvas");
+     const surface = document.getElementById("weaver-surface");
+     if (!canvas || !surface) return;
+
+     const MIN_SCALE = 0.5;
+     const MAX_SCALE = 2.5;
+     const ZOOM_STEP = 1.2;
+     const view = { x: 0, y: 0, scale: 1 };
+     const pointers = new Map();
+     let pan = null;
+     let pinch = null;
+
+     function applyView() {
+       surface.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
+     }
+
+     function clampScale(value) {
+       return Math.min(MAX_SCALE, Math.max(MIN_SCALE, value));
+     }
+
+     function canvasOrigin() {
+       const rect = canvas.getBoundingClientRect();
+       const cs = window.getComputedStyle(canvas);
+       return {
+         left: rect.left + (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.paddingLeft) || 0),
+         top: rect.top + (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.paddingTop) || 0)
+       };
+     }
+
+     function zoomAt(clientX, clientY, factor) {
+       const nextScale = clampScale(view.scale * factor);
+       if (nextScale === view.scale) return;
+       const origin = canvasOrigin();
+       const ux = (clientX - origin.left - view.x) / view.scale;
+       const uy = (clientY - origin.top - view.y) / view.scale;
+       view.x = (clientX - origin.left) - ux * nextScale;
+       view.y = (clientY - origin.top) - uy * nextScale;
+       view.scale = nextScale;
+       applyView();
+     }
+
+     function zoomAtCenter(factor) {
+       const rect = canvas.getBoundingClientRect();
+       zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, factor);
+     }
+
+     function resetView() {
+       view.x = 0;
+       view.y = 0;
+       view.scale = 1;
+       pointers.clear();
+       pan = null;
+       pinch = null;
+       canvas.classList.remove("dragging");
+       applyView();
+     }
+
+     function activePair() {
+       const pts = Array.from(pointers.values());
+       return pts.length >= 2 ? [pts[0], pts[1]] : null;
+     }
+
+     function startPinch() {
+       const pair = activePair();
+       if (!pair) return;
+       const origin = canvasOrigin();
+       const midX = (pair[0].x + pair[1].x) / 2;
+       const midY = (pair[0].y + pair[1].y) / 2;
+       pinch = {
+         dist: Math.hypot(pair[0].x - pair[1].x, pair[0].y - pair[1].y) || 1,
+         scale: view.scale,
+         ux: (midX - origin.left - view.x) / view.scale,
+         uy: (midY - origin.top - view.y) / view.scale
+       };
+       pan = null;
+     }
+
+     function onPointerDown(e) {
+       if (e.target && e.target.closest && e.target.closest(".weaver-controls")) return;
+       if (e.pointerType === "mouse" && e.button !== 0) return;
+       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+       try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+       if (pointers.size === 1) {
+         pan = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
+         canvas.classList.add("dragging");
+       } else if (pointers.size === 2) {
+         startPinch();
+       }
+       if (e.cancelable) e.preventDefault();
+     }
+
+     function onPointerMove(e) {
+       if (!pointers.has(e.pointerId)) return;
+       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+       if (pointers.size === 2 && pinch) {
+         const pair = activePair();
+         if (pair) {
+           const origin = canvasOrigin();
+           const midX = (pair[0].x + pair[1].x) / 2;
+           const midY = (pair[0].y + pair[1].y) / 2;
+           const dist = Math.hypot(pair[0].x - pair[1].x, pair[0].y - pair[1].y) || 1;
+           const nextScale = clampScale(pinch.scale * (dist / pinch.dist));
+           view.scale = nextScale;
+           view.x = (midX - origin.left) - pinch.ux * nextScale;
+           view.y = (midY - origin.top) - pinch.uy * nextScale;
+           applyView();
+         }
+       } else if (pointers.size === 1 && pan) {
+         view.x = pan.vx + (e.clientX - pan.x);
+         view.y = pan.vy + (e.clientY - pan.y);
+         applyView();
+       }
+       if (e.cancelable) e.preventDefault();
+     }
+
+     function onPointerEnd(e) {
+       if (!pointers.has(e.pointerId)) return;
+       pointers.delete(e.pointerId);
+       try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+       if (pointers.size === 1) {
+         const rest = Array.from(pointers.values())[0];
+         pan = { x: rest.x, y: rest.y, vx: view.x, vy: view.y };
+         pinch = null;
+       } else if (pointers.size === 0) {
+         pan = null;
+         pinch = null;
+         canvas.classList.remove("dragging");
+       } else {
+         startPinch();
+       }
+     }
+
+     function onWheel(e) {
+       if (e.target && e.target.closest && e.target.closest(".weaver-controls")) return;
+       e.preventDefault();
+       zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0015));
+     }
+
+     canvas.addEventListener("pointerdown", onPointerDown);
+     canvas.addEventListener("pointermove", onPointerMove);
+     canvas.addEventListener("pointerup", onPointerEnd);
+     canvas.addEventListener("pointercancel", onPointerEnd);
+     canvas.addEventListener("lostpointercapture", onPointerEnd);
+     canvas.addEventListener("wheel", onWheel, { passive: false });
+
+     const zoomOutBtn = document.getElementById("weaver-zoom-out");
+     const resetBtn = document.getElementById("weaver-reset");
+     const zoomInBtn = document.getElementById("weaver-zoom-in");
+     if (zoomOutBtn) zoomOutBtn.addEventListener("click", () => zoomAtCenter(1 / ZOOM_STEP));
+     if (resetBtn) resetBtn.addEventListener("click", resetView);
+     if (zoomInBtn) zoomInBtn.addEventListener("click", () => zoomAtCenter(ZOOM_STEP));
+
+     resetView();
+   })();
+ } catch (err) {
+   /* Slice 1 pan/zoom is progressive enhancement; ignore init failures. */
  }
 
  render();
