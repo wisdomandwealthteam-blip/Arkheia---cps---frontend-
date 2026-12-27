@@ -980,6 +980,249 @@
       filter: drop-shadow(0 0 4px rgba(158, 211, 179, 0.6));
     }
 
+    /* Slice 5: touch ergonomics, guide strip, failure presets, receipt export */
+    .check-item {
+      min-height: 44px;
+      padding: 10px 12px;
+    }
+
+    .check-item input {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+    }
+
+    .weaver-controls button {
+      min-width: 44px;
+      min-height: 44px;
+      height: 44px;
+      padding: 0 12px;
+    }
+
+    body[data-audience="calm"] .weaver-controls button {
+      min-width: 48px;
+      height: 44px;
+      padding: 0 14px;
+    }
+
+    .guide-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 10px 20px 0;
+      padding: 7px 10px 7px 14px;
+      border: 1px solid #D5CFC3;
+      border-radius: 10px;
+      background: #EFECE6;
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .guide-strip.dismissed {
+      display: none;
+    }
+
+    .guide-steps {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+    }
+
+    .guide-kicker {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-ink);
+    }
+
+    .guide-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      color: var(--text-ink);
+    }
+
+    .guide-step strong {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--card-dark);
+      color: var(--text-light);
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .guide-arrow {
+      color: #A39B8C;
+      font-weight: 700;
+    }
+
+    .guide-dismiss {
+      flex: 0 0 auto;
+      min-height: 36px;
+      padding: 7px 11px;
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 8px;
+    }
+
+    .preset-label {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-light-muted);
+    }
+
+    .preset-btn {
+      appearance: none;
+      min-height: 32px;
+      padding: 6px 9px;
+      border: 1px solid #485664;
+      border-radius: 999px;
+      background: var(--card-dark-2);
+      color: var(--text-light-muted);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: #E8C589;
+      color: var(--text-light);
+    }
+
+    .preset-btn.active {
+      background: #F7F5F0;
+      color: var(--card-dark);
+      border-color: #F7F5F0;
+    }
+
+    .preset-hint {
+      margin: 0 0 10px;
+      font-size: 10px;
+      line-height: 1.4;
+      font-weight: 600;
+      color: #E8C589;
+    }
+
+    .preset-hint:empty {
+      display: none;
+    }
+
+    .check-item.check-fail {
+      border-color: #C48A47;
+      background: #3B3020;
+    }
+
+    .check-flag {
+      margin-left: auto;
+      flex: 0 0 auto;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 197, 137, 0.35);
+      background: rgba(196, 138, 71, 0.25);
+      color: #F3D9A4;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .chip-btn.fix-target {
+      border-color: #E8C589;
+      color: #F3D9A4;
+      box-shadow: 0 0 0 2px rgba(232, 197, 137, 0.25);
+    }
+
+    .receipt-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .receipt-note {
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: #E8C589;
+    }
+
+    .receipt-note:empty {
+      display: none;
+    }
+
+    .receipt-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .copy-status {
+      font-size: 10px;
+      font-weight: 700;
+      color: #9ED3B3;
+    }
+
+    .copy-status.copy-error {
+      color: #F3D9A4;
+    }
+
+    .copy-status:empty {
+      display: none;
+    }
+
+    body[data-audience="calm"] .preset-btn {
+      min-height: 44px;
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+
+    body[data-audience="calm"] .preset-hint,
+    body[data-audience="calm"] .receipt-note,
+    body[data-audience="calm"] .copy-status {
+      font-size: 13px;
+    }
+
+    body[data-audience="calm"] .guide-strip {
+      font-size: 14px;
+      padding: 10px 12px 10px 16px;
+    }
+
+    body[data-audience="calm"] .guide-dismiss {
+      min-height: 44px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      .preset-btn {
+        transition: none;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       #svg-stage * {
         animation: none !important;
@@ -1012,9 +1255,21 @@
       <button class="btn" id="btn-contract" onclick="toggleContract()">Contract View</button>
       <button class="btn" id="btn-appview" onclick="toggleAppView()">App View</button>
       <button class="btn" onclick="openInstallModal()">Install on iPad</button>
-      <button class="btn" onclick="resetAll()">Reset</button>
+      <button class="btn" onclick="handleReset()">Reset</button>
     </div>
   </header>
+
+  <div class="guide-strip" id="guide-strip" role="region" aria-label="Quick start guide">
+    <div class="guide-steps">
+      <span class="guide-kicker">Quick start</span>
+      <span class="guide-step"><strong>1</strong> Pick node</span>
+      <span class="guide-arrow" aria-hidden="true">→</span>
+      <span class="guide-step"><strong>2</strong> Tune sun/dew</span>
+      <span class="guide-arrow" aria-hidden="true">→</span>
+      <span class="guide-step"><strong>3</strong> Pass 4/4 &amp; tap gate</span>
+    </div>
+    <button type="button" class="btn guide-dismiss" id="guide-dismiss" onclick="dismissGuide()">Dismiss</button>
+  </div>
 
   <main class="studio-grid">
     <!-- Column 1: Sensory Building Blocks -->
@@ -1059,10 +1314,24 @@
 
       <div class="verify-box">
         <h3>EDUIT 4-Point Verification</h3>
+        <div class="preset-bar" id="preset-bar" role="group" aria-label="Failure-mode presets">
+          <span class="preset-label">Presets</span>
+          <button type="button" class="preset-btn" data-preset="high-wind" onclick="applyPreset('high-wind')">High-Wind Cantilever</button>
+          <button type="button" class="preset-btn" data-preset="slope-mismatch" onclick="applyPreset('slope-mismatch')">Slope Mismatch</button>
+          <button type="button" class="preset-btn" data-preset="balanced" onclick="applyPreset('balanced')">Balanced Spec</button>
+        </div>
+        <div class="preset-hint" id="preset-hint" aria-live="polite"></div>
         <div class="check-list" id="check-list"></div>
         <div class="verify-footer">
-          <div class="receipt-text" id="receipt-out">Complete all 4 checks to stamp receipt.</div>
-          <button class="btn primary" id="btn-verify" disabled onclick="stampReceipt()">Verify &amp; Record</button>
+          <div class="receipt-block">
+            <div class="receipt-text" id="receipt-out">Complete all 4 checks to stamp receipt.</div>
+            <div class="receipt-note" id="receipt-note" aria-live="polite"></div>
+          </div>
+          <div class="receipt-actions">
+            <button class="btn" id="btn-copy-receipt" type="button" disabled onclick="copyReceiptJSON()">Copy Receipt JSON</button>
+            <button class="btn primary" id="btn-verify" disabled onclick="stampReceipt()">Verify &amp; Record</button>
+            <span class="copy-status" id="copy-status" role="status" aria-live="polite"></span>
+          </div>
         </div>
       </div>
     </section>
@@ -1189,6 +1458,49 @@
       receipt: null
     };
 
+    const PRESETS = {
+      "high-wind": {
+        label: "High-Wind Cantilever",
+        mode: "arch",
+        selections: { n1: 0, n2: 1, n3: 0 },
+        sunAngle: 50,
+        dew: DEW_DEFAULT,
+        checks: [true, true, true, false],
+        failIndex: 3,
+        fixNode: "n1",
+        fixOption: 1
+      },
+      "slope-mismatch": {
+        label: "Slope Mismatch",
+        mode: "arch",
+        selections: { n1: 1, n2: 0, n3: 1 },
+        sunAngle: 24,
+        dew: DEW_DEFAULT,
+        checks: [false, true, true, true],
+        failIndex: 0,
+        fixNode: "n3",
+        fixOption: 0
+      },
+      "balanced": {
+        label: "Balanced Spec",
+        mode: "arch",
+        selections: { n1: 0, n2: 0, n3: 0 },
+        sunAngle: 14,
+        dew: DEW_DEFAULT,
+        checks: [true, true, true, true],
+        failIndex: -1,
+        fixNode: "",
+        fixOption: -1
+      }
+    };
+
+    let activePreset = null;
+    let receiptInvalidationNote = "";
+    let receiptInvalidated = false;
+    let lastStampedSnapshot = null;
+    let lastCopyReceipt = "";
+    let copyStatusTimer = null;
+
     function fnv1a(str) {
       let h = 2166136261;
       for (let i = 0; i < str.length; i++) {
@@ -1203,6 +1515,8 @@
       state.selections = { n1: 0, n2: 0, n3: 0 };
       state.checks = [false, false, false, false];
       state.receipt = null;
+      activePreset = null;
+      clearReceiptInvalidation();
       document.getElementById("btn-mode-arch").classList.toggle("active", m === "arch");
       document.getElementById("btn-mode-hab").classList.toggle("active", m === "habitat");
       render();
@@ -1234,27 +1548,116 @@
    render();
  }
 
+ function handleReset() {
+   activePreset = null;
+   clearReceiptInvalidation();
+   resetAll();
+ }
+
+ function dismissGuide() {
+   const strip = document.getElementById("guide-strip");
+   if (strip) strip.classList.add("dismissed");
+   try { localStorage.setItem("eduit_guide_dismissed", "1"); } catch (err) {}
+ }
+
+ function captureStampSnapshot() {
+   return {
+     mode: state.mode,
+     selections: { n1: state.selections.n1, n2: state.selections.n2, n3: state.selections.n3 },
+     sunAngle: state.sunAngle,
+     dew: state.dew,
+     checks: state.checks.slice()
+   };
+ }
+
+ function computeReceiptDiffNote() {
+   if (!lastStampedSnapshot) return "";
+   const s = lastStampedSnapshot;
+   const parts = [];
+   if (state.sunAngle !== s.sunAngle) parts.push(`sunAngle ${s.sunAngle}° → ${state.sunAngle}°`);
+   if (state.dew !== s.dew) parts.push(`dew ${s.dew}% → ${state.dew}%`);
+   const checkChanges = [];
+   for (let i = 0; i < 4; i++) {
+     const before = !!(s.checks && s.checks[i]);
+     const now = !!state.checks[i];
+     if (before !== now) checkChanges.push(`check ${i + 1} ${now ? "re-checked" : "unchecked"}`);
+   }
+   if (checkChanges.length) parts.push(checkChanges.join(", "));
+   if (state.mode !== s.mode) parts.push(`mode ${s.mode} → ${state.mode}`);
+   const sel = s.selections || {};
+   if (state.selections.n1 !== sel.n1 || state.selections.n2 !== sel.n2 || state.selections.n3 !== sel.n3) {
+     parts.push("node selection changed");
+   }
+   return parts.length ? "Changed since stamp: " + parts.join("; ") : "";
+ }
+
+ function noteReceiptInvalidation(hadReceipt) {
+   if (!hadReceipt && !receiptInvalidated) {
+     receiptInvalidationNote = "";
+     return;
+   }
+   receiptInvalidated = true;
+   receiptInvalidationNote = computeReceiptDiffNote();
+ }
+
+ function clearReceiptInvalidation() {
+   receiptInvalidated = false;
+   receiptInvalidationNote = "";
+ }
+
+ function applyPreset(id) {
+   const preset = PRESETS[id];
+   if (!preset) return;
+   if (state.mode !== preset.mode) {
+     state.mode = preset.mode;
+     const archBtn = document.getElementById("btn-mode-arch");
+     const habBtn = document.getElementById("btn-mode-hab");
+     if (archBtn) archBtn.classList.toggle("active", preset.mode === "arch");
+     if (habBtn) habBtn.classList.toggle("active", preset.mode === "habitat");
+   }
+   state.selections = { n1: preset.selections.n1, n2: preset.selections.n2, n3: preset.selections.n3 };
+   state.sunAngle = preset.sunAngle;
+   state.dew = typeof preset.dew === "number" ? preset.dew : state.dew;
+   state.checks = preset.checks.slice();
+   state.receipt = null;
+   activePreset = id;
+   clearReceiptInvalidation();
+   render();
+ }
+
  function selectOpt(nodeId, idx) {
+   const hadReceipt = !!state.receipt;
    state.selections[nodeId] = idx;
    state.receipt = null;
+   const preset = activePreset && PRESETS[activePreset] ? PRESETS[activePreset] : null;
+   if (preset && preset.fixNode === nodeId && preset.failIndex >= 0) {
+     state.checks[preset.failIndex] = idx === preset.fixOption;
+   }
+   noteReceiptInvalidation(hadReceipt);
    render();
  }
 
  function toggleCheck(idx) {
+   const hadReceipt = !!state.receipt;
    state.checks[idx] = !state.checks[idx];
    state.receipt = null;
+   noteReceiptInvalidation(hadReceipt);
    render();
  }
 
  function updateSun(val) {
+   const hadReceipt = !!state.receipt;
    state.sunAngle = Number(val);
    state.receipt = null;
+   noteReceiptInvalidation(hadReceipt);
    render();
  }
 
  function updateDew(val) {
+   const hadReceipt = !!state.receipt;
    state.dew = Math.max(0, Math.min(100, Number(val) || 0));
    state.receipt = null;
+   noteReceiptInvalidation(hadReceipt);
    render();
  }
 
@@ -1292,6 +1695,78 @@
      stampReceipt();
    }
    focusVerifyButton();
+ }
+
+ function getReceiptPayload() {
+   if (!state.receipt) return null;
+   const cfg = DATA[state.mode];
+   const receiptText = String(state.receipt);
+   const hashMatch = receiptText.match(/VERIFIED\s+([0-9A-F]{8})/);
+   const timeMatch = receiptText.match(/•\s*(.+)$/);
+   return {
+     audience: getAudience(),
+     mode: state.mode,
+     selections: {
+       n1: cfg.nodes[0].options[state.selections.n1].id,
+       n2: cfg.nodes[1].options[state.selections.n2].id,
+       n3: cfg.nodes[2].options[state.selections.n3].id
+     },
+     sunAngle: state.sunAngle,
+     dew: state.dew,
+     hash: hashMatch ? hashMatch[1] : "",
+     timestamp: timeMatch ? timeMatch[1].trim() : ""
+   };
+ }
+
+ function fallbackCopyText(text) {
+   try {
+     const ta = document.createElement("textarea");
+     ta.value = text;
+     ta.setAttribute("readonly", "");
+     ta.style.position = "fixed";
+     ta.style.top = "-1000px";
+     ta.style.opacity = "0";
+     document.body.appendChild(ta);
+     ta.select();
+     const ok = document.execCommand("copy");
+     document.body.removeChild(ta);
+     return ok;
+   } catch (err) {
+     return false;
+   }
+ }
+
+ function showCopyStatus(message, ok) {
+   const el = document.getElementById("copy-status");
+   if (!el) return;
+   el.textContent = message;
+   el.className = "copy-status" + (ok ? "" : " copy-error");
+   if (copyStatusTimer !== null) clearTimeout(copyStatusTimer);
+   copyStatusTimer = setTimeout(function () {
+     el.textContent = "";
+     el.className = "copy-status";
+     copyStatusTimer = null;
+   }, 2600);
+ }
+
+ function copyReceiptJSON() {
+   const payload = getReceiptPayload();
+   if (!payload) return;
+   const text = JSON.stringify(payload);
+   const onCopied = function () { showCopyStatus("Copied receipt JSON", true); };
+   const fallback = function () {
+     if (fallbackCopyText(text)) onCopied();
+     else showCopyStatus("Copy unavailable", false);
+   };
+   try {
+     if (navigator.clipboard && navigator.clipboard.writeText) {
+       navigator.clipboard.writeText(text).then(onCopied).catch(fallback);
+     } else {
+       fallback();
+     }
+   } catch (err) {
+     fallback();
+   }
  }
 
  function stampReceipt() {
@@ -1540,6 +2015,16 @@
    document.getElementById("app-title").textContent = cfg.title;
    document.getElementById("app-subtitle").textContent = cfg.subtitle;
 
+   if (state.receipt) {
+     lastStampedSnapshot = captureStampSnapshot();
+     receiptInvalidated = false;
+     receiptInvalidationNote = "";
+   }
+   const presetCfg = activePreset && PRESETS[activePreset] && PRESETS[activePreset].mode === state.mode
+     ? PRESETS[activePreset]
+     : null;
+   const presetFailed = !!(presetCfg && presetCfg.failIndex >= 0 && !state.checks[presetCfg.failIndex]);
+
    const blocksEl = document.getElementById("blocks-container");
    blocksEl.innerHTML = cfg.nodes.map(n => `
      <div class="node-card">
@@ -1550,7 +2035,7 @@
        </div>
        <div class="option-row">
          ${n.options.map((o, i) => `
-           <button class="chip-btn ${state.selections[n.id] === i ? "active" : ""}"
+           <button class="chip-btn ${state.selections[n.id] === i ? "active" : ""}${presetFailed && presetCfg.fixNode === n.id && presetCfg.fixOption === i ? " fix-target" : ""}"
              onclick="selectOpt('${n.id}', ${i})">${o.name}</button>
          `).join("")}
        </div>
@@ -1632,7 +2117,7 @@
      <span><strong>${state.mode === "arch" ? "Material" : "Biome"}:</strong> ${n2.name}</span> ·
      <span><strong>Sun:</strong> ${state.sunAngle}°</span> ·
      <span><strong>Dew:</strong> ${state.dew}%</span> ·
-     <span><strong>Status:</strong> Balanced</span>
+     <span><strong>Status:</strong> ${presetFailed ? "Needs fix" : "Balanced"}</span>
    `;
    const atmoTelemetry = document.getElementById("atmo-telemetry");
    if (atmoTelemetry) {
@@ -1659,17 +2144,57 @@
    pill.textContent = `${passed} / 4 Checks Passed`;
    pill.className = "pill " + (passed === 4 ? "status-pass" : "status-warn");
 
-   document.getElementById("check-list").innerHTML = cfg.checks.map((label, i) => `
-     <label class="check-item">
-       <input type="checkbox" ${state.checks[i] ? "checked" : ""} onchange="toggleCheck(${i})" />
-       <span>${label}</span>
-     </label>
-   `).join("");
+   document.getElementById("check-list").innerHTML = cfg.checks.map((label, i) => {
+     const isFail = presetFailed && presetCfg.failIndex === i;
+     return `
+       <label class="check-item${isFail ? " check-fail" : ""}"${isFail ? ' data-check-fail="true"' : ""}>
+         <input type="checkbox" ${state.checks[i] ? "checked" : ""} onchange="toggleCheck(${i})" />
+         <span>${label}</span>
+         ${isFail ? '<span class="check-flag">Fails</span>' : ""}
+       </label>
+     `;
+   }).join("");
+
+   const presetButtons = document.querySelectorAll(".preset-btn");
+   for (let i = 0; i < presetButtons.length; i++) {
+     presetButtons[i].classList.toggle("active", presetButtons[i].getAttribute("data-preset") === activePreset);
+   }
+   const presetHint = document.getElementById("preset-hint");
+   if (presetHint) {
+     if (!presetCfg) {
+       presetHint.textContent = "Presets highlight a failing check and the node fix that restores READY.";
+     } else if (presetCfg.failIndex >= 0 && presetFailed) {
+       const fixNode = cfg.nodes.find(function (n) { return n.id === presetCfg.fixNode; });
+       const fixOpt = fixNode ? fixNode.options[presetCfg.fixOption] : null;
+       const fixText = fixNode && fixOpt ? `Switch ${fixNode.label} to ${fixOpt.name}` : "Adjust the highlighted node";
+       presetHint.textContent = `${presetCfg.label}: Check ${presetCfg.failIndex + 1} fails — ${fixText} to restore READY.`;
+     } else if (presetCfg.failIndex >= 0) {
+       presetHint.textContent = `${presetCfg.label}: check ${presetCfg.failIndex + 1} restored — ${passedCount}/4 checks${passedCount === 4 ? " READY. Tap the gate or Verify & Record to stamp." : "."}`;
+     } else {
+       presetHint.textContent = `${presetCfg.label}: ${passedCount}/4 checks${passedCount === 4 ? " READY. Tap the gate or Verify & Record to stamp." : "."}`;
+     }
+   }
 
    document.getElementById("btn-verify").disabled = passed < 4;
    document.getElementById("receipt-out").textContent = state.receipt
      ? state.receipt
      : "Complete all 4 checks to stamp receipt.";
+   const receiptNoteEl = document.getElementById("receipt-note");
+   if (receiptNoteEl) {
+     receiptNoteEl.textContent = state.receipt ? "" : receiptInvalidationNote;
+   }
+   const copyBtn = document.getElementById("btn-copy-receipt");
+   if (copyBtn) copyBtn.disabled = !state.receipt;
+   const copyStatusEl = document.getElementById("copy-status");
+   if (copyStatusEl && (state.receipt || "") !== lastCopyReceipt) {
+     lastCopyReceipt = state.receipt || "";
+     copyStatusEl.textContent = "";
+     copyStatusEl.className = "copy-status";
+     if (copyStatusTimer !== null) {
+       clearTimeout(copyStatusTimer);
+       copyStatusTimer = null;
+     }
+   }
    renderWeaverWires();
  }
 
@@ -1852,6 +2377,15 @@
    })();
  } catch (err) {
    /* Slice 2 audience/wire observers are progressive enhancement; ignore init failures. */
+ }
+
+ try {
+   if (localStorage.getItem("eduit_guide_dismissed") === "1") {
+     const strip = document.getElementById("guide-strip");
+     if (strip) strip.classList.add("dismissed");
+   }
+ } catch (err) {
+   /* First-run guide dismissal persistence is optional. */
  }
 
  render();
