@@ -543,9 +543,304 @@
       color: var(--text-light);
       border-color: var(--card-dark);
     }
+
+    /* Weaver Node Cards (Slice 2): typed ports + curved bezier wires */
+    .weaver-dag {
+      position: relative;
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px 0 16px;
+    }
+
+    .weaver-wires {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .weaver-wire {
+      fill: none;
+      stroke: var(--port-color, #4E7A9C);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      opacity: 0.95;
+    }
+
+    .weaver-wire-label {
+      display: none;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      fill: var(--port-color, #4E7A9C);
+      paint-order: stroke;
+      stroke: #F7F5F0;
+      stroke-width: 3px;
+      stroke-linejoin: round;
+    }
+
+    .weaver-nodes {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 40px;
+    }
+
+    .weave-node {
+      position: relative;
+      width: 180px;
+      padding: 10px 12px 11px;
+      border-radius: 14px;
+      background: linear-gradient(160deg, #24313D 0%, var(--card-dark) 58%, #1A232C 100%);
+      border: 1.5px solid var(--card-border);
+      box-shadow: 0 6px 16px rgba(31, 41, 51, 0.16);
+      transform: translateX(-10px);
+    }
+
+    .weave-node:nth-child(even) {
+      transform: translateX(10px);
+    }
+
+    .weave-node.gate {
+      background: linear-gradient(160deg, #2C4A3A 0%, #244034 60%, #1E362C 100%);
+      border-color: #3D6E52;
+    }
+
+    .weave-node.gate.warn {
+      background: linear-gradient(160deg, #4F3E28 0%, #44351F 60%, #382B19 100%);
+      border-color: #B38142;
+    }
+
+    .weave-node-head,
+    .weave-node-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-light-muted);
+    }
+
+    .weave-node-head {
+      margin-bottom: 7px;
+    }
+
+    .weave-node-foot {
+      margin-top: 8px;
+      justify-content: flex-end;
+    }
+
+    .weave-node-kind {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #E8C589;
+      font-size: 8px;
+    }
+
+    .weave-port-type {
+      display: none;
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-light-muted);
+      text-transform: none;
+    }
+
+    .weave-node .k {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-light-muted);
+    }
+
+    .weave-node .v {
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--text-light);
+    }
+
+    .weaver-port {
+      position: absolute;
+      left: 50%;
+      width: 13px;
+      height: 13px;
+      margin-left: -6.5px;
+      border-radius: 50%;
+      background: var(--port-color, #4E7A9C);
+      border: 2px solid #F7F5F0;
+      box-shadow: 0 0 0 2px rgba(31, 41, 51, 0.18), 0 2px 5px rgba(31, 41, 51, 0.25);
+      z-index: 3;
+    }
+
+    .weaver-port-in {
+      top: -7px;
+    }
+
+    .weaver-port-out {
+      bottom: -7px;
+    }
+
+    .weaver-port[data-port-type="intent"] { --port-color: #8C9BAA; }
+    .weaver-port[data-port-type="form"] { --port-color: #4E7A9C; }
+    .weaver-port[data-port-type="material"] { --port-color: #C48A47; }
+    .weaver-port[data-port-type="context"] { --port-color: #4E8A7C; }
+    .weaver-port[data-port-type="verdict"] { --port-color: #3D6E52; }
+    .weaver-port[data-port-type="render"] { --port-color: #E8C589; }
+
+    .weaver-wire[data-wire-type="intent"],
+    .weaver-wire-label[data-wire-type="intent"] { --port-color: #8C9BAA; }
+    .weaver-wire[data-wire-type="form"],
+    .weaver-wire-label[data-wire-type="form"] { --port-color: #4E7A9C; }
+    .weaver-wire[data-wire-type="material"],
+    .weaver-wire-label[data-wire-type="material"] { --port-color: #C48A47; }
+    .weaver-wire[data-wire-type="context"],
+    .weaver-wire-label[data-wire-type="context"] { --port-color: #4E8A7C; }
+    .weaver-wire[data-wire-type="verdict"],
+    .weaver-wire-label[data-wire-type="verdict"] { --port-color: #3D6E52; }
+    .weaver-wire[data-wire-type="render"],
+    .weaver-wire-label[data-wire-type="render"] { --port-color: #E8C589; }
+
+    /* Adaptive Audience Modes (Slice 2): progressive disclosure on shared state */
+    .audience-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 999px;
+      background: #E7E3DA;
+      border: 1px solid #D5CFC3;
+      flex-shrink: 0;
+    }
+
+    .audience-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .audience-btn.active {
+      background: var(--card-dark);
+      color: var(--text-light);
+      box-shadow: 0 1px 4px rgba(31, 41, 51, 0.18);
+    }
+
+    /* Calm: hide wires/telemetry, simplify labels, larger tap targets, reduced motion */
+    body[data-audience="calm"] .weaver-wires,
+    body[data-audience="calm"] .weaver-port,
+    body[data-audience="calm"] .weave-port-type,
+    body[data-audience="calm"] .weave-node-kind,
+    body[data-audience="calm"] .node-tag,
+    body[data-audience="calm"] .telemetry-strip,
+    body[data-audience="calm"] .contract-panel,
+    body[data-audience="calm"] .col-sub {
+      display: none !important;
+    }
+
+    body[data-audience="calm"] .weave-node {
+      width: 100%;
+      transform: none;
+      padding: 16px 16px 17px;
+      border-radius: 16px;
+    }
+
+    body[data-audience="calm"] .weaver-nodes {
+      gap: 14px;
+    }
+
+    body[data-audience="calm"] .weave-node .k {
+      font-size: 11px;
+    }
+
+    body[data-audience="calm"] .weave-node .v {
+      font-size: 16px;
+      line-height: 1.3;
+    }
+
+    body[data-audience="calm"] .btn,
+    body[data-audience="calm"] .chip-btn,
+    body[data-audience="calm"] .audience-btn {
+      min-height: 44px;
+      padding: 10px 16px;
+      font-size: 14px;
+    }
+
+    body[data-audience="calm"] .check-item {
+      padding: 13px 12px;
+      min-height: 48px;
+      font-size: 15px;
+    }
+
+    body[data-audience="calm"] .check-item input {
+      width: 22px;
+      height: 22px;
+    }
+
+    body[data-audience="calm"] .weaver-controls {
+      gap: 10px;
+    }
+
+    body[data-audience="calm"] .weaver-controls button {
+      min-width: 44px;
+      height: 40px;
+      font-size: 15px;
+    }
+
+    body[data-audience="calm"] *,
+    body[data-audience="calm"] *::before,
+    body[data-audience="calm"] *::after {
+      transition-duration: 0.001ms !important;
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+    }
+
+    /* Pro: full Weaver canvas, typed bezier wires, telemetry, Contract Inspector */
+    body[data-audience="pro"] .weaver-wire-label {
+      display: block;
+    }
+
+    body[data-audience="pro"] .weave-port-type {
+      display: inline;
+    }
+
+    body[data-audience="pro"] .contract-panel {
+      display: block;
+    }
+
+    body[data-audience="pro"] .weave-node {
+      box-shadow: 0 8px 20px rgba(31, 41, 51, 0.2);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.001ms !important;
+        animation-duration: 0.001ms !important;
+      }
+    }
   </style>
 </head>
-<body>
+<body data-audience="everyday">
 
   <header>
     <div class="brand-block">
@@ -555,6 +850,12 @@
         <span>learn.ericscott.ai / studio</span>
         <span class="pill status-warn" id="check-pill">0 / 4 Checks Passed</span>
       </div>
+    </div>
+
+    <div class="audience-bar" id="audience-bar" role="group" aria-label="Audience mode">
+      <button type="button" class="audience-btn" data-audience-btn="calm" onclick="setAudience('calm')">Calm</button>
+      <button type="button" class="audience-btn active" data-audience-btn="everyday" onclick="setAudience('everyday')">Everyday</button>
+      <button type="button" class="audience-btn" data-audience-btn="pro" onclick="setAudience('pro')">Pro</button>
     </div>
 
     <div class="header-actions">
@@ -587,7 +888,7 @@
           <button type="button" id="weaver-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
         </div>
         <div id="weaver-surface">
-          <div class="dag-stack" id="dag-container"></div>
+          <div class="weaver-dag" id="dag-container"></div>
         </div>
       </div>
     </section>
@@ -812,6 +1113,83 @@
    render();
  }
 
+ function getAudience() {
+   return document.body.getAttribute("data-audience") || "everyday";
+ }
+
+ function setAudience(mode) {
+   if (mode !== "calm" && mode !== "everyday" && mode !== "pro") return;
+   document.body.setAttribute("data-audience", mode);
+   const buttons = document.querySelectorAll(".audience-btn");
+   for (let i = 0; i < buttons.length; i++) {
+     buttons[i].classList.toggle("active", buttons[i].getAttribute("data-audience-btn") === mode);
+   }
+   render();
+   scheduleWeaverWires();
+ }
+
+ let weaverWireRaf = null;
+
+ function scheduleWeaverWires() {
+   if (weaverWireRaf !== null) cancelAnimationFrame(weaverWireRaf);
+   weaverWireRaf = requestAnimationFrame(function () {
+     weaverWireRaf = null;
+     renderWeaverWires();
+   });
+ }
+
+ function renderWeaverWires() {
+   try {
+     const dag = document.getElementById("dag-container");
+     const svg = document.getElementById("weaver-wires");
+     if (!dag || !svg) return;
+     const nodes = Array.from(dag.querySelectorAll(".weave-node"));
+     if (nodes.length < 2) {
+       svg.innerHTML = "";
+       return;
+     }
+     const surface = document.getElementById("weaver-surface");
+     const surfaceRect = surface ? surface.getBoundingClientRect() : null;
+     const scale = surface && surfaceRect && surface.offsetWidth
+       ? (surfaceRect.width / surface.offsetWidth) || 1
+       : 1;
+     const dagRect = dag.getBoundingClientRect();
+     const width = Math.max(dag.offsetWidth, 1);
+     const height = Math.max(dag.offsetHeight, 1);
+     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+     svg.setAttribute("preserveAspectRatio", "none");
+
+     let markup = "";
+     for (let i = 0; i < nodes.length - 1; i++) {
+       const outPort = nodes[i].querySelector(".weaver-port-out");
+       const inPort = nodes[i + 1].querySelector(".weaver-port-in");
+       if (!outPort || !inPort) continue;
+       const aRect = nodes[i].getBoundingClientRect();
+       const bRect = nodes[i + 1].getBoundingClientRect();
+       const ax = (aRect.left + aRect.width / 2 - dagRect.left) / scale;
+       const ay = (aRect.bottom - dagRect.top) / scale;
+       const bx = (bRect.left + bRect.width / 2 - dagRect.left) / scale;
+       const by = (bRect.top - dagRect.top) / scale;
+       const type = outPort.getAttribute("data-port-type") || "flow";
+       const dy = Math.max(by - ay, 12);
+       const bend = Math.max(16, dy * 0.55);
+       const d = [
+         "M", ax.toFixed(1), ay.toFixed(1),
+         "C", ax.toFixed(1), (ay + bend).toFixed(1),
+         bx.toFixed(1), (by - bend).toFixed(1),
+         bx.toFixed(1), by.toFixed(1)
+       ].join(" ");
+       markup += `<path class="weaver-wire" data-wire-type="${type}" d="${d}"></path>`;
+       const labelX = ((ax + bx) / 2).toFixed(1);
+       const labelY = ((ay + by) / 2).toFixed(1);
+       markup += `<text class="weaver-wire-label" data-wire-type="${type}" x="${labelX}" y="${labelY}" text-anchor="middle" dominant-baseline="middle">${type}</text>`;
+     }
+     svg.innerHTML = markup;
+   } catch (err) {
+     /* Slice 2 bezier wires are progressive enhancement; ignore layout failures. */
+   }
+ }
+
  function renderStageSVG(cfg) {
    const sunY = 190 - (state.sunAngle * 2.2);
    const isNight = state.sunAngle < 10;
@@ -888,17 +1266,34 @@
    const n2 = cfg.nodes[1].options[state.selections.n2];
    const n3 = cfg.nodes[2].options[state.selections.n3];
    const gateOk = true;
+   const calmMode = getAudience() === "calm";
+   const dagNodes = [
+     { id: "base", kind: calmMode ? "Start" : "SOURCE", label: "Base", value: n1.name, inType: "intent", outType: "form" },
+     { id: "material", kind: calmMode ? "Choice" : "PROCESS", label: calmMode ? (state.mode === "arch" ? "Material" : "Home") : (state.mode === "arch" ? "Material" : "Biome"), value: n2.name, inType: "form", outType: "material" },
+     { id: "site", kind: calmMode ? "Place" : "PROCESS", label: calmMode ? (state.mode === "arch" ? "Location" : "Habitat") : (state.mode === "arch" ? "Site" : "Behavior"), value: n3.name, inType: "material", outType: "context" },
+     { id: "gate", kind: calmMode ? "Check" : "GATE", label: calmMode ? "Safety Check" : "Deterministic Gate", value: calmMode ? (gateOk ? "Passed" : "Review") : (state.mode === "arch" ? "Structural Load Gate" : "Ecosystem Gate"), inType: "context", outType: "verdict", gate: true },
+     { id: "output", kind: calmMode ? "Result" : "OUTPUT", label: "Output", value: calmMode ? "Ready" : "Live 3D View", inType: "verdict", outType: "render" }
+   ];
 
    dagEl.innerHTML = `
-     <div class="dag-node"><div class="k">Base</div><div class="v">${n1.name}</div></div>
-     <div class="connector-wire"><svg viewBox="0 0 24 30"><path d="M12 0 C12 10, 12 20, 12 30" stroke="#4E7A9C" stroke-width="2.5" fill="none"/></svg></div>
-     <div class="dag-node"><div class="k">${state.mode === "arch" ? "Material" : "Biome"}</div><div class="v">${n2.name}</div></div>
-     <div class="connector-wire"><svg viewBox="0 0 24 30"><path d="M12 0 C12 10, 12 20, 12 30" stroke="#C48A47" stroke-width="2.5" fill="none"/></svg></div>
-     <div class="dag-node"><div class="k">${state.mode === "arch" ? "Site" : "Behavior"}</div><div class="v">${n3.name}</div></div>
-     <div class="connector-wire"><svg viewBox="0 0 24 30"><path d="M12 0 C12 10, 12 20, 12 30" stroke="#4E8A7C" stroke-width="2.5" fill="none"/></svg></div>
-     <div class="dag-node gate ${gateOk ? "" : "warn"}"><div class="k">Deterministic Gate</div><div class="v">${state.mode === "arch" ? "Structural Load Gate" : "Ecosystem Gate"}</div></div>
-     <div class="connector-wire"><svg viewBox="0 0 24 30"><path d="M12 0 C12 10, 12 20, 12 30" stroke="#3D6E52" stroke-width="2.5" fill="none"/></svg></div>
-     <div class="dag-node"><div class="k">Output</div><div class="v">Live 3D View</div></div>
+     <svg class="weaver-wires" id="weaver-wires" aria-hidden="true" focusable="false"></svg>
+     <div class="weaver-nodes">
+       ${dagNodes.map(node => `
+         <div class="dag-node weave-node${node.gate ? " gate" : ""}${node.gate && !gateOk ? " warn" : ""}" data-node-id="${node.id}">
+           <span class="weaver-port weaver-port-in" data-port-type="${node.inType}" title="Input: ${node.inType}" aria-label="Input: ${node.inType}"></span>
+           <div class="weave-node-head">
+             <span class="weave-node-kind">${node.kind}</span>
+             <span class="weave-port-type">in · ${node.inType}</span>
+           </div>
+           <div class="k">${node.label}</div>
+           <div class="v">${node.value}</div>
+           <div class="weave-node-foot">
+             <span class="weave-port-type">out · ${node.outType}</span>
+           </div>
+           <span class="weaver-port weaver-port-out" data-port-type="${node.outType}" title="Output: ${node.outType}" aria-label="Output: ${node.outType}"></span>
+         </div>
+       `).join("")}
+     </div>
    `;
 
    document.getElementById("svg-stage").innerHTML = renderStageSVG(cfg);
@@ -933,6 +1328,7 @@
    document.getElementById("receipt-out").textContent = state.receipt
      ? state.receipt
      : "Complete all 4 checks to stamp receipt.";
+   renderWeaverWires();
  }
 
  try {
@@ -1093,6 +1489,27 @@
    })();
  } catch (err) {
    /* Slice 1 pan/zoom is progressive enhancement; ignore init failures. */
+ }
+
+ try {
+   (function initWeaverAudienceAndWires() {
+     const dag = document.getElementById("dag-container");
+     if (!dag) return;
+     const buttons = document.querySelectorAll(".audience-btn");
+     for (let i = 0; i < buttons.length; i++) {
+       buttons[i].classList.toggle("active", buttons[i].getAttribute("data-audience-btn") === getAudience());
+     }
+     if (window.ResizeObserver) {
+       const observer = new ResizeObserver(function () { scheduleWeaverWires(); });
+       observer.observe(dag);
+     }
+     window.addEventListener("resize", scheduleWeaverWires);
+     if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+       document.fonts.ready.then(function () { scheduleWeaverWires(); });
+     }
+   })();
+ } catch (err) {
+   /* Slice 2 audience/wire observers are progressive enhancement; ignore init failures. */
  }
 
  render();
