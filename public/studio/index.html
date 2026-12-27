@@ -2730,6 +2730,137 @@
       font-weight: 600;
       color: #51606D;
     }
+    /* Slice 12: Decision Proof Card, 2-Minute Challenges, Coach line and Kiosk / Focus View */
+    .proof-card {
+      margin-top: 8px;
+      padding: 9px 10px;
+      border-radius: 14px;
+      border: 1px solid #DDE5EC;
+      background: rgba(255,255,255,0.86);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-family: var(--font-sans);
+    }
+    .proof-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .proof-title { font-family: var(--font-mono); font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #7A8794; }
+    .proof-status {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #EEF2F6;
+      border: 1px solid #DDE5EC;
+      color: #51606D;
+      white-space: nowrap;
+    }
+    .proof-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; }
+    .proof-cell { display: flex; flex-direction: column; gap: 1px; padding: 6px 8px; border-radius: 10px; background: #F6F8FA; border: 1px solid #E5EBF0; min-width: 0; }
+    .proof-cell dt { font-family: var(--font-mono); font-size: 8px; font-weight: 700; letter-spacing: 0.1em; color: #7A8794; }
+    .proof-cell dd { margin: 0; font-size: 11.5px; font-weight: 700; color: #1B2731; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .proof-cell dd.proof-hash { font-family: var(--font-mono); letter-spacing: 0.04em; }
+    .proof-drift {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: #FFF4DE;
+      border: 1px solid #F0D9A8;
+      color: #6F4A12;
+      font-size: 11px;
+      font-weight: 650;
+      line-height: 1.35;
+    }
+    .proof-drift[hidden] { display: none; }
+    .proof-drift-k { font-family: var(--font-mono); font-size: 8.5px; font-weight: 700; letter-spacing: 0.12em; color: #A26A16; }
+    .proof-card[data-state="verified"] { border-color: #B9E0C8; background: #F1FAF4; }
+    .proof-card[data-state="verified"] .proof-status { background: #E3F4EA; border-color: #B9E0C8; color: #1E5A3A; }
+    .proof-card[data-state="ready"] { border-color: #CBE1EF; background: #F2F8FC; }
+    .proof-card[data-state="ready"] .proof-status { background: #E3F0FA; border-color: #CBE1EF; color: #1F4A63; }
+    .proof-card[data-state="drift"] { border-color: #F0D9A8; }
+    .proof-card[data-state="drift"] .proof-status { background: #FFF4DE; border-color: #F0D9A8; color: #6F4A12; }
+    .tutor-coach {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: rgba(23,58,53,0.06);
+      border: 1px solid rgba(23,58,53,0.12);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 650;
+      line-height: 1.35;
+      color: #1E3B37;
+    }
+    .tutor-coach-k { flex: 0 0 auto; font-family: var(--font-mono); font-size: 8.5px; font-weight: 700; letter-spacing: 0.12em; color: #2E6A61; padding-top: 1px; }
+    .tutor-coach[data-tone="warn"] { background: #FFF4DE; border-color: #F0D9A8; color: #6F4A12; }
+    .tutor-coach[data-tone="warn"] .tutor-coach-k { color: #A26A16; }
+    .tutor-coach[data-tone="ok"] { background: #E8F6EE; border-color: #BEE3CD; color: #1E5A3A; }
+    .tutor-coach[data-tone="ok"] .tutor-coach-k { color: #1E5A3A; }
+    .challenge-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 9px 10px;
+      border-radius: 16px;
+      background: rgba(255,247,232,0.88);
+      border: 1px solid #F0D9A8;
+      box-shadow: 0 6px 16px rgba(8,20,30,0.06);
+    }
+    .challenge-strip[hidden] { display: none; }
+    .ch-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ch-kicker { font-family: var(--font-mono); font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #A26A16; }
+    .ch-state { font-family: var(--font-mono); font-size: 9px; font-weight: 700; letter-spacing: 0.03em; color: #6F4A12; white-space: nowrap; }
+    .ch-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ch-chip {
+      appearance: none;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid #E6C98D;
+      background: rgba(255,255,255,0.92);
+      color: #5B3D0C;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.1;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+    }
+    .ch-chip:hover { background: #FFFFFF; }
+    .ch-chip:active { transform: scale(0.98); }
+    .ch-chip.active { background: #8A5A12; border-color: #8A5A12; color: #FFFFFF; box-shadow: 0 4px 12px rgba(138,90,18,0.28); }
+    .ch-chip.active[data-cleared="true"] { background: #1E5A3A; border-color: #1E5A3A; box-shadow: 0 4px 12px rgba(30,90,58,0.28); }
+    .ch-goal { font-family: var(--font-sans); font-size: 11.5px; font-weight: 600; line-height: 1.35; color: #6F4A12; }
+    .verify-challenge { margin: 8px 0 2px; }
+    body.kiosk-mode .brand-block,
+    body.kiosk-mode .guide-strip,
+    body.kiosk-mode .telemetry-strip,
+    body.kiosk-mode .contract-panel,
+    body.kiosk-mode .hero-blueprint-bar,
+    body.kiosk-mode .hero-toolbar,
+    body.kiosk-mode .weaver-controls,
+    body.kiosk-mode .atmo-telemetry,
+    body.kiosk-mode .sim-badge,
+    body.kiosk-mode .dock-scenes,
+    body.kiosk-mode .dock-save,
+    body.kiosk-mode .lifelike-hint,
+    body.kiosk-mode #card-biome,
+    body.kiosk-mode #card-creature,
+    body.kiosk-mode #card-lighting,
+    body.kiosk-mode #card-materials,
+    body.kiosk-mode #card-materialize,
+    body.kiosk-mode #card-export { display: none !important; }
+    body.kiosk-mode .header-actions .btn:not(#btn-kiosk) { display: none !important; }
+    #btn-kiosk { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
+    #studio-dock .dock-kiosk { display: inline-flex; align-items: center; justify-content: center; width: 48px; padding: 10px; }
+    .dock-kiosk svg { width: 22px; height: 22px; flex: 0 0 auto; }
+    #studio-dock .dock-kiosk.active { background: #173A35; color: #FFFFFF; border-color: #173A35; }
     @media (max-width: 1280px) {
       .tutor-panel { width: 322px; }
       .builder-strip { gap: 6px 8px; padding: 8px 10px; }
@@ -2758,7 +2889,8 @@
       .weaver-wire,
       .card-port { transition: none !important; }
       .card-port.is-fail { animation: none !important; }
-      .tutor-panel, .tutor-card, .tutor-tab { transition: none !important; }
+      .tutor-panel, .tutor-card, .tutor-tab, .tutor-confirm, .ch-chip, .dock-kiosk, .dock-pill, #btn-kiosk { transition: none !important; }
+      .ch-chip:active, .tutor-card:active, .tutor-confirm:active, .dock-pill:active { transform: none !important; }
       .tutor-avatar .tutor-eye, .tutor-avatar .tutor-spark { animation: none !important; }
     }
   </style>
@@ -2787,6 +2919,7 @@
       <button class="btn" id="btn-load-pack" type="button" aria-expanded="false" aria-controls="pack-menu" onclick="togglePackMenu()">Load Pack</button>
       <button class="btn" id="btn-contract" onclick="toggleContract()">Contract View</button>
       <button class="btn" id="btn-appview" onclick="toggleAppView()">App View</button>
+      <button class="btn" id="btn-kiosk" type="button" aria-pressed="false" onclick="toggleKioskMode()">Focus View</button>
       <button class="btn" onclick="openInstallModal()">Install on iPad</button>
       <button class="btn" onclick="handleReset()">Reset</button>
     </div>
@@ -2945,11 +3078,25 @@
                     <button type="button" class="preset-btn" data-preset="balanced" onclick="applyPreset('balanced')">Balanced Spec</button>
                   </div>
                   <div class="preset-hint" id="preset-hint" aria-live="polite"></div>
+                  <div class="challenge-strip verify-challenge" data-challenge-strip hidden></div>
                   <div class="check-list" id="check-list"></div>
                   <div class="verify-footer">
                     <div class="receipt-block">
                       <div class="receipt-text" id="receipt-out">Complete all 4 checks to stamp receipt.</div>
                       <div class="receipt-note" id="receipt-note" aria-live="polite"></div>
+                      <div class="proof-card" id="proof-card" data-state="empty" aria-label="Decision proof card">
+                        <div class="proof-head">
+                          <span class="proof-title">DECISION PROOF</span>
+                          <span class="proof-status" id="proof-status">UNSTAMPED</span>
+                        </div>
+                        <dl class="proof-grid">
+                          <div class="proof-cell"><dt>PACK</dt><dd id="proof-pack">—</dd></div>
+                          <div class="proof-cell"><dt>FNV-1a STAMP</dt><dd class="proof-hash" id="proof-hash">—</dd></div>
+                          <div class="proof-cell"><dt>TIME</dt><dd id="proof-time">—</dd></div>
+                          <div class="proof-cell"><dt>PASS</dt><dd id="proof-pass">0/4</dd></div>
+                        </dl>
+                        <div class="proof-drift" id="proof-drift" hidden><span class="proof-drift-k">WHY IT BROKE</span><span id="proof-drift-text"></span></div>
+                      </div>
                     </div>
                     <div class="receipt-actions">
                       <button class="btn" id="btn-copy-receipt" type="button" disabled onclick="copyReceiptJSON()">Copy Receipt JSON</button>
@@ -3093,6 +3240,9 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h3l1.4-2h7.2L17 8.5h3v10H4z"/><circle cx="12" cy="13.2" r="3.2"/></svg>
       <span>Save Picture</span>
     </button>
+    <button type="button" class="dock-pill dock-kiosk" id="dock-kiosk" aria-pressed="false" aria-label="Kiosk / Focus View" title="Kiosk / Focus View" onclick="toggleKioskMode()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
   </div>
 
   <!-- HoloTutor Visual Guide Panel (collapsible frosted glass, right edge) -->
@@ -3173,7 +3323,9 @@
         <span class="tutor-media-ratio">16:9</span>
       </div>
       <div class="tutor-caption" id="tutor-caption" role="status" aria-live="polite" data-tone="info">Pick a cutaway card to light up its 3D zone and check.</div>
+      <div class="tutor-coach" id="tutor-coach" data-tone="info"><span class="tutor-coach-k">COACH</span><span id="tutor-coach-text">Tap a cutaway card to light up its 3D zone and check.</span></div>
       <button type="button" class="tutor-confirm" id="tutor-confirm" hidden aria-pressed="false" onclick="tutorConfirmActiveCheck()">Mark this check done</button>
+      <div class="challenge-strip tutor-challenge" data-challenge-strip hidden></div>
       <div class="tutor-cards-head"><span>Cutaway Cards</span><span id="tutor-cards-count">0 / 4 checks</span></div>
       <div class="tutor-cards" id="tutor-cards" role="group" aria-label="Cutaway visual reference cards"></div>
     </div>
@@ -3342,6 +3494,9 @@
     let lastStampedSnapshot = null;
     let lastCopyReceipt = "";
     let copyStatusTimer = null;
+    let kioskMode = false;
+    let activeChallenge = null;
+    let challengeSig = "";
 
     /* Slice 6: sample modular verification pack as clean JSON data.
        Registered on DATA at runtime so the built-in DATA literal stays untouched. */
@@ -3602,6 +3757,8 @@
 
  function handleReset() {
    activePreset = null;
+   activeChallenge = null;
+   challengeSig = "";
    clearReceiptInvalidation();
    resetAll();
  }
@@ -4013,17 +4170,44 @@
    const parts = [];
    if (state.sunAngle !== s.sunAngle) parts.push(`sunAngle ${s.sunAngle}° → ${state.sunAngle}°`);
    if (state.dew !== s.dew) parts.push(`dew ${s.dew}% → ${state.dew}%`);
-   const checkChanges = [];
+   const uncheckedNums = [];
+   const recheckedNums = [];
    for (let i = 0; i < 4; i++) {
      const before = !!(s.checks && s.checks[i]);
      const now = !!state.checks[i];
-     if (before !== now) checkChanges.push(`check ${i + 1} ${now ? "re-checked" : "unchecked"}`);
+     if (before !== now) {
+       if (now) recheckedNums.push(i + 1);
+       else uncheckedNums.push(i + 1);
+     }
    }
-   if (checkChanges.length) parts.push(checkChanges.join(", "));
+   if (uncheckedNums.length === 4) parts.push("all 4 checks unchecked");
+   else if (recheckedNums.length === 4) parts.push("all 4 checks re-checked");
+   else {
+     if (uncheckedNums.length === 1) parts.push(`check ${uncheckedNums[0]} unchecked`);
+     else if (uncheckedNums.length > 1) parts.push(`checks ${uncheckedNums.join(", ")} unchecked`);
+     if (recheckedNums.length === 1) parts.push(`check ${recheckedNums[0]} re-checked`);
+     else if (recheckedNums.length > 1) parts.push(`checks ${recheckedNums.join(", ")} re-checked`);
+   }
    if (state.mode !== s.mode) parts.push(`mode ${s.mode} → ${state.mode}`);
    const sel = s.selections || {};
    if (state.selections.n1 !== sel.n1 || state.selections.n2 !== sel.n2 || state.selections.n3 !== sel.n3) {
-     parts.push("node selection changed");
+     const snapCfg = DATA[s.mode];
+     const nodeKeys = ["n1", "n2", "n3"];
+     let named = 0;
+     if (state.mode === s.mode && snapCfg && snapCfg.nodes) {
+       for (let ni = 0; ni < nodeKeys.length; ni++) {
+         const key = nodeKeys[ni];
+         if (state.selections[key] === sel[key]) continue;
+         const node = snapCfg.nodes[ni];
+         const oldOpt = node && node.options ? node.options[sel[key]] : null;
+         const newOpt = node && node.options ? node.options[state.selections[key]] : null;
+         if (oldOpt && newOpt) {
+           parts.push(`${node.label}: ${oldOpt.name} → ${newOpt.name}`);
+           named += 1;
+         }
+       }
+     }
+     if (!named) parts.push("node selection changed");
    }
    return parts.length ? "Changed since stamp: " + parts.join("; ") : "";
  }
@@ -4127,24 +4311,91 @@ function focusVerifyButton() {
    focusVerifyButton();
  }
 
+ /* Slice 12: single source of truth for the Decision Proof Card and tutor bridge. */
+ function computeProofModel() {
+   const cfg = DATA[state.mode] || {};
+   const passedCount = state.checks.filter(Boolean).length;
+   const allChecksPassed = passedCount === 4;
+   const stampedMatch = state.receipt ? String(state.receipt).match(/VERIFIED\s+([0-9A-F]{8})/) : null;
+   const stampedHash = stampedMatch ? stampedMatch[1] : null;
+   let gateHash = "";
+   try { gateHash = computeGateHash(); } catch (err) { gateHash = ""; }
+   const gateVerified = allChecksPassed && !!(stampedHash && stampedHash === gateHash);
+   const drift = !state.receipt && receiptInvalidated && !!receiptInvalidationNote;
+   const status = state.receipt
+     ? (gateVerified ? "verified" : "stamped")
+     : (drift ? "drift" : (allChecksPassed ? "ready" : "empty"));
+   const timeMatch = state.receipt ? String(state.receipt).match(/•\s*(.+)$/) : null;
+   const driftText = drift ? receiptInvalidationNote.replace(/^Changed since stamp:\s*/, "") : "";
+   let packName = cfg.packLabel || "";
+   if (!packName) {
+     try {
+       const tm = TUTOR_MODULES[state.mode];
+       packName = tm && tm.label ? tm.label : String(cfg.title || "").replace(/^EDUIT\s*•\s*/, "");
+     } catch (err) {
+       packName = String(cfg.title || "").replace(/^EDUIT\s*•\s*/, "");
+     }
+   }
+   return {
+     status: status,
+     pack: packName,
+     hash: state.receipt ? (stampedHash || "") : ((allChecksPassed && !drift) ? gateHash : ""),
+     stampedHash: stampedHash || "",
+     gateHash: gateHash,
+     gateVerified: gateVerified,
+     allChecksPassed: allChecksPassed,
+     passedCount: passedCount,
+     passText: state.receipt ? "4/4 PASS" : passedCount + "/4",
+     time: timeMatch ? timeMatch[1].trim() : "",
+     drift: drift,
+     driftText: driftText
+   };
+ }
+
  function getReceiptPayload() {
    if (!state.receipt) return null;
    const cfg = DATA[state.mode];
    const receiptText = String(state.receipt);
    const hashMatch = receiptText.match(/VERIFIED\s+([0-9A-F]{8})/);
    const timeMatch = receiptText.match(/•\s*(.+)$/);
+   const proof = computeProofModel();
+   const sel1 = cfg.nodes[0].options[state.selections.n1];
+   const sel2 = cfg.nodes[1].options[state.selections.n2];
+   const sel3 = cfg.nodes[2].options[state.selections.n3];
+   const activeCh = getActiveChallenge();
    return {
+     version: 1,
      audience: getAudience(),
      mode: state.mode,
+     packLabel: proof.pack,
      selections: {
-       n1: cfg.nodes[0].options[state.selections.n1].id,
-       n2: cfg.nodes[1].options[state.selections.n2].id,
-       n3: cfg.nodes[2].options[state.selections.n3].id
+       n1: sel1.id,
+       n2: sel2.id,
+       n3: sel3.id
      },
+     selectionNames: {
+       n1: sel1.name,
+       n2: sel2.name,
+       n3: sel3.name
+     },
+     checks: state.checks.slice(),
+     passCount: state.checks.filter(Boolean).length,
      sunAngle: state.sunAngle,
      dew: state.dew,
      hash: hashMatch ? hashMatch[1] : "",
-     timestamp: timeMatch ? timeMatch[1].trim() : ""
+     timestamp: timeMatch ? timeMatch[1].trim() : "",
+     receipt: receiptText,
+     proof: {
+       status: proof.status,
+       pack: proof.pack,
+       stamp: hashMatch ? hashMatch[1] : "",
+       timestamp: timeMatch ? timeMatch[1].trim() : "",
+       passCount: proof.passText,
+       drift: proof.driftText || ""
+     },
+     challenge: activeCh ? { id: activeCh.id, label: activeCh.label, goal: activeCh.goal } : null,
+     kiosk: !!kioskMode,
+     offline: true
    };
  }
 
@@ -5223,6 +5474,239 @@ function hexToRgb(hex) {
    activeCheck: -1
  };
 
+ /* Slice 12: live-state tutor bridge for external WebRTC avatars (Simli / HeyGen LiveAvatar LITE).
+    Offline-safe: a plain window object kept in sync on every render, plus an "eduit-tutor-state" event. */
+ window.__EDUIT_TUTOR_STATE__ = {
+   version: 1,
+   revision: 0,
+   offline: true,
+   ready: false
+ };
+
+ /* Slice 12: 2-minute micro-challenges, two per HoloTutor domain pack.
+    Each scenario configures the pack's nodes, sun and dew, resets the 4 checks and asks for a fresh stamped receipt. */
+ const TUTOR_CHALLENGES = {
+   waterfront: [
+     {
+       id: "wf-storm",
+       label: "Storm Surge Check",
+       goal: "Rig the dock for a 1.1 m tidal surge — reach 4/4 and stamp a fresh receipt.",
+       n1: 1, n2: 1, n3: 1, sun: 20, dew: 62
+     },
+     {
+       id: "wf-night",
+       label: "Night Mooring",
+       goal: "Moor the floating dock after sundown — reach 4/4 and stamp a fresh receipt.",
+       n1: 0, n2: 0, n3: 0, sun: 46, dew: 70
+     }
+   ],
+   siteplan: [
+     {
+       id: "sp-low-sun",
+       label: "Low Sun Overhang",
+       goal: "Low 12° winter sun — pick glazing and overhang that still gain heat, then reach 4/4 and stamp.",
+       n1: 0, n2: 1, n3: 0, sun: 12, dew: 55
+     },
+     {
+       id: "sp-summer-noon",
+       label: "Summer Noon Shade",
+       goal: "Tame a 58° summer noon — shade the glazing, reach 4/4 and stamp a fresh receipt.",
+       n1: 0, n2: 0, n3: 1, sun: 58, dew: 15
+     }
+   ],
+   septic: [
+     {
+       id: "se-high-water",
+       label: "High Water Table",
+       goal: "Shallow water table at 80% dew — raise the leach field, reach 4/4 and stamp a fresh receipt.",
+       n1: 0, n2: 0, n3: 1, sun: 18, dew: 80
+     },
+     {
+       id: "se-high-flow",
+       label: "High-Flow Rental",
+       goal: "Size the system for a full rental load — upgrade tank and D-box, reach 4/4 and stamp.",
+       n1: 1, n2: 1, n3: 0, sun: 30, dew: 40
+     }
+   ]
+ };
+
+ function getActiveChallenge() {
+   if (!activeChallenge) return null;
+   if (activeChallenge.pack !== state.mode) return null;
+   const list = TUTOR_CHALLENGES[state.mode] || [];
+   for (let i = 0; i < list.length; i++) {
+     if (list[i].id === activeChallenge.id) return list[i];
+   }
+   return null;
+ }
+
+ function challengeStripHTML(packKey) {
+   const list = TUTOR_CHALLENGES[packKey] || [];
+   if (!list.length) return "";
+   const active = getActiveChallenge();
+   const passed = state.checks.filter(Boolean).length;
+   const cleared = !!(active && state.receipt && passed === 4);
+   const stateText = cleared ? "Cleared · receipt locked" : (active ? passed + "/4 · stamp to clear" : "Pick a scenario");
+   const stateKey = cleared ? "cleared" : (active ? "active" : "idle");
+   const goal = active ? active.goal : "Tap a scenario, reach 4/4 and stamp a fresh receipt.";
+   const chips = list.map(function (c) {
+     const isActive = !!active && active.id === c.id;
+     return '<button type="button" class="ch-chip' + (isActive ? " active" : "") + '" data-challenge="' + c.id + '" aria-pressed="' + (isActive ? "true" : "false") + '"' +
+       (isActive && cleared ? ' data-cleared="true"' : "") +
+       ' onclick="applyChallenge(\'' + c.id + '\')">' + c.label + '</button>';
+   }).join("");
+   return '<div class="ch-head"><span class="ch-kicker">2-MIN CHALLENGE</span><span class="ch-state" data-ch-state="' + stateKey + '">' + stateText + '</span></div>' +
+     '<div class="ch-chips" role="group" aria-label="Challenge scenarios">' + chips + '</div>' +
+     '<div class="ch-goal" data-ch-goal>' + goal + '</div>';
+ }
+
+ function renderChallengeStrips() {
+   const containers = document.querySelectorAll("[data-challenge-strip]");
+   if (!containers.length) return;
+   const list = TUTOR_CHALLENGES[state.mode] || null;
+   const active = getActiveChallenge();
+   const passed = state.checks.filter(Boolean).length;
+   const sig = [state.mode, active ? active.id : "", passed, state.receipt ? String(state.receipt) : "", receiptInvalidated ? receiptInvalidationNote : ""].join("|");
+   if (sig === challengeSig) return;
+   challengeSig = sig;
+   for (let i = 0; i < containers.length; i++) {
+     const el = containers[i];
+     if (!list) {
+       el.hidden = true;
+       el.innerHTML = "";
+       continue;
+     }
+     el.hidden = false;
+     el.innerHTML = challengeStripHTML(state.mode);
+   }
+ }
+
+ function applyChallenge(id) {
+   const list = TUTOR_CHALLENGES[state.mode] || [];
+   let challenge = null;
+   for (let i = 0; i < list.length; i++) {
+     if (list[i].id === id) { challenge = list[i]; break; }
+   }
+   if (!challenge) return false;
+   if (activeChallenge && activeChallenge.pack === state.mode && activeChallenge.id === id) {
+     activeChallenge = null;
+     render();
+     return true;
+   }
+   const hadReceipt = !!state.receipt;
+   state.selections = { n1: challenge.n1, n2: challenge.n2, n3: challenge.n3 };
+   state.sunAngle = challenge.sun;
+   state.dew = challenge.dew;
+   state.checks = [false, false, false, false];
+   state.receipt = null;
+   activePreset = null;
+   activeChallenge = { pack: state.mode, id: id };
+   noteReceiptInvalidation(hadReceipt);
+   render();
+   try { scheduleWeaverWires(); } catch (err) {}
+   return true;
+ }
+
+ /* Slice 12: Zero-hardware Kiosk / Focus View — hides secondary rails, keeps the hero stage, dock and tutor. */
+ function toggleKioskMode(force) {
+   const next = typeof force === "boolean" ? force : !kioskMode;
+   kioskMode = next;
+   document.body.classList.toggle("kiosk-mode", kioskMode);
+   const btn = document.getElementById("btn-kiosk");
+   if (btn) {
+     btn.setAttribute("aria-pressed", kioskMode ? "true" : "false");
+     btn.textContent = kioskMode ? "Exit Focus" : "Focus View";
+   }
+   const dockBtn = document.getElementById("dock-kiosk");
+   if (dockBtn) {
+     dockBtn.setAttribute("aria-pressed", kioskMode ? "true" : "false");
+     dockBtn.setAttribute("aria-label", kioskMode ? "Exit Kiosk / Focus View" : "Kiosk / Focus View");
+     dockBtn.title = kioskMode ? "Exit Focus View" : "Kiosk / Focus View";
+     dockBtn.classList.toggle("active", kioskMode);
+   }
+   try { positionTutorPanel(); } catch (err) {}
+   try { renderTutor(); } catch (err) {}
+   return kioskMode;
+ }
+
+ function syncTutorBridge(mod, cap) {
+   const bridge = window.__EDUIT_TUTOR_STATE__;
+   if (!bridge) return null;
+   const cfg = DATA[state.mode] || {};
+   let labels = [];
+   try { labels = getActiveCheckLabels(cfg) || []; } catch (err) { labels = []; }
+   const failedChecks = [];
+   for (let i = 0; i < state.checks.length; i++) {
+     if (!state.checks[i]) {
+       failedChecks.push({ index: i, check: i + 1, label: String(labels[i] || "").replace(/^\d+\.\s*/, "") });
+     }
+   }
+   const proof = computeProofModel();
+   const activeCh = getActiveChallenge();
+   const activeCard = getTutorActiveCard();
+   const nodes = cfg.nodes || [];
+   const next = {
+     version: 1,
+     revision: (Number(bridge.revision) || 0) + 1,
+     ready: true,
+     offline: true,
+     pack: state.mode,
+     packLabel: proof.pack,
+     audience: getAudience(),
+     open: !!tutorState.open,
+     checks: state.checks.slice(),
+     passedCount: proof.passedCount,
+     failedChecks: failedChecks,
+     firstFailingCheck: failedChecks.length ? failedChecks[0] : null,
+     sunAngle: state.sunAngle,
+     dew: state.dew,
+     selections: {
+       n1: nodes[0] && nodes[0].options[state.selections.n1] ? nodes[0].options[state.selections.n1].id : "",
+       n2: nodes[1] && nodes[1].options[state.selections.n2] ? nodes[1].options[state.selections.n2].id : "",
+       n3: nodes[2] && nodes[2].options[state.selections.n3] ? nodes[2].options[state.selections.n3].id : ""
+     },
+     receipt: state.receipt || null,
+     receiptValid: !!state.receipt && proof.status === "verified",
+     receiptInvalidated: !state.receipt && receiptInvalidated,
+     receiptDiff: (!state.receipt && receiptInvalidated) ? receiptInvalidationNote : "",
+     proof: {
+       state: proof.status,
+       status: proof.status,
+       pack: proof.pack,
+       stamp: proof.stampedHash,
+       hash: proof.hash,
+       timestamp: proof.time,
+       passCount: proof.passText,
+       drift: proof.driftText
+     },
+     coach: cap && cap.coach ? cap.coach : "",
+     caption: cap && cap.text ? cap.text : "",
+     tone: cap ? cap.tone : "info",
+     mood: cap ? cap.mood : "idle",
+     badge: cap ? cap.badge : "",
+     zone: tutorState.highlightZone || null,
+     activeCard: activeCard ? activeCard.id : null,
+     activeCheck: tutorState.activeCheck,
+     challenge: activeCh ? { id: activeCh.id, label: activeCh.label, goal: activeCh.goal, cleared: proof.status === "verified" } : null,
+     kiosk: !!kioskMode,
+     updatedAt: new Date().toISOString()
+   };
+   const existing = Object.keys(bridge);
+   for (let i = 0; i < existing.length; i++) {
+     if (!Object.prototype.hasOwnProperty.call(next, existing[i])) {
+       try { delete bridge[existing[i]]; } catch (err) {}
+     }
+   }
+   const nextKeys = Object.keys(next);
+   for (let i = 0; i < nextKeys.length; i++) {
+     bridge[nextKeys[i]] = next[nextKeys[i]];
+   }
+   try {
+     window.dispatchEvent(new CustomEvent("eduit-tutor-state", { detail: bridge }));
+   } catch (err) {}
+   return bridge;
+ }
+
  function buildCustomTutorModule() {
    const base = TUTOR_MODULES.custom;
    const cfg = DATA.custom;
@@ -5358,10 +5842,14 @@ function hexToRgb(hex) {
    const labels = getActiveCheckLabels(cfg);
    const passed = state.checks.filter(Boolean).length;
    const active = getTutorActiveCard();
+   let firstOpenIdx = -1;
+   for (let fi = 0; fi < state.checks.length; fi++) { if (!state.checks[fi]) { firstOpenIdx = fi; break; } }
+   const firstOpenLabel = firstOpenIdx >= 0 ? String(labels[firstOpenIdx] || "").replace(/^\d+\.\s*/, "") : "";
    if (active) {
      const done = !!state.checks[active.check];
      return {
        text: (done ? "Check " + (active.check + 1) + " done — " : "Check " + (active.check + 1) + " to do — ") + active.sub + (done ? " Verified in the scene." : " Tap this card's check to confirm."),
+        coach: done ? "Check " + (active.check + 1) + " cleared — pick the next cutaway." : "Check " + (active.check + 1) + ": " + active.sub,
        tone: done ? "ok" : "info",
        mood: done ? "happy" : "think",
        badge: done ? "CHECK " + (active.check + 1) + " · DONE" : "CHECK " + (active.check + 1) + " · FOCUS"
@@ -5372,14 +5860,17 @@ function hexToRgb(hex) {
      const hash = m ? m[1] : "";
      return {
        text: "Receipt stamped" + (hash ? " — " + hash : "") + ". " + mod.intro,
+        coach: hash ? "Proof locked — hash " + hash + ". Inputs are frozen." : "Proof locked — receipt stamped.",
        tone: "ok",
        mood: "proud",
        badge: hash ? "VERIFIED · " + hash : "RECEIPT STAMPED"
      };
    }
    if (receiptInvalidated && receiptInvalidationNote) {
+     const firstDrift = receiptInvalidationNote.replace(/^Changed since stamp:\s*/, "").split(";")[0].trim();
      return {
-       text: receiptInvalidationNote + ". Re-check and stamp the gate to lock a fresh receipt.",
+       text: "Changed since stamp: " + firstDrift + ". Re-check and stamp the gate to lock a fresh receipt.",
+       coach: "Input drifted: " + firstDrift + ". Re-stamp to lock a fresh proof.",
        tone: "warn",
        mood: "alert",
        badge: "RECEIPT CHANGED"
@@ -5391,6 +5882,7 @@ function hexToRgb(hex) {
      const nextLabel = String(labels[nextIdx] || "").replace(/^\d+\.\s*/, "");
      return {
        text: "Check " + (nextIdx + 1) + " still needs a tap: " + nextLabel + ". " + (4 - passed) + " of 4 left.",
+        coach: "Fix Check " + (nextIdx + 1) + " first: " + nextLabel + ".",
        tone: "warn",
        mood: "think",
        badge: "CHECK " + (nextIdx + 1) + " NEEDED"
@@ -5399,12 +5891,19 @@ function hexToRgb(hex) {
    if (passed === 4) {
      return {
        text: "All 4 checks pass — tap the gate node or Verify & Record to stamp the receipt.",
+        coach: "All clear — tap the gate or Verify & Record to stamp.",
        tone: "info",
        mood: "happy",
        badge: "4/4 READY"
      };
    }
-   return { text: mod.intro, tone: "info", mood: "idle", badge: "OFFLINE · HOLOTUTOR" };
+   return {
+     text: mod.intro,
+     coach: firstOpenIdx >= 0 ? "Start with Check " + (firstOpenIdx + 1) + ": " + firstOpenLabel + "." : "Tap a cutaway card to light up its 3D zone and check.",
+     tone: "info",
+     mood: "idle",
+     badge: "OFFLINE · HOLOTUTOR"
+   };
  }
 
  function renderTutor() {
@@ -5439,6 +5938,10 @@ function hexToRgb(hex) {
      if (capEl.textContent !== cap.text) capEl.textContent = cap.text;
      capEl.setAttribute("data-tone", cap.tone);
    }
+   const coachEl = document.getElementById("tutor-coach");
+   const coachTextEl = document.getElementById("tutor-coach-text");
+   if (coachTextEl && cap.coach && coachTextEl.textContent !== cap.coach) coachTextEl.textContent = cap.coach;
+   if (coachEl) coachEl.setAttribute("data-tone", cap.tone);
    const confirmBtn = document.getElementById("tutor-confirm");
    if (confirmBtn) {
      if (active) {
@@ -5457,7 +5960,9 @@ function hexToRgb(hex) {
    if (badge) badge.textContent = cap.badge;
    const countEl = document.getElementById("tutor-cards-count");
    if (countEl) countEl.textContent = state.checks.filter(Boolean).length + " / 4 checks";
+   try { renderChallengeStrips(); } catch (err) {}
    syncTutorStage();
+   try { syncTutorBridge(mod, cap); } catch (err) {}
  }
 
  function tutorSelectCard(cardId) {
@@ -5521,6 +6026,9 @@ function hexToRgb(hex) {
 
  function render() {
    const cfg = DATA[state.mode];
+   if (activeChallenge && activeChallenge.pack !== state.mode) {
+     activeChallenge = null;
+   }
    document.getElementById("app-title").textContent = cfg.title;
    document.getElementById("app-subtitle").textContent = cfg.subtitle;
 
@@ -5764,6 +6272,35 @@ function hexToRgb(hex) {
      receiptNoteEl.textContent = state.receipt ? "" : receiptInvalidationNote;
      receiptNoteEl.title = receiptNoteEl.textContent;
    }
+   try {
+     const proof = computeProofModel();
+     const proofCard = document.getElementById("proof-card");
+     if (proofCard) proofCard.setAttribute("data-state", proof.status);
+     const proofStatus = document.getElementById("proof-status");
+     if (proofStatus) {
+       proofStatus.textContent = proof.status === "verified" ? "VERIFIED"
+         : proof.status === "stamped" ? "STAMPED"
+         : proof.status === "drift" ? "DRIFTED"
+         : proof.status === "ready" ? "READY TO STAMP" : "UNSTAMPED";
+       proofStatus.setAttribute("data-state", proof.status);
+     }
+     const proofPack = document.getElementById("proof-pack");
+     if (proofPack) proofPack.textContent = proof.pack || "—";
+     const proofHash = document.getElementById("proof-hash");
+     if (proofHash) {
+       proofHash.textContent = state.receipt
+         ? (proof.stampedHash || "—")
+         : (proof.hash ? proof.hash + " · PENDING" : "—");
+     }
+     const proofTime = document.getElementById("proof-time");
+     if (proofTime) proofTime.textContent = proof.time || "—";
+     const proofPass = document.getElementById("proof-pass");
+     if (proofPass) proofPass.textContent = proof.passText;
+     const proofDrift = document.getElementById("proof-drift");
+     if (proofDrift) proofDrift.hidden = !proof.drift;
+     const proofDriftText = document.getElementById("proof-drift-text");
+     if (proofDriftText) proofDriftText.textContent = proof.drift ? proof.driftText : "";
+   } catch (err) {}
    const copyBtn = document.getElementById("btn-copy-receipt");
    if (copyBtn) copyBtn.disabled = !state.receipt;
    const copyStatusEl = document.getElementById("copy-status");
