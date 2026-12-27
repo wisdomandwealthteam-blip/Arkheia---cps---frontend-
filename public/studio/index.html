@@ -2384,7 +2384,354 @@
     }
     .lifelike-hint.show { opacity: 1; transform: translate(-50%, 0); }
     body:not([data-audience="calm"]) .lifelike-hint { display: none; }
+
+    /* HoloTutor Visual Guide Panel — collapsible frosted glass on the right edge */
+    .tutor-panel {
+      position: fixed;
+      top: 86px;
+      right: 0;
+      bottom: 112px;
+      z-index: 97;
+      display: flex;
+      flex-direction: column;
+      width: 344px;
+      max-width: calc(100vw - 8px);
+      border-radius: 24px 0 0 24px;
+      background: rgba(250,252,253,0.76);
+      border: 1px solid rgba(255,255,255,0.85);
+      border-right: 0;
+      box-shadow: -18px 24px 60px rgba(5,18,28,0.28), -2px 4px 12px rgba(5,18,28,0.12);
+      backdrop-filter: blur(26px) saturate(1.35);
+      -webkit-backdrop-filter: blur(26px) saturate(1.35);
+      transform: translateX(100%);
+      visibility: hidden;
+      transition: transform 0.36s cubic-bezier(0.22,0.8,0.24,1), visibility 0s linear 0.36s;
+    }
+    body.tutor-open .tutor-panel {
+      transform: translateX(0);
+      visibility: visible;
+      transition: transform 0.36s cubic-bezier(0.22,0.8,0.24,1), visibility 0s linear 0s;
+    }
+    .tutor-tab {
+      position: absolute;
+      left: -52px;
+      top: 22px;
+      width: 52px;
+      min-width: 44px;
+      min-height: 92px;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      appearance: none;
+      border: 1px solid rgba(255,255,255,0.85);
+      border-right: 0;
+      border-radius: 18px 0 0 18px;
+      background: rgba(250,252,253,0.84);
+      box-shadow: -10px 12px 30px rgba(5,18,28,0.24);
+      backdrop-filter: blur(22px) saturate(1.3);
+      -webkit-backdrop-filter: blur(22px) saturate(1.3);
+      color: #173A35;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1;
+      cursor: pointer;
+      visibility: visible;
+      transition: background 0.16s ease, transform 0.14s ease, color 0.16s ease;
+    }
+    .tutor-tab:hover { background: #FFFFFF; }
+    .tutor-tab:active { transform: scale(0.96); }
+    .tutor-tab svg { width: 22px; height: 22px; flex: 0 0 auto; }
+    body.tutor-open .tutor-tab { background: #173A35; color: #FFFFFF; border-color: #173A35; }
+    .tutor-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px 12px 10px 16px;
+      flex: 0 0 auto;
+    }
+    .tutor-kicker {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #7A8794;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tutor-title {
+      font-family: var(--font-sans);
+      font-size: 18px;
+      font-weight: 750;
+      color: #17222B;
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+    .tutor-pack-pill {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(23,58,53,0.09);
+      border: 1px solid rgba(23,58,53,0.12);
+      color: #173A35;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .tutor-head-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+    .tutor-icon-btn {
+      appearance: none;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      border: 1px solid rgba(23,58,53,0.12);
+      background: rgba(255,255,255,0.72);
+      color: #173A35;
+      cursor: pointer;
+      transition: background 0.16s ease, transform 0.12s ease, color 0.16s ease;
+    }
+    .tutor-icon-btn:hover { background: #FFFFFF; }
+    .tutor-icon-btn:active { transform: scale(0.95); }
+    .tutor-icon-btn svg { width: 20px; height: 20px; }
+    .tutor-icon-btn[aria-pressed="true"] { background: #173A35; color: #FFFFFF; border-color: #173A35; }
+    .tutor-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 0 12px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    .tutor-media-slot {
+      --tutor-accent: #7FD8FF;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      flex: 0 0 auto;
+      border-radius: 18px;
+      overflow: hidden;
+      background: radial-gradient(120% 130% at 20% 10%, #27536E 0%, #122736 48%, #081420 100%);
+      border: 1px solid rgba(255,255,255,0.62);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 12px 26px rgba(5,18,28,0.26);
+      transition: box-shadow 0.3s ease;
+    }
+    .tutor-media-slot[data-mood="happy"] { --tutor-accent: #8CF2B4; }
+    .tutor-media-slot[data-mood="think"] { --tutor-accent: #FFD479; }
+    .tutor-media-slot[data-mood="alert"] { --tutor-accent: #FF9C7A; }
+    .tutor-media-slot[data-mood="proud"] { --tutor-accent: #FFE08A; box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 0 0 2px rgba(255,224,138,0.55), 0 14px 30px rgba(5,18,28,0.3); }
+    .tutor-avatar { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .tutor-avatar .tutor-eye { transform-box: fill-box; transform-origin: center; animation: tutorBlink 5.8s infinite; }
+    @keyframes tutorBlink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.12); } }
+    .tutor-avatar .tutor-spark { animation: tutorSpark 3.6s ease-in-out infinite; }
+    .tutor-avatar .tutor-spark.s2 { animation-delay: 1.2s; }
+    .tutor-avatar .tutor-spark.s3 { animation-delay: 2.3s; }
+    @keyframes tutorSpark { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.95; } }
+    .tutor-avatar .tutor-mouth { opacity: 0; transition: opacity 0.28s ease; }
+    .tutor-media-slot[data-mood="idle"] .tutor-mouth-idle { opacity: 1; }
+    .tutor-media-slot[data-mood="happy"] .tutor-mouth-happy { opacity: 1; }
+    .tutor-media-slot[data-mood="think"] .tutor-mouth-think { opacity: 1; }
+    .tutor-media-slot[data-mood="alert"] .tutor-mouth-alert { opacity: 1; }
+    .tutor-media-slot[data-mood="proud"] .tutor-mouth-happy { opacity: 1; }
+    .tutor-media-badge {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(6,16,26,0.58);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #DDEFF7;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      line-height: 1.3;
+      pointer-events: none;
+    }
+    .tutor-media-ratio {
+      position: absolute;
+      right: 10px;
+      bottom: 8px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(6,16,26,0.5);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: #C9E2EE;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      pointer-events: none;
+    }
+    .tutor-caption {
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.74);
+      border: 1px solid rgba(255,255,255,0.92);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.38;
+      color: #26313B;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .tutor-caption[data-tone="warn"] { background: #FFF4DE; border-color: #F0D9A8; color: #6F4A12; }
+    .tutor-caption[data-tone="ok"] { background: #E8F6EE; border-color: #BEE3CD; color: #1E5A3A; }
+    .tutor-caption[data-tone="info"] { background: #EEF6FB; border-color: #CBE1EF; color: #1F4A63; }
+    .tutor-confirm {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 12px;
+      border-radius: 14px;
+      border: 1px solid #173A35;
+      background: #173A35;
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(10,30,26,0.24);
+      transition: transform 0.14s ease, background 0.16s ease;
+    }
+    .tutor-confirm:hover { background: #1E4A43; }
+    .tutor-confirm:active { transform: scale(0.985); }
+    .tutor-confirm[hidden] { display: none; }
+    .tutor-confirm[aria-pressed="true"] { background: #E3F4EA; border-color: #B9E0C8; color: #1E5A3A; box-shadow: none; }
+    @media (min-width: 900px) {
+      body[data-audience="calm"].tutor-reveal-verify #card-verification {
+        display: block !important;
+        left: 14px !important;
+        top: 86px !important;
+        width: 316px !important;
+        z-index: 60;
+      }
+    }
+    .tutor-cards { display: flex; flex-direction: column; gap: 9px; }
+    .tutor-cards-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 2px 0;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #7A8794;
+      text-transform: uppercase;
+    }
+    .tutor-card {
+      appearance: none;
+      width: 100%;
+      min-height: 44px;
+      padding: 8px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.92);
+      background: rgba(255,255,255,0.68);
+      box-shadow: 0 6px 16px rgba(8,20,30,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      color: #1B2731;
+      transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .tutor-card:hover { background: rgba(255,255,255,0.92); transform: translateY(-1px); }
+    .tutor-card:active { transform: scale(0.985); }
+    .tutor-card.active { border-color: #173A35; background: #FFFFFF; box-shadow: 0 0 0 2px #173A35, 0 12px 24px rgba(8,20,30,0.16); }
+    .tutor-card-art { width: 100%; border-radius: 12px; overflow: hidden; background: #0F2433; line-height: 0; }
+    .tutor-card-art svg { width: 100%; height: auto; display: block; }
+    .tutor-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tutor-card-title { font-size: 13.5px; font-weight: 750; line-height: 1.2; }
+    .tutor-card-sub { font-size: 11.5px; font-weight: 550; line-height: 1.32; color: #51606D; }
+    .tutor-card-tag {
+      flex: 0 0 auto;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(23,58,53,0.08);
+      border: 1px solid rgba(23,58,53,0.12);
+      color: #173A35;
+      white-space: nowrap;
+    }
+    .tutor-card[data-state="pass"] .tutor-card-tag { background: #E3F4EA; border-color: #B9E0C8; color: #1E5A3A; }
+    .tutor-card.active .tutor-card-tag { background: #173A35; border-color: #173A35; color: #FFFFFF; }
+    .tutor-card[data-state="pass"].active .tutor-card-tag { background: #1E5A3A; border-color: #1E5A3A; color: #FFFFFF; }
+    .check-item.tutor-check-hit {
+      background: #EFF8F3 !important;
+      border-color: #173A35 !important;
+      box-shadow: inset 0 0 0 1.5px #173A35, 0 4px 12px rgba(23,58,53,0.16);
+    }
+    body.tutor-frame-floating .tutor-media-slot {
+      position: fixed;
+      left: 16px;
+      right: auto;
+      top: auto;
+      bottom: 116px;
+      width: 272px;
+      max-width: calc(100vw - 32px);
+      margin: 0;
+      z-index: 98;
+      box-shadow: 0 24px 60px rgba(5,18,28,0.42), 0 0 0 1px rgba(255,255,255,0.4);
+    }
+    .pack-menu { position: relative; z-index: 120; }
+    body[data-audience="calm"] .pack-menu {
+      position: fixed;
+      top: 64px;
+      left: 14px;
+      right: auto;
+      width: 300px;
+      max-width: calc(100vw - 28px);
+      max-height: calc(100vh - 150px);
+      overflow-y: auto;
+      margin: 0;
+      z-index: 140;
+      background: rgba(250,252,253,0.94);
+      backdrop-filter: blur(20px) saturate(1.3);
+      -webkit-backdrop-filter: blur(20px) saturate(1.3);
+    }
+    body[data-audience="calm"] .pack-menu .pack-import { display: none; }
+    .tutor-empty {
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.6);
+      border: 1px dashed rgba(23,58,53,0.2);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      color: #51606D;
+    }
     @media (max-width: 1280px) {
+      .tutor-panel { width: 322px; }
       .builder-strip { gap: 6px 8px; padding: 8px 10px; }
       .builder-tool { font-size: 14px; padding: 8px 10px; min-height: 48px; gap: 6px; }
       .builder-tool svg { width: 18px; height: 18px; }
@@ -2403,11 +2750,16 @@
       header { padding: 10px 12px; }
       .guide-strip { margin: 8px 12px 0; border-radius: 14px; }
       .pack-menu { margin: 8px 12px 0; }
+      .tutor-panel { top: 72px; width: min(330px, calc(100vw - 8px)); border-radius: 20px 0 0 20px; }
+      .tutor-tab { top: 16px; }
+      body.tutor-frame-floating .tutor-media-slot { width: 220px; bottom: 104px; left: 10px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .weaver-wire,
       .card-port { transition: none !important; }
       .card-port.is-fail { animation: none !important; }
+      .tutor-panel, .tutor-card, .tutor-tab { transition: none !important; }
+      .tutor-avatar .tutor-eye, .tutor-avatar .tutor-spark { animation: none !important; }
     }
   </style>
 </head>
@@ -2449,6 +2801,9 @@
       <button type="button" class="pack-option" data-pack="arch" onclick="switchPack('arch')">Architecture <span>Built-in</span></button>
       <button type="button" class="pack-option" data-pack="habitat" onclick="switchPack('habitat')">Habitat &amp; Creature <span>Built-in</span></button>
       <button type="button" class="pack-option" data-pack="clearcheck" onclick="switchPack('clearcheck')">ARKHEIA DVE / ClearCheck <span>Sample JSON</span></button>
+      <button type="button" class="pack-option" data-pack="waterfront" onclick="switchPack('waterfront')">Waterfront Playground <span>HoloTutor Pack</span></button>
+      <button type="button" class="pack-option" data-pack="siteplan" onclick="switchPack('siteplan')">Architect Site Plan <span>HoloTutor Pack</span></button>
+      <button type="button" class="pack-option" data-pack="septic" onclick="switchPack('septic')">Septic &amp; Civil Layout <span>HoloTutor Pack</span></button>
     </div>
     <div class="pack-import">
       <label class="pack-import-label" for="pack-file">Import JSON pack file</label>
@@ -2740,6 +3095,90 @@
     </button>
   </div>
 
+  <!-- HoloTutor Visual Guide Panel (collapsible frosted glass, right edge) -->
+  <aside class="tutor-panel" id="tutor-panel" aria-label="HoloTutor visual guide">
+    <button type="button" class="tutor-tab" id="tutor-toggle" aria-controls="tutor-panel" aria-expanded="false" aria-label="Open HoloTutor visual guide" onclick="toggleTutorPanel()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5c2.6-1.6 5.2-1.6 8 0 2.8 1.6 5.4 1.6 8 0v13c-2.6 1.6-5.2 1.6-8 0-2.8-1.6-5.4-1.6-8 0z"/><path d="M12 5.5v13"/></svg>
+      <span>Guide</span>
+    </button>
+    <div class="tutor-head">
+      <div class="tutor-head-copy">
+        <div class="tutor-kicker">HOLOTUTOR // TUTOR</div>
+        <div class="tutor-title">Visual Guide</div>
+        <div class="tutor-pack-pill" id="tutor-pack-pill">Architecture</div>
+      </div>
+      <div class="tutor-head-actions">
+        <button type="button" class="tutor-icon-btn" id="tutor-packs-btn" aria-controls="pack-menu" aria-expanded="false" aria-label="Switch domain pack" title="Switch pack" onclick="togglePackMenu()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 20 7.5 12 11.5 4 7.5z"/><path d="M4 12l8 4 8-4"/><path d="M4 16.5l8 4 8-4"/></svg>
+        </button>
+        <button type="button" class="tutor-icon-btn" id="tutor-frame-dock" aria-pressed="false" aria-label="Float tutor frame over the scene" title="Float frame over scene" onclick="toggleTutorFrameDock()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="11" rx="2.4"/><path d="M8.5 19.5h7M12 16v3.5"/></svg>
+        </button>
+        <button type="button" class="tutor-icon-btn tutor-close" id="tutor-close" aria-label="Close visual guide" title="Close" onclick="closeTutorPanel()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="tutor-scroll">
+      <div class="tutor-media-slot" id="tutor-media-slot" data-mood="idle" role="img" aria-label="HoloTutor avatar frame, offline placeholder">
+        <svg class="tutor-avatar" viewBox="0 0 320 180" aria-hidden="true">
+          <defs>
+            <radialGradient id="tutorOrbFill" cx="38%" cy="30%" r="78%">
+              <stop offset="0%" style="stop-color:#F2FDFF;stop-opacity:0.97"/>
+              <stop offset="45%" style="stop-color:#9BDDF4;stop-opacity:0.92"/>
+              <stop offset="100%" style="stop-color:#2C6B8C;stop-opacity:0.94"/>
+            </radialGradient>
+            <linearGradient id="tutorBeamFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" style="stop-color:var(--tutor-accent);stop-opacity:0.04"/>
+              <stop offset="100%" style="stop-color:var(--tutor-accent);stop-opacity:0.32"/>
+            </linearGradient>
+          </defs>
+          <g stroke="#9FD8F2" stroke-opacity="0.07" stroke-width="1">
+            <path d="M0 36h320M0 72h320M0 108h320M0 144h320"/>
+            <path d="M40 0v180M80 0v180M120 0v180M160 0v180M200 0v180M240 0v180M280 0v180"/>
+          </g>
+          <path d="M124 154 L142 98 L178 98 L196 154 Z" fill="url(#tutorBeamFill)"/>
+          <ellipse cx="160" cy="152" rx="58" ry="11" fill="none" stroke="var(--tutor-accent)" stroke-opacity="0.5" stroke-width="1.6"/>
+          <ellipse cx="160" cy="152" rx="34" ry="6" fill="none" stroke="var(--tutor-accent)" stroke-opacity="0.32" stroke-width="1.2"/>
+          <ellipse cx="160" cy="152" rx="24" ry="4.2" fill="var(--tutor-accent)" opacity="0.22"/>
+          <ellipse cx="160" cy="84" rx="78" ry="22" fill="none" stroke="var(--tutor-accent)" stroke-opacity="0.34" stroke-width="1.4" transform="rotate(-8 160 84)"/>
+          <line x1="160" y1="48" x2="160" y2="38" stroke="var(--tutor-accent)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="160" cy="35" r="3.4" fill="var(--tutor-accent)"/>
+          <circle cx="160" cy="82" r="34" fill="url(#tutorOrbFill)" stroke="var(--tutor-accent)" stroke-width="1.8"/>
+          <ellipse cx="147" cy="64" rx="11" ry="5.6" fill="#FFFFFF" opacity="0.5" transform="rotate(-24 147 64)"/>
+          <rect class="tutor-eye" x="147" y="74" width="7.5" height="12" rx="3.75" fill="#0A1B29"/>
+          <rect class="tutor-eye" x="165.5" y="74" width="7.5" height="12" rx="3.75" fill="#0A1B29"/>
+          <circle cx="150" cy="78" r="1.6" fill="#C6F3FF"/>
+          <circle cx="168.5" cy="78" r="1.6" fill="#C6F3FF"/>
+          <circle cx="140.5" cy="92" r="4.2" fill="var(--tutor-accent)" opacity="0.45"/>
+          <circle cx="179.5" cy="92" r="4.2" fill="var(--tutor-accent)" opacity="0.45"/>
+          <g fill="none" stroke="#0A1B29" stroke-width="2.4" stroke-linecap="round">
+            <path class="tutor-mouth tutor-mouth-idle" d="M153 94 Q160 98 167 94"/>
+            <path class="tutor-mouth tutor-mouth-happy" d="M150 91 Q160 101 170 91"/>
+            <path class="tutor-mouth tutor-mouth-alert" d="M152 96 L168 96"/>
+          </g>
+          <circle class="tutor-mouth tutor-mouth-think" cx="160" cy="96" r="3.2" fill="#0A1B29"/>
+          <g fill="#FFFFFF">
+            <circle class="tutor-spark" cx="56" cy="44" r="2.4"/>
+            <circle class="tutor-spark s2" cx="262" cy="36" r="2"/>
+            <circle class="tutor-spark s3" cx="286" cy="112" r="2.6"/>
+            <circle class="tutor-spark s2" cx="40" cy="118" r="1.8"/>
+          </g>
+          <g fill="none" stroke="var(--tutor-accent)" stroke-opacity="0.6" stroke-width="1.4" stroke-linecap="round">
+            <path d="M92 66 q-6 8 0 16"/><path d="M84 62 q-10 12 0 24"/>
+            <path d="M228 66 q6 8 0 16"/><path d="M236 62 q10 12 0 24"/>
+          </g>
+        </svg>
+        <span class="tutor-media-badge" id="tutor-media-badge">OFFLINE · HOLOTUTOR</span>
+        <span class="tutor-media-ratio">16:9</span>
+      </div>
+      <div class="tutor-caption" id="tutor-caption" role="status" aria-live="polite" data-tone="info">Pick a cutaway card to light up its 3D zone and check.</div>
+      <button type="button" class="tutor-confirm" id="tutor-confirm" hidden aria-pressed="false" onclick="tutorConfirmActiveCheck()">Mark this check done</button>
+      <div class="tutor-cards-head"><span>Cutaway Cards</span><span id="tutor-cards-count">0 / 4 checks</span></div>
+      <div class="tutor-cards" id="tutor-cards" role="group" aria-label="Cutaway visual reference cards"></div>
+    </div>
+  </aside>
+
   <!-- iPad Install Modal -->
   <div class="modal-backdrop" id="install-modal" onclick="if(event.target===this) closeInstallModal()">
     <div class="modal">
@@ -2961,6 +3400,157 @@
     }`;
     const SAMPLE_ARKHEIA_PACK = JSON.parse(SAMPLE_ARKHEIA_PACK_JSON);
     DATA.clearcheck = SAMPLE_ARKHEIA_PACK;
+    /* HoloTutor Domain Packs — registered at runtime (like clearcheck) so the protected DATA literal stays untouched.
+       Each pack keeps the exact same node/check schema, so the Weaver canvas, bezier wires and deterministic gate
+       work without any change to the core. */
+    DATA.waterfront = {
+      title: "EDUIT • Waterfront Playground",
+      subtitle: "05 • Dock Balance, Buoyancy & Waterfront Play",
+      packLabel: "Waterfront Playground",
+      version: "1.0",
+      scene: "habitat",
+      dagLabels: { base: "Dock", material: "Flotation", site: "Water & Weather" },
+      nodes: [
+        {
+          id: "n1",
+          tag: "NODE 01: DOCK DECK",
+          label: "Dock Deck",
+          color: "#4E7A9C",
+          bg: "linear-gradient(135deg, #6B4A2F, #A9774A)",
+          options: [
+            { id: "dock-cedar", name: "Floating Cedar Dock", detail: "Warm Cedar Planks • 2.8 m Deck" },
+            { id: "boardwalk-pier", name: "Boardwalk Pier", detail: "Fixed Pilings • High-Tide Clearance" }
+          ]
+        },
+        {
+          id: "n2",
+          tag: "NODE 02: FLOTATION",
+          label: "Flotation",
+          color: "#C48A47",
+          bg: "linear-gradient(135deg, #234E52, #4FD1C5)",
+          options: [
+            { id: "pontoon-float", name: "Buoyant Pontoons", detail: "Twin Sealed Pontoons • 1.2 t Lift" },
+            { id: "sealed-air-cell", name: "Sealed Air Cells", detail: "Foam-Filled Cells • Low Draft" }
+          ]
+        },
+        {
+          id: "n3",
+          tag: "NODE 03: WATER & WEATHER",
+          label: "Water & Weather",
+          color: "#4E8A7C",
+          bg: "linear-gradient(135deg, #1E3A5F, #3F7A9C)",
+          options: [
+            { id: "calm-bay", name: "Calm Bay", detail: "Gentle Ripples • 0.3 m Tide" },
+            { id: "tidal-surge", name: "Tidal Surge", detail: "Spring Tide • 1.1 m Range" }
+          ]
+        }
+      ],
+      checks: [
+        "1. Dock deck stays level through the tide range",
+        "2. Pontoons carry deck, gear and visitors",
+        "3. Pilings and mooring hold against wind and wake",
+        "4. Clear swim buffer and safe ladder entry"
+      ]
+    };
+    DATA.siteplan = {
+      title: "EDUIT • Architect Site Plan",
+      subtitle: "06 • Solar Path, Overhang Shade & Setback",
+      packLabel: "Architect Site Plan",
+      version: "1.0",
+      scene: "arch",
+      dagLabels: { base: "Building Form", material: "Overhang & Glazing", site: "Setback & Orientation" },
+      nodes: [
+        {
+          id: "n1",
+          tag: "NODE 01: BUILDING FORM",
+          label: "Building Form",
+          color: "#4E7A9C",
+          bg: "linear-gradient(135deg, #2C3E50, #4CA1AF)",
+          options: [
+            { id: "cantilever-pavilion", name: "Cantilevered Pavilion", detail: "Deep Roof Plane • South Glazing" },
+            { id: "anchored-aframe", name: "Anchored A-Frame", detail: "Steep Roof • Compact Footprint" }
+          ]
+        },
+        {
+          id: "n2",
+          tag: "NODE 02: OVERHANG & GLAZING",
+          label: "Overhang & Glazing",
+          color: "#C48A47",
+          bg: "linear-gradient(135deg, #6E5239, #A67C52)",
+          options: [
+            { id: "deep-cedar-overhang", name: "Deep Cedar Overhang", detail: "1.4 m Eave • Summer Shade" },
+            { id: "glass-garden-wall", name: "Glass Garden Wall", detail: "Low-E Glazing • Winter Gain" }
+          ]
+        },
+        {
+          id: "n3",
+          tag: "NODE 03: SETBACK & ORIENTATION",
+          label: "Setback & Orientation",
+          color: "#4E8A7C",
+          bg: "linear-gradient(135deg, #234E52, #4FD1C5)",
+          options: [
+            { id: "south-facing-setback", name: "South-Facing Setback", detail: "Front 6 m • Side 3 m • Azimuth 180°" },
+            { id: "east-west-courtyard", name: "East-West Courtyard", detail: "Courtyard Plan • Morning Light" }
+          ]
+        }
+      ],
+      checks: [
+        "1. Solar path clears the roofline all year",
+        "2. Overhang shades summer glazing at noon",
+        "3. Setback meets the front and side lot lines",
+        "4. Winter sun reaches the living space"
+      ]
+    };
+    DATA.septic = {
+      title: "EDUIT • Septic & Civil Layout",
+      subtitle: "07 • Tank → D-Box → Leach Field & Water-Table Buffer",
+      packLabel: "Septic & Civil Layout",
+      version: "1.0",
+      scene: "verification",
+      dagLabels: { base: "Tank", material: "Distribution Box", site: "Leach Field" },
+      nodes: [
+        {
+          id: "n1",
+          tag: "NODE 01: SEPTIC TANK",
+          label: "Septic Tank",
+          color: "#4E7A9C",
+          bg: "linear-gradient(135deg, #3A4A55, #6E8494)",
+          options: [
+            { id: "concrete-tank-1000", name: "1,000 gal Concrete Tank", detail: "Two-Chamber • 10 ft Setback" },
+            { id: "dual-tank-1500", name: "1,500 gal Dual Tank", detail: "Twin Chamber • High Flow" }
+          ]
+        },
+        {
+          id: "n2",
+          tag: "NODE 02: DISTRIBUTION BOX",
+          label: "Distribution Box",
+          color: "#C48A47",
+          bg: "linear-gradient(135deg, #6E5239, #A67C52)",
+          options: [
+            { id: "level-dbox", name: "Level D-Box", detail: "Equal Split • 3 Laterals" },
+            { id: "serial-dbox", name: "Serial D-Box", detail: "Stepped Split • Alternating Dose" }
+          ]
+        },
+        {
+          id: "n3",
+          tag: "NODE 03: LEACH FIELD",
+          label: "Leach Field",
+          color: "#4E8A7C",
+          bg: "linear-gradient(135deg, #2F4F3E, #52796F)",
+          options: [
+            { id: "contour-trenches", name: "Contour Trenches", detail: "3 Trenches • 60 ft Each" },
+            { id: "mound-system", name: "Mound System", detail: "Raised Bed • Shallow Water Table" }
+          ]
+        }
+      ],
+      checks: [
+        "1. Tank sized for daily flow & 10 ft setback",
+        "2. D-box splits effluent evenly to each line",
+        "3. Leach trenches sized to soil percolation",
+        "4. Water-table buffer ≥ 2 ft below trench bottoms"
+      ]
+    };
+    const TUTOR_PACK_KEYS = ["waterfront", "siteplan", "septic"];
     let linkStatusTimer = null;
 
     function fnv1a(str) {
@@ -3049,6 +3639,9 @@
    if (value === "arch" || value === "architecture" || value === "default") return "arch";
    if (value === "habitat" || value === "creature") return "habitat";
    if (value === "clearcheck" || value === "arkheia" || value === "dve" || value === "arkheia-dve" || value === "clearcheck-verification") return "clearcheck";
+   if (value === "waterfront" || value === "waterfront-playground" || value === "playground" || value === "dock") return "waterfront";
+   if (value === "siteplan" || value === "site-plan" || value === "architect-site-plan" || value === "architect") return "siteplan";
+   if (value === "septic" || value === "septic-civil" || value === "septic-civil-layout" || value === "civil") return "septic";
    if (value === "custom" && DATA.custom) return "custom";
    return null;
  }
@@ -3203,18 +3796,27 @@
  function togglePackMenu() {
    const menu = document.getElementById("pack-menu");
    const btn = document.getElementById("btn-load-pack");
+   const tutorBtn = document.getElementById("tutor-packs-btn");
    if (!menu) return;
    const willOpen = menu.hasAttribute("hidden");
    if (willOpen) menu.removeAttribute("hidden");
    else menu.setAttribute("hidden", "");
    if (btn) btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+   if (tutorBtn) tutorBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+   if (willOpen) {
+     try {
+       if (tutorState.open) setTutorOpen(false);
+     } catch (err) {}
+   }
  }
 
  function closePackMenu() {
    const menu = document.getElementById("pack-menu");
    const btn = document.getElementById("btn-load-pack");
+   const tutorBtn = document.getElementById("tutor-packs-btn");
    if (menu) menu.setAttribute("hidden", "");
    if (btn) btn.setAttribute("aria-expanded", "false");
+   if (tutorBtn) tutorBtn.setAttribute("aria-expanded", "false");
  }
 
  function validatePack(pack) {
@@ -3306,6 +3908,7 @@
    scheduleWeaverWires();
    if (modeKey === "arch" && typeof onArchModeHook === "function") onArchModeHook();
    else if (modeKey === "habitat" && typeof onHabModeHook === "function") onHabModeHook();
+   else if (typeof onTutorPackHook === "function") onTutorPackHook(modeKey);
    return true;
  }
 
@@ -4157,6 +4760,765 @@ function hexToRgb(hex) {
      </svg>`;
  }
 
+ /* =====================================================================
+    HoloTutor Visual & Learning Stage (additive layer)
+    - procedural cutaway reference cards for every Domain Pack
+    - right-edge frosted Visual Guide panel + 16:9 tutor frame slot
+    - 3D zone links (dock / site / septic) resolved in syncTutorStage()
+    The deterministic core (DATA literal, state, fnv1a, stampReceipt,
+    updateSun/updateDew, toggleCheck, gate) is never touched: cards only
+    read state.checks / state.receipt / receiptInvalidationNote.
+    ===================================================================== */
+ const TUTOR_TXT = 'font-family="ui-monospace,Menlo,Consolas,monospace" font-size="9" font-weight="700" letter-spacing="0.9"';
+ function tutorLabel(x, y, text, fill) {
+   return '<text x="' + x + '" y="' + y + '" fill="' + (fill || "#9CC6D8") + '" ' + TUTOR_TXT + '>' + text + '</text>';
+ }
+ const TUTOR_ART = {
+   /* ---------- Waterfront Playground ---------- */
+   "dock-balance": `
+     <rect x="0" y="112" width="320" height="58" fill="#154B63" opacity="0.78"/>
+     <path d="M0 112 q16 -6 32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0" fill="none" stroke="#6FD3F2" stroke-width="1.6" opacity="0.8"/>
+     <rect x="70" y="92" width="180" height="13" rx="3" fill="#C99A6B" stroke="#FFE2B8" stroke-width="1.2"/>
+     <path d="M90 92v13M108 92v13M126 92v13M144 92v13M162 92v13M180 92v13M198 92v13M216 92v13M234 92v13" stroke="#7A5636" stroke-width="1.2"/>
+     <path d="M112 105 h96 l-12 21 h-72 z" fill="#3F7A8C" stroke="#6FD3F2" stroke-width="1.4"/>
+     <path d="M56 52 h208" stroke="#FFC66B" stroke-width="2" stroke-dasharray="7 5"/>
+     <path d="M160 52 l-11 18 h22 z" fill="#FFC66B" opacity="0.85"/>
+     <circle cx="72" cy="44" r="9" fill="#FFC66B"/>
+     <circle cx="248" cy="44" r="9" fill="#8CF2B4"/>
+     <path d="M72 62 v28M248 62 v28" stroke="#FFC66B" stroke-width="1.4" stroke-dasharray="3 4" opacity="0.7"/>
+     ${tutorLabel(12, 18, "WATERFRONT · DOCK BALANCE")}
+     ${tutorLabel(46, 40, "LOAD")}
+     ${tutorLabel(226, 40, "BUOYANCY")}
+     ${tutorLabel(140, 72, "LEVEL", "#FFC66B")}
+     ${tutorLabel(136, 150, "PONTOONS", "#BFE6F5")}
+   `,
+   "buoyancy-arc": `
+     <rect x="0" y="104" width="320" height="66" fill="#154B63" opacity="0.72"/>
+     <circle cx="160" cy="104" r="36" fill="#3F7A8C" stroke="#6FD3F2" stroke-width="1.6"/>
+     <path d="M0 104 q16 -6 32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0" fill="none" stroke="#6FD3F2" stroke-width="1.8"/>
+     <path d="M92 86 A76 76 0 0 1 228 86" fill="none" stroke="#FFC66B" stroke-width="2.4" stroke-dasharray="8 5"/>
+     <path d="M124 80 V48" stroke="#8CF2B4" stroke-width="3" stroke-linecap="round"/>
+     <path d="M115 56 L124 42 L133 56 Z" fill="#8CF2B4"/>
+     <path d="M196 42 V74" stroke="#FF9C7A" stroke-width="3" stroke-linecap="round"/>
+     <path d="M187 66 L196 80 L205 66 Z" fill="#FF9C7A"/>
+     <path d="M132 122 q10 -8 20 0M168 122 q10 -8 20 0M96 132 q8 -6 16 0M208 132 q8 -6 16 0" fill="none" stroke="#6FD3F2" stroke-width="1.6" opacity="0.85"/>
+     <path d="M160 142 v18" stroke="#6FD3F2" stroke-width="1.4" stroke-dasharray="3 4"/>
+     ${tutorLabel(12, 18, "WATERFRONT · BUOYANCY ARC")}
+     ${tutorLabel(96, 38, "BUOYANCY", "#8CF2B4")}
+     ${tutorLabel(208, 38, "WEIGHT", "#FF9C7A")}
+     ${tutorLabel(12, 162, "DISPLACED WATER")}
+   `,
+   "pilings-mooring": `
+     <rect x="0" y="104" width="320" height="66" fill="#154B63" opacity="0.72"/>
+     <path d="M0 104 q16 -6 32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0" fill="none" stroke="#6FD3F2" stroke-width="1.6"/>
+     <rect x="82" y="42" width="13" height="98" rx="3" fill="#8A6A4A" stroke="#FFE2B8" stroke-width="1.2"/>
+     <rect x="225" y="42" width="13" height="98" rx="3" fill="#8A6A4A" stroke="#FFE2B8" stroke-width="1.2"/>
+     <rect x="66" y="84" width="188" height="12" rx="3" fill="#C99A6B" stroke="#FFE2B8" stroke-width="1.2"/>
+     <path d="M88 84v12M110 84v12M132 84v12M154 84v12M176 84v12M198 84v12M220 84v12M242 84v12" stroke="#7A5636" stroke-width="1.1"/>
+     <path d="M22 36 h50M30 48 h44M38 60 h34" stroke="#BFE6F5" stroke-width="1.6" opacity="0.75" stroke-linecap="round"/>
+     <path d="M74 32 l-9 4 l9 4 z M78 44 l-9 4 l9 4 z" fill="#BFE6F5" opacity="0.75"/>
+     <path d="M238 96 L288 136" stroke="#FFC66B" stroke-width="2" stroke-dasharray="5 4"/>
+     <circle cx="290" cy="138" r="6" fill="none" stroke="#FFC66B" stroke-width="2"/>
+     <path d="M58 114 q10 -7 20 0M52 124 q12 -8 24 0" fill="none" stroke="#6FD3F2" stroke-width="1.5" opacity="0.8"/>
+     ${tutorLabel(12, 18, "WATERFRONT · PILINGS & MOORING")}
+     ${tutorLabel(104, 32, "WIND")}
+     ${tutorLabel(28, 158, "PILING")}
+     ${tutorLabel(214, 158, "MOORING LINE", "#FFC66B")}
+   `,
+   "swim-buffer": `
+     <rect x="0" y="104" width="320" height="66" fill="#154B63" opacity="0.72"/>
+     <path d="M0 104 q16 -6 32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0" fill="none" stroke="#6FD3F2" stroke-width="1.6"/>
+     <path d="M20 84 h92 v12 h-92 z" fill="#C99A6B" stroke="#FFE2B8" stroke-width="1.2"/>
+     <path d="M92 96 v34M108 96 v34M92 108 h16M92 120 h16" fill="none" stroke="#BFE6F5" stroke-width="2.2" stroke-linecap="round"/>
+     <path d="M120 92 A92 92 0 0 1 292 104 L292 160 L120 160 Z" fill="#8CF2B4" opacity="0.09"/>
+     <path d="M120 92 A92 92 0 0 1 292 104" fill="none" stroke="#8CF2B4" stroke-width="2.2" stroke-dasharray="8 5"/>
+     <circle cx="290" cy="100" r="7" fill="#FF9C7A" stroke="#FFE2B8" stroke-width="1.2"/>
+     <path d="M290 93 v-10" stroke="#FFE2B8" stroke-width="1.6"/>
+     <circle cx="222" cy="132" r="7" fill="#BFE6F5"/>
+     <path d="M204 142 q18 -10 36 0" fill="none" stroke="#6FD3F2" stroke-width="2.2"/>
+     ${tutorLabel(12, 18, "WATERFRONT · SWIM BUFFER")}
+     ${tutorLabel(24, 78, "DOCK")}
+     ${tutorLabel(136, 114, "SWIM BUFFER 6 m", "#8CF2B4")}
+   `,
+   /* ---------- Architect Site Plan ---------- */
+   "solar-path": `
+     <path d="M0 140 H320" stroke="#BFE6F5" stroke-width="1.4" opacity="0.55"/>
+     <rect x="128" y="100" width="64" height="40" fill="#2A4A5E" stroke="#FFC66B" stroke-width="1.5"/>
+     <path d="M116 100 L160 72 L204 100 Z" fill="#3F7A8C" stroke="#FFC66B" stroke-width="1.5"/>
+     <path d="M40 132 Q160 -42 280 132" fill="none" stroke="#FFC66B" stroke-width="2.4"/>
+     <path d="M48 134 Q160 -8 272 134" fill="none" stroke="#6FD3F2" stroke-width="2" stroke-dasharray="6 5"/>
+     <circle cx="160" cy="45" r="9" fill="#FFC66B"/>
+     <circle cx="160" cy="63" r="6.5" fill="#6FD3F2"/>
+     <path d="M160 54 V70" stroke="#FFC66B" stroke-width="1.6" stroke-dasharray="3 4"/>
+     ${tutorLabel(12, 18, "SITE PLAN · SOLAR PATH")}
+     ${tutorLabel(48, 98, "SUMMER", "#FFC66B")}
+     ${tutorLabel(56, 122, "WINTER", "#6FD3F2")}
+     ${tutorLabel(28, 158, "EAST")}
+     ${tutorLabel(270, 158, "WEST")}
+     ${tutorLabel(142, 24, "NOON")}
+   `,
+   "overhang-shade": `
+     <rect x="96" y="78" width="156" height="62" fill="#23465A" stroke="#BFE6F5" stroke-width="1.4"/>
+     <rect x="112" y="88" width="124" height="42" fill="#6FD3F2" opacity="0.28" stroke="#6FD3F2" stroke-width="1.4"/>
+     <rect x="62" y="64" width="204" height="13" rx="3" fill="#3F7A8C" stroke="#FFC66B" stroke-width="1.6"/>
+     <path d="M62 52 H96" stroke="#8CF2B4" stroke-width="2"/>
+     <path d="M62 46 v12M96 46 v12" stroke="#8CF2B4" stroke-width="1.6"/>
+     <path d="M96 77 L96 130 L156 130 L160 77 Z" fill="#081420" opacity="0.5"/>
+     <circle cx="52" cy="30" r="10" fill="#FFC66B"/>
+     <path d="M60 36 L98 66" stroke="#FFC66B" stroke-width="2.4" stroke-linecap="round"/>
+     <circle cx="28" cy="112" r="8" fill="#6FD3F2"/>
+     <path d="M36 114 L160 134" stroke="#6FD3F2" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round"/>
+     <path d="M160 134 H226" stroke="#FFC66B" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+     ${tutorLabel(12, 18, "SITE PLAN · OVERHANG SHADE")}
+     ${tutorLabel(104, 40, "OVERHANG 1.4 m", "#8CF2B4")}
+     ${tutorLabel(104, 108, "SHADE", "#BFE6F5")}
+     ${tutorLabel(170, 156, "WINTER SUN PATCH", "#FFC66B")}
+   `,
+   "setback-lines": `
+     <rect x="30" y="22" width="260" height="126" rx="6" fill="none" stroke="#BFE6F5" stroke-width="2"/>
+     <rect x="64" y="46" width="192" height="78" rx="4" fill="none" stroke="#FFC66B" stroke-width="2" stroke-dasharray="8 5"/>
+     <rect x="108" y="66" width="104" height="46" rx="3" fill="#3F7A8C" stroke="#8CF2B4" stroke-width="1.8"/>
+     <path d="M108 78 H212" stroke="#8CF2B4" stroke-width="1.4" opacity="0.8"/>
+     <path d="M30 136 H64M30 131 v10M64 131 v10" stroke="#FFC66B" stroke-width="1.6"/>
+     <path d="M64 22 V46M59 22 h10M59 46 h10" stroke="#FFC66B" stroke-width="1.6"/>
+     <path d="M276 44 V26 M271 32 L276 24 L281 32" fill="none" stroke="#BFE6F5" stroke-width="1.6"/>
+     ${tutorLabel(12, 16, "SITE PLAN · SETBACK LINES")}
+     ${tutorLabel(96, 152, "FRONT SETBACK 6 m", "#FFC66B")}
+     ${tutorLabel(72, 36, "SIDE 3 m", "#FFC66B")}
+     ${tutorLabel(124, 94, "FOOTPRINT", "#8CF2B4")}
+     ${tutorLabel(288, 36, "N")}
+   `,
+   "winter-sun": `
+     <rect x="120" y="56" width="156" height="84" fill="#23465A" stroke="#BFE6F5" stroke-width="1.4"/>
+     <rect x="104" y="42" width="186" height="14" rx="3" fill="#3F7A8C" stroke="#FFC66B" stroke-width="1.6"/>
+     <rect x="136" y="66" width="124" height="62" fill="#6FD3F2" opacity="0.26" stroke="#6FD3F2" stroke-width="1.4"/>
+     <circle cx="44" cy="98" r="12" fill="#FFC66B"/>
+     <path d="M58 104 L238 132" stroke="#FFC66B" stroke-width="2.4" stroke-linecap="round"/>
+     <path d="M58 92 L206 122" stroke="#FFC66B" stroke-width="1.6" opacity="0.6" stroke-linecap="round"/>
+     <path d="M176 132 H252" stroke="#FFC66B" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+     <path d="M30 78 q-6 8 0 16M22 74 q-8 12 0 24" fill="none" stroke="#FFC66B" stroke-width="1.4" opacity="0.7"/>
+     ${tutorLabel(12, 18, "SITE PLAN · WINTER SUN")}
+     ${tutorLabel(186, 152, "HEAT GAIN", "#FFC66B")}
+     ${tutorLabel(30, 140, "LOW SUN 28°", "#FFC66B")}
+   `,
+   /* ---------- Septic & Civil Layout ---------- */
+   "septic-tank": `
+     <rect x="0" y="46" width="320" height="10" fill="#4E8A5E"/>
+     <rect x="0" y="56" width="320" height="114" fill="#2A2219" opacity="0.55"/>
+     <rect x="92" y="76" width="136" height="66" rx="12" fill="#3A4A55" stroke="#BFE6F5" stroke-width="1.6"/>
+     <path d="M168 76 V142" stroke="#BFE6F5" stroke-width="1.4" stroke-dasharray="4 4"/>
+     <rect x="100" y="84" width="58" height="10" rx="4" fill="#C99A6B"/>
+     <path d="M100 124 h60 v10 a8 8 0 0 1 -8 8 h-44 a8 8 0 0 1 -8 -8 z" fill="#7A5A3A"/>
+     <path d="M22 64 H78 Q92 64 92 82 V92" fill="none" stroke="#BFE6F5" stroke-width="5" stroke-linecap="round"/>
+     <path d="M228 96 H296" stroke="#8CF2B4" stroke-width="5" stroke-linecap="round"/>
+     <rect x="146" y="62" width="28" height="14" rx="2" fill="#3A4A55" stroke="#BFE6F5" stroke-width="1.4"/>
+     ${tutorLabel(12, 18, "SEPTIC · TANK CUTAWAY")}
+     ${tutorLabel(24, 56, "INLET")}
+     ${tutorLabel(232, 88, "TO D-BOX", "#8CF2B4")}
+     ${tutorLabel(106, 92, "SCUM", "#2A2219")}
+     ${tutorLabel(108, 137, "SLUDGE", "#F0D6B8")}
+     ${tutorLabel(176, 112, "EFFLUENT")}
+     ${tutorLabel(120, 160, "1,000 gal · 2 CHAMBER")}
+   `,
+   "distribution-box": `
+     <rect x="0" y="46" width="320" height="10" fill="#4E8A5E"/>
+     <rect x="0" y="56" width="320" height="114" fill="#2A2219" opacity="0.55"/>
+     <rect x="14" y="80" width="74" height="52" rx="9" fill="#3A4A55" stroke="#BFE6F5" stroke-width="1.5"/>
+     <path d="M88 106 H134" stroke="#BFE6F5" stroke-width="5" stroke-linecap="round"/>
+     <rect x="134" y="86" width="48" height="46" rx="6" fill="#4A5A66" stroke="#FFC66B" stroke-width="2"/>
+     <path d="M140 102 H176" stroke="#6FD3F2" stroke-width="2.4"/>
+     <path d="M182 104 H212 L262 72" fill="none" stroke="#8CF2B4" stroke-width="4" stroke-linecap="round"/>
+     <path d="M182 108 H272" fill="none" stroke="#8CF2B4" stroke-width="4" stroke-linecap="round"/>
+     <path d="M182 112 H212 L262 142" fill="none" stroke="#8CF2B4" stroke-width="4" stroke-linecap="round"/>
+     <circle cx="266" cy="70" r="4.5" fill="#8CF2B4"/>
+     <circle cx="276" cy="108" r="4.5" fill="#8CF2B4"/>
+     <circle cx="266" cy="144" r="4.5" fill="#8CF2B4"/>
+     ${tutorLabel(12, 18, "SEPTIC · DISTRIBUTION BOX")}
+     ${tutorLabel(30, 72, "TANK")}
+     ${tutorLabel(126, 78, "D-BOX", "#FFC66B")}
+     ${tutorLabel(222, 62, "1/3")}
+     ${tutorLabel(282, 112, "1/3")}
+     ${tutorLabel(222, 158, "1/3")}
+     ${tutorLabel(92, 160, "EQUAL SPLIT", "#8CF2B4")}
+   `,
+   "leach-field": `
+     <rect x="0" y="34" width="320" height="10" fill="#4E8A5E"/>
+     <rect x="0" y="44" width="320" height="126" fill="#3A2F24" opacity="0.75"/>
+     <rect x="146" y="16" width="28" height="20" rx="4" fill="#4A5A66" stroke="#FFC66B" stroke-width="1.6"/>
+     <path d="M160 36 V50" stroke="#8CF2B4" stroke-width="3"/>
+     <path d="M75 50 H247" stroke="#8CF2B4" stroke-width="3"/>
+     <path d="M75 50 V68M161 50 V68M247 50 V68" stroke="#8CF2B4" stroke-width="3"/>
+     <rect x="40" y="68" width="70" height="52" rx="7" fill="#6B5B4A" stroke="#C99A6B" stroke-width="1.5"/>
+     <rect x="126" y="68" width="70" height="52" rx="7" fill="#6B5B4A" stroke="#C99A6B" stroke-width="1.5"/>
+     <rect x="212" y="68" width="70" height="52" rx="7" fill="#6B5B4A" stroke="#C99A6B" stroke-width="1.5"/>
+     <circle cx="75" cy="84" r="7" fill="none" stroke="#6FD3F2" stroke-width="2.6"/>
+     <circle cx="161" cy="84" r="7" fill="none" stroke="#6FD3F2" stroke-width="2.6"/>
+     <circle cx="247" cy="84" r="7" fill="none" stroke="#6FD3F2" stroke-width="2.6"/>
+     <path d="M66 100 v10M75 102 v13M84 100 v10M152 100 v10M161 102 v13M170 100 v10M238 100 v10M247 102 v13M256 100 v10" stroke="#6FD3F2" stroke-width="1.8" opacity="0.85" stroke-linecap="round"/>
+     ${tutorLabel(12, 14, "SEPTIC · LEACH FIELD")}
+     ${tutorLabel(84, 31, "D-BOX")}
+     ${tutorLabel(46, 138, "GRAVEL")}
+     ${tutorLabel(132, 138, "GRAVEL")}
+     ${tutorLabel(218, 138, "GRAVEL")}
+     ${tutorLabel(60, 164, "3 TRENCHES × 60 ft · PERFORATED PIPE")}
+   `,
+   "water-table-buffer": `
+     <rect x="0" y="24" width="320" height="12" fill="#4E8A5E"/>
+     <rect x="0" y="36" width="320" height="34" fill="#4A3A28"/>
+     <rect x="0" y="70" width="320" height="40" fill="#6B4F35"/>
+     <rect x="0" y="110" width="320" height="60" fill="#2A4C63"/>
+     <path d="M0 110 q12 -5 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0" fill="none" stroke="#6FD3F2" stroke-width="1.8"/>
+     <rect x="92" y="50" width="136" height="36" rx="7" fill="#6B5B4A" stroke="#C99A6B" stroke-width="1.5"/>
+     <circle cx="160" cy="68" r="8" fill="none" stroke="#6FD3F2" stroke-width="2.6"/>
+     <path d="M100 88 v14M112 88 v14M124 88 v14" stroke="#6FD3F2" stroke-width="1.8" opacity="0.8" stroke-linecap="round"/>
+     <path d="M256 86 V110" stroke="#8CF2B4" stroke-width="2.6"/>
+     <path d="M249 94 l7 -9 l7 9M249 102 l7 9 l7 -9" fill="none" stroke="#8CF2B4" stroke-width="2"/>
+     ${tutorLabel(12, 16, "SEPTIC · WATER-TABLE BUFFER")}
+     ${tutorLabel(96, 44, "TRENCH BOTTOM")}
+     ${tutorLabel(12, 130, "WATER TABLE", "#6FD3F2")}
+     ${tutorLabel(214, 152, "2 ft MIN BUFFER", "#8CF2B4")}
+   `,
+   /* ---------- Architecture (built-in arch pack) ---------- */
+   "arch-glazing": `
+     <path d="M30 120 H290" stroke="#BFE6F5" stroke-width="1.4" opacity="0.5"/>
+     <rect x="70" y="70" width="180" height="70" fill="#23465A" stroke="#BFE6F5" stroke-width="1.4"/>
+     <rect x="88" y="82" width="144" height="48" fill="#6FD3F2" opacity="0.3" stroke="#6FD3F2" stroke-width="1.6"/>
+     <path d="M160 82 v48M88 106 h144" stroke="#6FD3F2" stroke-width="1.2" opacity="0.7"/>
+     <path d="M56 70 H264 L246 54 H74 Z" fill="#3F7A8C" stroke="#FFC66B" stroke-width="1.5"/>
+     <circle cx="40" cy="44" r="12" fill="#FFC66B"/>
+     <path d="M54 52 L92 82M56 68 L92 96M60 84 L92 110" stroke="#FFC66B" stroke-width="2" stroke-linecap="round"/>
+     ${tutorLabel(12, 18, "ARCHITECT · GLAZING & SUN")}
+     ${tutorLabel(196, 44, "SOUTH GLASS", "#FFC66B")}
+     ${tutorLabel(92, 156, "WINTER SUN REACHES GLASS", "#FFC66B")}
+   `,
+   "cantilever-span": `
+     <rect x="60" y="68" width="196" height="15" rx="3" fill="#3F7A8C" stroke="#FFC66B" stroke-width="1.6"/>
+     <rect x="232" y="83" width="22" height="70" fill="#23465A" stroke="#BFE6F5" stroke-width="1.4"/>
+     <path d="M232 153 h40" stroke="#BFE6F5" stroke-width="3"/>
+     <rect x="66" y="34" width="46" height="18" rx="3" fill="#FF9C7A" opacity="0.9"/>
+     <path d="M89 52 V66" stroke="#FF9C7A" stroke-width="2.6"/>
+     <path d="M81 60 L89 70 L97 60 Z" fill="#FF9C7A"/>
+     <path d="M60 106 H232" stroke="#8CF2B4" stroke-width="2"/>
+     <path d="M60 100 v12M232 100 v12" stroke="#8CF2B4" stroke-width="1.6"/>
+     <path d="M96 86 Q160 100 224 86" fill="none" stroke="#BFE6F5" stroke-width="1.6" stroke-dasharray="5 4"/>
+     ${tutorLabel(12, 18, "ARCHITECT · CANTILEVER SPAN")}
+     ${tutorLabel(60, 28, "LOAD", "#FF9C7A")}
+     ${tutorLabel(118, 122, "SPAN 5.5 m", "#8CF2B4")}
+     ${tutorLabel(204, 164, "FIXED SUPPORT")}
+   `,
+   /* ---------- Habitat & Creature ---------- */
+   "biome-match": `
+     <rect x="24" y="58" width="84" height="70" rx="10" fill="#3F7A8C" opacity="0.5" stroke="#BFE6F5" stroke-width="1.4"/>
+     <rect x="118" y="58" width="84" height="70" rx="10" fill="#4E8A5E" opacity="0.55" stroke="#BFE6F5" stroke-width="1.4"/>
+     <rect x="212" y="58" width="84" height="70" rx="10" fill="#8FA2B0" opacity="0.45" stroke="#BFE6F5" stroke-width="1.4"/>
+     <path d="M144 44 l8 -14 l10 6 l8 -6 l8 14 l-6 16 h-22 z" fill="#C99A6B" stroke="#FFE2B8" stroke-width="1.2"/>
+     <circle cx="156" cy="46" r="2" fill="#0F2433"/>
+     <circle cx="170" cy="46" r="2" fill="#0F2433"/>
+     <path d="M40 146 H280" stroke="#8CF2B4" stroke-width="2"/>
+     <path d="M60 140 v12M120 140 v12M180 140 v12M240 140 v12" stroke="#8CF2B4" stroke-width="1.6"/>
+     ${tutorLabel(12, 18, "HABITAT · BIOME MATCH")}
+     ${tutorLabel(44, 98, "TAIGA")}
+     ${tutorLabel(136, 98, "FOREST")}
+     ${tutorLabel(232, 98, "TUNDRA")}
+     ${tutorLabel(66, 164, "ADAPTED COAT ↔ CLIMATE RANGE", "#8CF2B4")}
+   `,
+   "behavior-stance": `
+     <path d="M40 142 H280" stroke="#BFE6F5" stroke-width="1.4" opacity="0.5"/>
+     <path d="M150 142 q-8 -40 8 -58 q4 -18 16 -18 q10 0 12 16 q16 8 14 34 q0 16 -8 26 z" fill="#C99A6B" stroke="#FFE2B8" stroke-width="1.2"/>
+     <path d="M152 142 q-28 4 -32 -16 q-2 -14 8 -20" fill="none" stroke="#C99A6B" stroke-width="7" stroke-linecap="round"/>
+     <circle cx="168" cy="74" r="2.2" fill="#0F2433"/>
+     <circle cx="182" cy="74" r="2.2" fill="#0F2433"/>
+     <path d="M172 84 l4 4 l4 -4" fill="none" stroke="#0F2433" stroke-width="1.6" stroke-linecap="round"/>
+     <path d="M56 84 h30M50 96 h26" stroke="#BFE6F5" stroke-width="1.6" opacity="0.7" stroke-linecap="round"/>
+     ${tutorLabel(12, 18, "HABITAT · BEHAVIOR & STANCE")}
+     ${tutorLabel(96, 60, "STALK")}
+     ${tutorLabel(232, 104, "ROAM")}
+   `,
+   "light-temp": `
+     <circle cx="70" cy="66" r="22" fill="#FFC66B"/>
+     <g stroke="#FFC66B" stroke-width="2.4" stroke-linecap="round"><path d="M70 28 V18M70 114 V104M32 66 H22M118 66 H108M43 39 L36 32M97 93 L104 100M97 39 L104 32M43 93 L36 100"/></g>
+     <path d="M236 40 a20 20 0 1 0 24 26 a16 16 0 0 1 -24 -26 z" fill="#BFE6F5"/>
+     <rect x="156" y="52" width="16" height="86" rx="8" fill="#23465A" stroke="#BFE6F5" stroke-width="1.6"/>
+     <rect x="159" y="78" width="10" height="56" rx="5" fill="#FF9C7A"/>
+     <circle cx="164" cy="134" r="12" fill="#FF9C7A" stroke="#FFE2B8" stroke-width="1.4"/>
+     <path d="M184 66 h14M184 84 h10M184 102 h14" stroke="#BFE6F5" stroke-width="1.6" opacity="0.7"/>
+     ${tutorLabel(12, 18, "HABITAT · LIGHT & TEMPERATURE")}
+     ${tutorLabel(52, 152, "DAY")}
+     ${tutorLabel(228, 104, "NIGHT")}
+     ${tutorLabel(196, 132, "COHERENT", "#8CF2B4")}
+   `,
+   "food-web": `
+     <circle cx="80" cy="60" r="22" fill="#4E8A5E" stroke="#8CF2B4" stroke-width="1.8"/>
+     <circle cx="160" cy="110" r="24" fill="#3F7A8C" stroke="#FFC66B" stroke-width="1.8"/>
+     <circle cx="244" cy="58" r="22" fill="#6B4F35" stroke="#C99A6B" stroke-width="1.8"/>
+     <path d="M100 72 L140 96M182 92 L224 70" stroke="#BFE6F5" stroke-width="2"/>
+     <path d="M100 72 l10 -3 l-4 9 z M182 92 l10 -4 l-6 10 z" fill="#BFE6F5"/>
+     <path d="M240 82 Q160 162 84 84" fill="none" stroke="#8CF2B4" stroke-width="2" stroke-dasharray="6 5"/>
+     ${tutorLabel(12, 18, "HABITAT · FOOD WEB")}
+     ${tutorLabel(62, 64, "PLANTS")}
+     ${tutorLabel(140, 114, "LYNX")}
+     ${tutorLabel(226, 62, "PREY")}
+     ${tutorLabel(112, 158, "BALANCED WEB", "#8CF2B4")}
+   `,
+   /* ---------- ClearCheck verification ---------- */
+   "signed-payload": `
+     <rect x="104" y="24" width="112" height="122" rx="10" fill="#23465A" stroke="#BFE6F5" stroke-width="1.6"/>
+     <path d="M120 48 h80M120 64 h80M120 80 h56" stroke="#BFE6F5" stroke-width="2" opacity="0.75" stroke-linecap="round"/>
+     <path d="M120 112 q10 -14 20 0 t20 -6 t18 8" fill="none" stroke="#FFC66B" stroke-width="2.4" stroke-linecap="round"/>
+     <circle cx="192" cy="122" r="14" fill="none" stroke="#8CF2B4" stroke-width="2"/>
+     <path d="M186 122 l4 5 l8 -10" fill="none" stroke="#8CF2B4" stroke-width="2.2" stroke-linecap="round"/>
+     ${tutorLabel(12, 18, "CLEARCHECK · SIGNED PAYLOAD")}
+     ${tutorLabel(112, 38, "CLAIM")}
+     ${tutorLabel(30, 152, "SIGNED CLAIM")}
+   `,
+   "provenance-chain": `
+     <rect x="24" y="62" width="72" height="46" rx="8" fill="#23465A" stroke="#BFE6F5" stroke-width="1.6"/>
+     <rect x="124" y="62" width="72" height="46" rx="8" fill="#23465A" stroke="#BFE6F5" stroke-width="1.6"/>
+     <rect x="224" y="62" width="72" height="46" rx="8" fill="#23465A" stroke="#FFC66B" stroke-width="1.8"/>
+     <path d="M96 85 H124M196 85 H224" stroke="#8CF2B4" stroke-width="2.4"/>
+     <circle cx="110" cy="85" r="3.5" fill="#8CF2B4"/>
+     <circle cx="210" cy="85" r="3.5" fill="#8CF2B4"/>
+     ${tutorLabel(12, 18, "CLEARCHECK · PROVENANCE CHAIN")}
+     ${tutorLabel(32, 80, "SOURCE")}
+     ${tutorLabel(36, 97, "0x4f…a1")}
+     ${tutorLabel(134, 80, "LOG")}
+     ${tutorLabel(138, 97, "0x9c…2e")}
+     ${tutorLabel(232, 80, "RECEIPT")}
+     ${tutorLabel(236, 97, "0xd7…8b")}
+     ${tutorLabel(94, 140, "UNBROKEN MERKLE PATH", "#8CF2B4")}
+   `,
+   "hash-recompute": `
+     <rect x="48" y="34" width="224" height="102" rx="12" fill="#0A1B29" stroke="#BFE6F5" stroke-width="1.6"/>
+     <path d="M64 56 h30M64 72 h44M64 88 h28M64 104 h52" stroke="#6FD3F2" stroke-width="2" opacity="0.7" stroke-linecap="round"/>
+     <path d="M126 56 h116M126 72 h92M126 88 h104M126 104 h74" stroke="#8CF2B4" stroke-width="2" opacity="0.75" stroke-linecap="round"/>
+     ${tutorLabel(12, 18, "CLEARCHECK · HASH RECOMPUTE")}
+     ${tutorLabel(60, 126, "FNV-1a →", "#FFC66B")}
+     ${tutorLabel(132, 126, "HASH MATCH", "#8CF2B4")}
+   `,
+   "threshold": `
+     <rect x="40" y="86" width="240" height="22" rx="11" fill="#23465A" stroke="#BFE6F5" stroke-width="1.6"/>
+     <rect x="40" y="86" width="168" height="22" rx="11" fill="#8CF2B4" opacity="0.85"/>
+     <path d="M220 70 V124" stroke="#FFC66B" stroke-width="3"/>
+     <path d="M220 70 l-7 -10 h14 z" fill="#FFC66B"/>
+     <circle cx="208" cy="97" r="9" fill="#0F2433" stroke="#8CF2B4" stroke-width="2.4"/>
+     ${tutorLabel(12, 18, "CLEARCHECK · THRESHOLD")}
+     ${tutorLabel(40, 78, "DVE SCORE 87%", "#8CF2B4")}
+     ${tutorLabel(196, 140, "THRESHOLD 80%", "#FFC66B")}
+     ${tutorLabel(40, 140, "FAIL")}
+   `,
+   /* ---------- Custom JSON packs ---------- */
+   "generic-flow": `
+     <rect x="30" y="64" width="68" height="42" rx="8" fill="#23465A" stroke="#BFE6F5" stroke-width="1.6"/>
+     <rect x="126" y="64" width="68" height="42" rx="8" fill="#23465A" stroke="#BFE6F5" stroke-width="1.6"/>
+     <rect x="222" y="64" width="68" height="42" rx="8" fill="#23465A" stroke="#FFC66B" stroke-width="1.8"/>
+     <path d="M98 85 H126M194 85 H222" stroke="#8CF2B4" stroke-width="2.4"/>
+     ${tutorLabel(12, 18, "CUSTOM PACK · FLOW")}
+     ${tutorLabel(42, 89, "NODE 1")}
+     ${tutorLabel(138, 89, "NODE 2")}
+     ${tutorLabel(234, 89, "NODE 3")}
+   `
+ };
+ function tutorArt(name) {
+   const inner = TUTOR_ART[name] || TUTOR_ART["generic-flow"];
+   return '<svg viewBox="0 0 320 170" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><rect width="320" height="170" fill="#0F2433"/><path d="M0 34h320M0 68h320M0 102h320M0 136h320M40 0v170M80 0v170M120 0v170M160 0v170M200 0v170M240 0v170M280 0v170" stroke="#9FD8F2" stroke-opacity="0.055" stroke-width="1"/>' + inner + '</svg>';
+ }
+
+ const TUTOR_MODULES = {
+   arch: {
+     key: "arch",
+     label: "Architecture",
+     intro: "Tap a cutaway card to trace glazing, overhang shade, cantilever span and setback in the 3D scene.",
+     zone: "site",
+     labels: { biome: "MATERIAL // FACADE", creature: "STRUCTURE // SITE" },
+     cards: [
+       { id: "arch-glazing", title: "Glazing & Sun", sub: "South-facing glass catches the low winter sun.", check: 0, art: "arch-glazing", zone: "site" },
+       { id: "arch-overhang", title: "Overhang Shade", sub: "A 1.4 m eave blocks high summer sun at noon.", check: 1, art: "overhang-shade", zone: "site" },
+       { id: "arch-cantilever", title: "Cantilever Span", sub: "Fixed support carries the 5.5 m cantilevered roof.", check: 2, art: "cantilever-span", zone: "site" },
+       { id: "arch-footprint", title: "Footprint & Setback", sub: "Footprint sits inside the front and side setbacks.", check: 3, art: "setback-lines", zone: "site" }
+     ]
+   },
+   habitat: {
+     key: "habitat",
+     label: "Habitat & Creature",
+     intro: "Tap a card to trace biome match, behavior, light and food web on the creature.",
+     zone: "creature",
+     labels: { biome: "BIOME // CLIMATE", creature: "CREATURE // SPECS" },
+     cards: [
+       { id: "hab-biome", title: "Biome Match", sub: "Coat and body plan match the climate range.", check: 0, art: "biome-match", zone: "creature" },
+       { id: "hab-behavior", title: "Behavior & Stance", sub: "Stalking posture keeps the silhouette low and silent.", check: 1, art: "behavior-stance", zone: "creature" },
+       { id: "hab-light", title: "Light & Temperature", sub: "Day sun and night moon stay inside the comfort band.", check: 2, art: "light-temp", zone: "creature" },
+       { id: "hab-food", title: "Food Web", sub: "Plants, prey and predator stay in balance.", check: 3, art: "food-web", zone: "creature" }
+     ]
+   },
+   clearcheck: {
+     key: "clearcheck",
+     label: "ARKHEIA DVE / ClearCheck",
+     intro: "Tap a card to inspect the signed payload, provenance chain, hash recompute and threshold.",
+     zone: null,
+     labels: { biome: "EVIDENCE // PROVENANCE", creature: "SUBJECT // SCOPE" },
+     cards: [
+       { id: "cc-payload", title: "Signed Payload", sub: "The claim matches the signed payload byte for byte.", check: 0, art: "signed-payload", zone: null },
+       { id: "cc-chain", title: "Provenance Chain", sub: "Every evidence hop links back to its source hash.", check: 1, art: "provenance-chain", zone: null },
+       { id: "cc-hash", title: "Hash Recompute", sub: "FNV-1a over the canonical payload reproduces the receipt.", check: 2, art: "hash-recompute", zone: null },
+       { id: "cc-threshold", title: "DVE Threshold", sub: "Score clears the 80% ClearCheck / DVE bar.", check: 3, art: "threshold", zone: null }
+     ]
+   },
+   waterfront: {
+     key: "waterfront",
+     label: "Waterfront Playground",
+     intro: "Tap a cutaway card to inspect dock balance, the buoyancy arc, mooring and swim buffer in the 3D scene.",
+     zone: "dock",
+     labels: { biome: "DOCK // DECK", creature: "FLOTATION // WATER" },
+     cards: [
+       { id: "wf-balance", title: "Dock Balance", sub: "Deck stays level over the pontoons as the tide moves.", check: 0, art: "dock-balance", zone: "dock" },
+       { id: "wf-buoyancy", title: "Buoyancy Arc", sub: "Upward buoyancy equals deck, gear and visitor weight.", check: 1, art: "buoyancy-arc", zone: "dock" },
+       { id: "wf-mooring", title: "Pilings & Mooring", sub: "Pilings and mooring line hold against wind and wake.", check: 2, art: "pilings-mooring", zone: "dock" },
+       { id: "wf-swim", title: "Swim Buffer", sub: "Ladder entry stays inside a clear 6 m swim buffer.", check: 3, art: "swim-buffer", zone: "dock" }
+     ]
+   },
+   siteplan: {
+     key: "siteplan",
+     label: "Architect Site Plan",
+     intro: "Tap a cutaway card to trace the solar path, overhang shade and setback lines in the 3D scene.",
+     zone: "site",
+     labels: { biome: "OVERHANG // GLAZING", creature: "SETBACK // ORIENTATION" },
+     cards: [
+       { id: "sp-solar", title: "Solar Path", sub: "Summer and winter sun arcs clear the roofline all year.", check: 0, art: "solar-path", zone: "site" },
+       { id: "sp-overhang", title: "Overhang Shade", sub: "Deep eave blocks noon summer sun; winter sun enters.", check: 1, art: "overhang-shade", zone: "site" },
+       { id: "sp-setback", title: "Setback Lines", sub: "House footprint sits inside front 6 m and side 3 m lines.", check: 2, art: "setback-lines", zone: "site" },
+       { id: "sp-winter", title: "Winter Sun", sub: "Low winter rays reach the living space for heat gain.", check: 3, art: "winter-sun", zone: "site" }
+     ]
+   },
+   septic: {
+     key: "septic",
+     label: "Septic & Civil Layout",
+     intro: "Tap a cutaway card to follow tank → D-box → leach field and the water-table buffer in the 3D X-ray.",
+     zone: "septic",
+     labels: { biome: "TANK // D-BOX", creature: "LEACH // BUFFER" },
+     cards: [
+       { id: "se-tank", title: "Septic Tank", sub: "Two-chamber tank settles scum and sludge before outlet.", check: 0, art: "septic-tank", zone: "septic" },
+       { id: "se-dbox", title: "Distribution Box", sub: "Level D-box splits effluent equally into three laterals.", check: 1, art: "distribution-box", zone: "septic" },
+       { id: "se-leach", title: "Leach Field", sub: "Three gravel trenches with perforated pipe soak away effluent.", check: 2, art: "leach-field", zone: "septic" },
+       { id: "se-buffer", title: "Water-Table Buffer", sub: "Trench bottoms stay at least 2 ft above the water table.", check: 3, art: "water-table-buffer", zone: "septic" }
+     ]
+   },
+   custom: {
+     key: "custom",
+     label: "Custom Pack",
+     intro: "Tap a cutaway card to trace this custom pack's nodes and checks.",
+     zone: null,
+     labels: { biome: "EVIDENCE // PROVENANCE", creature: "SUBJECT // SCOPE" },
+     cards: []
+   }
+ };
+
+ const tutorState = {
+   initialized: false,
+   open: false,
+   auto: true,
+   activeCard: null,
+   frameFloating: false,
+   cardsSig: "",
+   highlightZone: null,
+   activeCheck: -1
+ };
+
+ function buildCustomTutorModule() {
+   const base = TUTOR_MODULES.custom;
+   const cfg = DATA.custom;
+   if (!cfg) return base;
+   const labels = getActiveCheckLabels(cfg);
+   return {
+     key: "custom",
+     label: cfg.packLabel || "Custom Pack",
+     intro: base.intro,
+     zone: null,
+     labels: base.labels,
+     cards: labels.map(function (label, i) {
+       return {
+         id: "custom-check-" + i,
+         title: "Check " + (i + 1),
+         sub: String(label || "").replace(/^\d+\.\s*/, "") + ".",
+         check: i,
+         art: "generic-flow",
+         zone: null
+       };
+     })
+   };
+ }
+
+ function getTutorModule(modeKey) {
+   if (modeKey === "custom") return buildCustomTutorModule();
+   return TUTOR_MODULES[modeKey] || TUTOR_MODULES.custom;
+ }
+
+ function getTutorActiveCard() {
+   if (!tutorState.activeCard) return null;
+   const mod = getTutorModule(state.mode);
+   for (let i = 0; i < mod.cards.length; i++) {
+     if (mod.cards[i].id === tutorState.activeCard) return mod.cards[i];
+   }
+   return null;
+ }
+
+ function getTutorActiveCheckIndex() {
+   const card = getTutorActiveCard();
+   return card ? card.check : -1;
+ }
+
+ function isTutorSmallScreen() {
+   return (window.innerWidth || 1024) < 900;
+ }
+
+ function positionTutorPanel() {
+   const panel = document.getElementById("tutor-panel");
+   if (!panel) return;
+   const vh = window.innerHeight || 800;
+   const dock = document.getElementById("studio-dock");
+   const strip = document.getElementById("builder-strip");
+   let topLimit = vh;
+   if (dock) {
+     const r = dock.getBoundingClientRect();
+     if (r.height > 0 && r.top > 0 && r.top < vh) topLimit = Math.min(topLimit, r.top);
+   }
+   if (strip && document.body.classList.contains("build-mode")) {
+     const sr = strip.getBoundingClientRect();
+     const visible = sr.height > 0 && sr.width > 0 && sr.top > 0 && parseFloat(window.getComputedStyle(strip).opacity || "0") > 0.05;
+     if (visible) topLimit = Math.min(topLimit, sr.top);
+   }
+   const bottom = Math.max(104, Math.round(vh - topLimit + 12));
+   panel.style.bottom = bottom + "px";
+   const header = document.querySelector("header");
+   let top = 84;
+   if (header) {
+     const hr = header.getBoundingClientRect();
+     if (hr.height > 0 && hr.bottom > 0) top = Math.max(70, Math.round(hr.bottom + 10));
+   }
+   const maxTop = Math.max(56, vh - bottom - 260);
+   panel.style.top = Math.min(top, maxTop) + "px";
+ }
+
+ function setTutorOpen(open) {
+   tutorState.open = !!open;
+   document.body.classList.toggle("tutor-open", tutorState.open);
+   const tab = document.getElementById("tutor-toggle");
+   if (tab) {
+     tab.setAttribute("aria-expanded", tutorState.open ? "true" : "false");
+     tab.setAttribute("aria-label", tutorState.open ? "Close HoloTutor visual guide" : "Open HoloTutor visual guide");
+   }
+   positionTutorPanel();
+ }
+
+ function toggleTutorPanel() {
+   tutorState.auto = false;
+   setTutorOpen(!tutorState.open);
+ }
+
+ function closeTutorPanel() {
+   tutorState.auto = false;
+   setTutorOpen(false);
+ }
+
+ function toggleTutorFrameDock() {
+   tutorState.frameFloating = !tutorState.frameFloating;
+   document.body.classList.toggle("tutor-frame-floating", tutorState.frameFloating);
+   const slot = document.getElementById("tutor-media-slot");
+   const scroll = document.querySelector(".tutor-scroll");
+   const caption = document.getElementById("tutor-caption");
+   if (slot) {
+     if (tutorState.frameFloating) {
+       if (slot.parentNode !== document.body) document.body.appendChild(slot);
+     } else if (scroll && slot.parentNode !== scroll) {
+       scroll.insertBefore(slot, caption && caption.parentNode === scroll ? caption : scroll.firstChild);
+     }
+   }
+   const btn = document.getElementById("tutor-frame-dock");
+   if (btn) {
+     btn.setAttribute("aria-pressed", tutorState.frameFloating ? "true" : "false");
+     btn.setAttribute("aria-label", tutorState.frameFloating ? "Dock tutor frame back into the panel" : "Float tutor frame over the scene");
+     btn.title = tutorState.frameFloating ? "Dock frame in panel" : "Float frame over scene";
+   }
+   positionTutorPanel();
+ }
+
+ function initTutorPanel() {
+   if (tutorState.initialized) return;
+   tutorState.initialized = true;
+   const calm = getAudience() === "calm";
+   setTutorOpen(calm && !isTutorSmallScreen());
+   window.addEventListener("resize", function () {
+     positionTutorPanel();
+     if (tutorState.auto && tutorState.open && isTutorSmallScreen()) setTutorOpen(false);
+   });
+   window.addEventListener("orientationchange", function () { setTimeout(positionTutorPanel, 120); });
+ }
+
+ function computeTutorCaption(mod) {
+   const cfg = DATA[state.mode] || {};
+   const labels = getActiveCheckLabels(cfg);
+   const passed = state.checks.filter(Boolean).length;
+   const active = getTutorActiveCard();
+   if (active) {
+     const done = !!state.checks[active.check];
+     return {
+       text: (done ? "Check " + (active.check + 1) + " done — " : "Check " + (active.check + 1) + " to do — ") + active.sub + (done ? " Verified in the scene." : " Tap this card's check to confirm."),
+       tone: done ? "ok" : "info",
+       mood: done ? "happy" : "think",
+       badge: done ? "CHECK " + (active.check + 1) + " · DONE" : "CHECK " + (active.check + 1) + " · FOCUS"
+     };
+   }
+   if (state.receipt) {
+     const m = String(state.receipt).match(/VERIFIED\s+([0-9A-F]{8})/);
+     const hash = m ? m[1] : "";
+     return {
+       text: "Receipt stamped" + (hash ? " — " + hash : "") + ". " + mod.intro,
+       tone: "ok",
+       mood: "proud",
+       badge: hash ? "VERIFIED · " + hash : "RECEIPT STAMPED"
+     };
+   }
+   if (receiptInvalidated && receiptInvalidationNote) {
+     return {
+       text: receiptInvalidationNote + ". Re-check and stamp the gate to lock a fresh receipt.",
+       tone: "warn",
+       mood: "alert",
+       badge: "RECEIPT CHANGED"
+     };
+   }
+   if (passed > 0 && passed < 4) {
+     let nextIdx = 0;
+     for (let i = 0; i < state.checks.length; i++) { if (!state.checks[i]) { nextIdx = i; break; } }
+     const nextLabel = String(labels[nextIdx] || "").replace(/^\d+\.\s*/, "");
+     return {
+       text: "Check " + (nextIdx + 1) + " still needs a tap: " + nextLabel + ". " + (4 - passed) + " of 4 left.",
+       tone: "warn",
+       mood: "think",
+       badge: "CHECK " + (nextIdx + 1) + " NEEDED"
+     };
+   }
+   if (passed === 4) {
+     return {
+       text: "All 4 checks pass — tap the gate node or Verify & Record to stamp the receipt.",
+       tone: "info",
+       mood: "happy",
+       badge: "4/4 READY"
+     };
+   }
+   return { text: mod.intro, tone: "info", mood: "idle", badge: "OFFLINE · HOLOTUTOR" };
+ }
+
+ function renderTutor() {
+   const cfg = DATA[state.mode];
+   if (!cfg) return;
+   const mod = getTutorModule(state.mode);
+   if (tutorState.auto) {
+     const wantOpen = !isTutorSmallScreen() && getAudience() === "calm";
+     if (wantOpen !== tutorState.open) setTutorOpen(wantOpen);
+   }
+   const pill = document.getElementById("tutor-pack-pill");
+   if (pill) pill.textContent = cfg.packLabel || mod.label || String(cfg.title || "").replace(/^EDUIT\s*•\s*/, "");
+   const active = getTutorActiveCard();
+   const cardsEl = document.getElementById("tutor-cards");
+   const sig = state.mode + "|" + state.checks.map(function (c) { return c ? 1 : 0; }).join("") + "|" + (active ? active.id : "");
+   if (cardsEl && sig !== tutorState.cardsSig) {
+     tutorState.cardsSig = sig;
+     cardsEl.innerHTML = mod.cards.map(function (card) {
+       const isActive = !!active && active.id === card.id;
+       const isPass = !!state.checks[card.check];
+       const tag = isActive ? "Check " + (card.check + 1) + (isPass ? " · done" : " · focus") : (isPass ? "Check " + (card.check + 1) + " · pass" : "Check " + (card.check + 1));
+       return '<button type="button" class="tutor-card' + (isActive ? " active" : "") + '" data-tutor-card="' + card.id + '" data-check="' + card.check + '" data-state="' + (isPass ? "pass" : "open") + '" aria-pressed="' + (isActive ? "true" : "false") + '" onclick="tutorSelectCard(\'' + card.id + '\')">' +
+         '<span class="tutor-card-art">' + tutorArt(card.art) + '</span>' +
+         '<span class="tutor-card-meta"><span class="tutor-card-title">' + card.title + '</span><span class="tutor-card-tag">' + tag + '</span></span>' +
+         '<span class="tutor-card-sub">' + card.sub + '</span>' +
+       '</button>';
+     }).join("");
+   }
+   const cap = computeTutorCaption(mod);
+   const capEl = document.getElementById("tutor-caption");
+   if (capEl) {
+     if (capEl.textContent !== cap.text) capEl.textContent = cap.text;
+     capEl.setAttribute("data-tone", cap.tone);
+   }
+   const confirmBtn = document.getElementById("tutor-confirm");
+   if (confirmBtn) {
+     if (active) {
+       const done = !!state.checks[active.check];
+       confirmBtn.hidden = false;
+       confirmBtn.setAttribute("aria-pressed", done ? "true" : "false");
+       confirmBtn.textContent = done ? "Check " + (active.check + 1) + " done — tap to undo" : "Mark check " + (active.check + 1) + " done";
+     } else {
+       confirmBtn.hidden = true;
+       confirmBtn.setAttribute("aria-pressed", "false");
+     }
+   }
+   const slot = document.getElementById("tutor-media-slot");
+   if (slot) slot.setAttribute("data-mood", cap.mood);
+   const badge = document.getElementById("tutor-media-badge");
+   if (badge) badge.textContent = cap.badge;
+   const countEl = document.getElementById("tutor-cards-count");
+   if (countEl) countEl.textContent = state.checks.filter(Boolean).length + " / 4 checks";
+   syncTutorStage();
+ }
+
+ function tutorSelectCard(cardId) {
+   const mod = getTutorModule(state.mode);
+   let exists = false;
+   for (let i = 0; i < mod.cards.length; i++) { if (mod.cards[i].id === cardId) { exists = true; break; } }
+   if (!exists) return false;
+   tutorState.activeCard = tutorState.activeCard === cardId ? null : cardId;
+   tutorState.cardsSig = "";
+   if (!tutorState.open) { tutorState.auto = false; setTutorOpen(true); }
+   render();
+   const active = getTutorActiveCard();
+   if (active) {
+     const row = document.querySelector('#check-list .check-item[data-check-index="' + active.check + '"]');
+     if (row && row.scrollIntoView) {
+       try { row.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (err) {}
+     }
+   }
+   return true;
+ }
+
+ function tutorConfirmActiveCheck() {
+   const active = getTutorActiveCard();
+   if (!active) return false;
+   toggleCheck(active.check);
+   return true;
+ }
+
+ function onTutorPackHook(modeKey) {
+   tutorState.activeCard = null;
+   tutorState.cardsSig = "";
+   const wantsArchScene = modeKey === "waterfront" || modeKey === "siteplan" || modeKey === "septic" || modeKey === "clearcheck" || modeKey === "custom";
+   if (wantsArchScene && buildState.blueprintKind !== "arch") {
+     loadBlueprint("modern-home", { initial: false });
+   } else {
+     syncBuildUI();
+     if (hero3D) syncHero3D();
+     render();
+   }
+   syncTutorStage();
+ }
+
+ function syncTutorStage() {
+   const mod = getTutorModule(state.mode);
+   const active = getTutorActiveCard();
+   const zone = active ? (active.zone || mod.zone || null) : null;
+   tutorState.highlightZone = zone;
+   tutorState.activeCheck = active ? active.check : -1;
+   document.body.classList.toggle("tutor-reveal-verify", !!active);
+   if (!hero3D || !hero3D.tutorZones) return;
+   const h = hero3D;
+   const zones = h.tutorZones;
+   const packZone = mod.zone || null;
+   const organic = buildState.blueprintKind === "organic";
+   zones.dock.visible = packZone === "dock";
+   zones.site.visible = packZone === "site" && !organic;
+   zones.septic.visible = packZone === "septic" && !organic;
+   h.tutorTarget = { zone: zone, packZone: packZone };
+   updateTutorStage(h, h.animTime || 0, 0);
+ }
+
  function render() {
    const cfg = DATA[state.mode];
    document.getElementById("app-title").textContent = cfg.title;
@@ -4167,7 +5529,7 @@ function hexToRgb(hex) {
    if (archModeBtn) archModeBtn.classList.toggle("active", state.mode === "arch");
    if (habModeBtn) habModeBtn.classList.toggle("active", state.mode === "habitat");
    const loadPackBtn = document.getElementById("btn-load-pack");
-   if (loadPackBtn) loadPackBtn.classList.toggle("active", state.mode === "clearcheck" || state.mode === "custom");
+   if (loadPackBtn) loadPackBtn.classList.toggle("active", state.mode === "clearcheck" || state.mode === "custom" || TUTOR_PACK_KEYS.indexOf(state.mode) >= 0);
    const packOptionBtns = document.querySelectorAll(".pack-option[data-pack]");
    for (let i = 0; i < packOptionBtns.length; i++) {
      packOptionBtns[i].classList.toggle("active", packOptionBtns[i].getAttribute("data-pack") === state.mode);
@@ -4215,13 +5577,15 @@ function hexToRgb(hex) {
      `).join("")}</div>`;
    };
 
+   let tutorLabels = null;
+   try { tutorLabels = getTutorModule(state.mode).labels || null; } catch (err) { tutorLabels = null; }
    const biomeLabelEl = document.getElementById("card-label-biome");
    if (biomeLabelEl) {
      biomeLabelEl.textContent = state.mode === "habitat"
        ? "BIOME // CLIMATE"
        : state.mode === "arch"
          ? "MATERIAL // FACADE"
-         : "EVIDENCE // PROVENANCE";
+         : (tutorLabels && tutorLabels.biome ? tutorLabels.biome : "EVIDENCE // PROVENANCE");
    }
    const creatureLabelEl = document.getElementById("card-label-creature");
    if (creatureLabelEl) {
@@ -4229,7 +5593,7 @@ function hexToRgb(hex) {
        ? "CREATURE // SPECS"
        : state.mode === "arch"
          ? "STRUCTURE // SITE"
-         : "SUBJECT // SCOPE";
+         : (tutorLabels && tutorLabels.creature ? tutorLabels.creature : "SUBJECT // SCOPE");
    }
 
    const biomeBodyEl = document.getElementById("card-biome-body");
@@ -4350,10 +5714,13 @@ function hexToRgb(hex) {
    }
 
    const activeCheckLabels = getActiveCheckLabels(cfg);
+   let tutorHitIndex = -1;
+   try { tutorHitIndex = getTutorActiveCheckIndex(); } catch (err) { tutorHitIndex = -1; }
    document.getElementById("check-list").innerHTML = activeCheckLabels.map((label, i) => {
      const isFail = presetFailed && presetCfg.failIndex === i;
+     const isTutorHit = i === tutorHitIndex;
      return `
-       <label class="check-item${isFail ? " check-fail" : ""}"${isFail ? ' data-check-fail="true"' : ""}>
+       <label class="check-item${isFail ? " check-fail" : ""}${isTutorHit ? " tutor-check-hit" : ""}"${isFail ? ' data-check-fail="true"' : ""}${isTutorHit ? ' data-tutor-hit="true" aria-current="true"' : ""} data-check-index="${i}">
          <input type="checkbox" ${state.checks[i] ? "checked" : ""} onchange="toggleCheck(${i})" />
          <span>${label}</span>
          ${isFail ? '<span class="check-flag">Fails</span>' : ""}
@@ -4409,6 +5776,7 @@ function hexToRgb(hex) {
        copyStatusTimer = null;
      }
    }
+   try { renderTutor(); } catch (err) {}
    try { syncBuildUI(); } catch (err) {}
    try { syncHero3D(); } catch (err) {}
    renderWeaverWires();
@@ -4904,6 +6272,8 @@ function hexToRgb(hex) {
    document.body.classList.toggle("build-mode", !buildState.materialize);
    try { syncBuilderStrip(); } catch (err) {}
    syncStudioDock();
+   try { syncTutorStage(); } catch (err) {}
+   try { positionTutorPanel(); } catch (err) {}
  }
 
  function loadBlueprint(id, opts) {
@@ -7656,6 +9026,539 @@ function createArchitecturalHome(THREE, variant) {
    }
  }
 
+ /* =====================================================================
+    HoloTutor 3D stage
+    - offline canvas textures: wood grain, concrete/stone, grass + soil
+      strata (Septic X-ray), subtle water shimmer
+    - golden-hour hemisphere light tied to state.sunAngle + state.dew
+    - three zone groups: dock (Waterfront), site (Site Plan / Architecture),
+      septic X-ray (Septic & Civil Layout). Visibility + highlight are driven
+      by syncTutorStage() / updateTutorStage() from the active pack + card.
+    ===================================================================== */
+ function tutorSeeded(seed) {
+   let s = (seed >>> 0) || 1;
+   return function () {
+     s = (s * 1664525 + 1013904223) >>> 0;
+     return s / 4294967296;
+   };
+ }
+
+ function createTutorTextures(THREE) {
+   function makeCanvas(w, h) {
+     const c = document.createElement("canvas");
+     c.width = w;
+     c.height = h;
+     return c;
+   }
+   function finish(canvas, srgb) {
+     const t = new THREE.CanvasTexture(canvas);
+     t.wrapS = THREE.RepeatWrapping;
+     t.wrapT = THREE.RepeatWrapping;
+     if (srgb && THREE.SRGBColorSpace && "colorSpace" in t) t.colorSpace = THREE.SRGBColorSpace;
+     t.anisotropy = 4;
+     t.needsUpdate = true;
+     return t;
+   }
+   const tex = {};
+
+   /* 1. Wood grain (dock planks, pilings) */
+   (function () {
+     const c = makeCanvas(256, 256);
+     const g = c.getContext("2d");
+     const rnd = tutorSeeded(7);
+     g.fillStyle = "#A9774A";
+     g.fillRect(0, 0, 256, 256);
+     const tones = ["#B3804F", "#A67444", "#B98A58", "#9F6E3E"];
+     for (let p = 0; p < 4; p++) {
+       const y0 = p * 64;
+       g.fillStyle = tones[p];
+       g.fillRect(0, y0 + 2, 256, 62);
+       g.fillStyle = "rgba(60,36,16,0.55)";
+       g.fillRect(0, y0, 256, 2);
+       for (let i = 0; i < 24; i++) {
+         const gy = y0 + 5 + rnd() * 55;
+         g.strokeStyle = "rgba(88,54,26," + (0.12 + rnd() * 0.22).toFixed(2) + ")";
+         g.lineWidth = 0.8 + rnd() * 1.4;
+         g.beginPath();
+         g.moveTo(0, gy);
+         for (let x = 0; x <= 256; x += 16) g.lineTo(x, gy + Math.sin((x + rnd() * 40) * 0.045 + i) * (1.4 + rnd() * 1.8));
+         g.stroke();
+       }
+       if (p % 2 === 0) {
+         const kx = 40 + rnd() * 176;
+         const ky = y0 + 22 + rnd() * 22;
+         for (let k = 3; k >= 0; k--) {
+           g.strokeStyle = "rgba(74,44,20," + (0.16 + k * 0.07).toFixed(2) + ")";
+           g.lineWidth = 1.1;
+           g.beginPath();
+           g.ellipse(kx, ky, 3 + k * 3.4, 2 + k * 2.1, 0.3, 0, Math.PI * 2);
+           g.stroke();
+         }
+       }
+     }
+     tex.wood = finish(c, true);
+   })();
+
+   /* 2. Concrete / stone (septic tank, D-box) */
+   (function () {
+     const c = makeCanvas(256, 256);
+     const g = c.getContext("2d");
+     const rnd = tutorSeeded(21);
+     g.fillStyle = "#B9B4A8";
+     g.fillRect(0, 0, 256, 256);
+     for (let i = 0; i < 900; i++) {
+       const x = rnd() * 256;
+       const y = rnd() * 256;
+       const r = 1 + rnd() * 7;
+       g.fillStyle = rnd() > 0.5
+         ? "rgba(255,255,255," + (0.03 + rnd() * 0.08).toFixed(2) + ")"
+         : "rgba(70,66,58," + (0.03 + rnd() * 0.09).toFixed(2) + ")";
+       g.beginPath();
+       g.arc(x, y, r, 0, Math.PI * 2);
+       g.fill();
+     }
+     g.strokeStyle = "rgba(72,68,60,0.32)";
+     g.lineWidth = 1.4;
+     for (let l = 1; l < 4; l++) {
+       g.beginPath();
+       g.moveTo(0, l * 64 + (rnd() - 0.5) * 4);
+       g.lineTo(256, l * 64 + (rnd() - 0.5) * 4);
+       g.stroke();
+     }
+     g.strokeStyle = "rgba(60,56,48,0.22)";
+     g.lineWidth = 1;
+     for (let v = 1; v < 4; v++) {
+       const x = v * 64 + (rnd() - 0.5) * 8;
+       g.beginPath();
+       g.moveTo(x, (v % 2) * 64);
+       g.lineTo(x, (v % 2) * 64 + 64);
+       g.stroke();
+     }
+     g.fillStyle = "rgba(58,54,46,0.5)";
+     for (let hx = 32; hx < 256; hx += 64) {
+       for (let hy = 32; hy < 256; hy += 64) {
+         g.beginPath();
+         g.arc(hx + 6, hy + 8, 2.2, 0, Math.PI * 2);
+         g.fill();
+       }
+     }
+     tex.stone = finish(c, true);
+   })();
+
+   /* 3. Grass + soil strata for the Septic X-ray */
+   (function () {
+     const c = makeCanvas(256, 256);
+     const g = c.getContext("2d");
+     const rnd = tutorSeeded(33);
+     const bands = [
+       { y: 0, h: 34, col: "#6E9B4E" },
+       { y: 34, h: 30, col: "#4A3A28" },
+       { y: 64, h: 58, col: "#7A5A3A" },
+       { y: 122, h: 52, col: "#A88A5C" },
+       { y: 174, h: 82, col: "#5C6E78" }
+     ];
+     for (let b = 0; b < bands.length; b++) {
+       g.fillStyle = bands[b].col;
+       g.fillRect(0, bands[b].y, 256, bands[b].h);
+     }
+     for (let i = 0; i < 170; i++) {
+       const x = rnd() * 256;
+       const hgt = 6 + rnd() * 12;
+       g.strokeStyle = rnd() > 0.5 ? "rgba(140,200,110,0.75)" : "rgba(64,110,58,0.75)";
+       g.lineWidth = 1.2;
+       g.beginPath();
+       g.moveTo(x, 34);
+       g.lineTo(x + (rnd() - 0.5) * 6, 34 - hgt);
+       g.stroke();
+     }
+     for (let i = 0; i < 700; i++) {
+       const y = 36 + rnd() * 218;
+       const x = rnd() * 256;
+       g.fillStyle = rnd() > 0.5
+         ? "rgba(30,22,14," + (0.08 + rnd() * 0.14).toFixed(2) + ")"
+         : "rgba(255,235,200," + (0.04 + rnd() * 0.08).toFixed(2) + ")";
+       g.beginPath();
+       g.arc(x, y, 0.8 + rnd() * 2.4, 0, Math.PI * 2);
+       g.fill();
+     }
+     for (let i = 0; i < 46; i++) {
+       const x = rnd() * 256;
+       const y = 126 + rnd() * 44;
+       const r = 2 + rnd() * 4.5;
+       g.fillStyle = "rgba(220,198,156,0.55)";
+       g.beginPath();
+       g.ellipse(x, y, r, r * 0.72, rnd() * 3, 0, Math.PI * 2);
+       g.fill();
+     }
+     g.fillStyle = "rgba(111,211,242,0.85)";
+     g.fillRect(0, 174, 256, 3);
+     g.fillStyle = "rgba(111,211,242,0.12)";
+     g.fillRect(0, 177, 256, 79);
+     tex.strata = finish(c, true);
+
+     const c2 = makeCanvas(128, 128);
+     const g2 = c2.getContext("2d");
+     g2.fillStyle = "#5E8C44";
+     g2.fillRect(0, 0, 128, 128);
+     for (let i = 0; i < 420; i++) {
+       g2.fillStyle = rnd() > 0.5 ? "rgba(140,200,110,0.5)" : "rgba(52,92,46,0.5)";
+       g2.fillRect(rnd() * 128, rnd() * 128, 2, 4 + rnd() * 4);
+     }
+     tex.grass = finish(c2, true);
+   })();
+
+   /* 4. Subtle water shimmer (additive, animated in updateTutorStage) */
+   (function () {
+     const c = makeCanvas(128, 128);
+     const g = c.getContext("2d");
+     const rnd = tutorSeeded(57);
+     g.clearRect(0, 0, 128, 128);
+     for (let i = 0; i < 26; i++) {
+       const x = rnd() * 128;
+       const y = rnd() * 128;
+       const r = 5 + rnd() * 14;
+       const grd = g.createRadialGradient(x, y, 0, x, y, r);
+       grd.addColorStop(0, "rgba(255,255,255," + (0.35 + rnd() * 0.3).toFixed(2) + ")");
+       grd.addColorStop(0.55, "rgba(190,235,255,0.14)");
+       grd.addColorStop(1, "rgba(190,235,255,0)");
+       g.fillStyle = grd;
+       g.beginPath();
+       g.ellipse(x, y, r, r * 0.42, 0, 0, Math.PI * 2);
+       g.fill();
+     }
+     tex.shimmer = finish(c, true);
+   })();
+
+   return tex;
+ }
+
+ function buildTutorZones(THREE, h) {
+   const tex = h.tutorTextures;
+   const waterY = h.env && typeof h.env.waterY === "number" ? h.env.waterY : -0.42;
+   const root = new THREE.Group();
+   root.name = "TutorZones";
+   h.scene.add(root);
+   const zones = { root: root };
+   const std = function (o) { return new THREE.MeshStandardMaterial(o); };
+   const bas = function (o) { return new THREE.MeshBasicMaterial(o); };
+
+   /* ============ Waterfront Playground: floating dock + buoyancy arc ============ */
+   (function () {
+     const g = new THREE.Group();
+     g.name = "TutorZoneDock";
+     const woodMat = std({ map: tex.wood, color: 0xFFFFFF, roughness: 0.74, metalness: 0.02, emissive: 0x3A2410, emissiveIntensity: 0 });
+     woodMat.userData.baseEmissive = 0;
+     woodMat.userData.tutorEmissive = 0.9;
+     const pontoonMat = std({ color: 0x2F7080, roughness: 0.5, metalness: 0.12, emissive: 0x0E3A4A, emissiveIntensity: 0.25 });
+     pontoonMat.userData.baseEmissive = 0.25;
+     pontoonMat.userData.tutorEmissive = 1.1;
+     const pilingMat = std({ map: tex.wood, color: 0x9A7A56, roughness: 0.85, metalness: 0, emissive: 0x3A2410, emissiveIntensity: 0 });
+     pilingMat.userData.baseEmissive = 0;
+     pilingMat.userData.tutorEmissive = 0.7;
+
+     const deck = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.09, 1.16), woodMat);
+     deck.position.set(1.5, 0.34, 0);
+     g.add(deck);
+     const fascia = new THREE.Mesh(new THREE.BoxGeometry(2.96, 0.07, 1.22), std({ color: 0x6E4A2C, roughness: 0.85 }));
+     fascia.position.set(1.5, 0.285, 0);
+     g.add(fascia);
+     for (let s = -1; s <= 1; s += 2) {
+       const pon = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 2.5, 18), pontoonMat);
+       pon.rotation.z = Math.PI / 2;
+       pon.position.set(1.5, 0.05, s * 0.42);
+       g.add(pon);
+     }
+     const pilingGeo = new THREE.CylinderGeometry(0.075, 0.09, 1.5, 12);
+     const capMat = std({ color: 0xE8D2A8, roughness: 0.6 });
+     const pilePos = [[0.22, -0.52], [0.22, 0.52], [2.64, -0.52], [2.64, 0.52]];
+     for (let i = 0; i < pilePos.length; i++) {
+       const pile = new THREE.Mesh(pilingGeo, pilingMat);
+       pile.position.set(pilePos[i][0], 0.5, pilePos[i][1]);
+       g.add(pile);
+       const cap = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 8), capMat);
+       cap.position.set(pilePos[i][0], 1.27, pilePos[i][1]);
+       g.add(cap);
+     }
+     const arcMat = bas({ color: 0xFFD27A, transparent: true, opacity: 0.42, depthWrite: false, fog: false });
+     const arc = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.032, 8, 40, Math.PI), arcMat);
+     arc.scale.set(1.62, 1, 1);
+     arc.position.set(1.5, 0.62, 0);
+     g.add(arc);
+     const tipGeo = new THREE.SphereGeometry(0.07, 10, 8);
+     const tipMat = bas({ color: 0xFFE3A0, fog: false });
+     for (let s = -1; s <= 1; s += 2) {
+       const tip = new THREE.Mesh(tipGeo, tipMat);
+       tip.position.set(1.5 + s * 0.86 * 1.62, 0.62, 0);
+       g.add(tip);
+     }
+     const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.24, 10), std({ color: 0x8CF2B4, emissive: 0x2E8A5A, emissiveIntensity: 0.5, roughness: 0.4 }));
+     arrow.position.set(1.5, 1.72, 0);
+     g.add(arrow);
+     const ringMat = bas({ color: 0xBFEFFF, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false });
+     const ring = new THREE.Mesh(new THREE.RingGeometry(0.92, 1.02, 48), ringMat);
+     ring.rotation.x = -Math.PI / 2;
+     ring.position.set(1.5, 0.03, 0);
+     g.add(ring);
+     const shimmerMat = bas({ map: tex.shimmer, color: 0xBFE9FF, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+     const shimmer = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.1), shimmerMat);
+     shimmer.rotation.x = -Math.PI / 2;
+     shimmer.position.set(1.5, 0.015, 0);
+     shimmer.renderOrder = 2;
+     g.add(shimmer);
+     const buoy = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 10), std({ color: 0xFF8A66, emissive: 0x7A2A1A, emissiveIntensity: 0.35, roughness: 0.45 }));
+     buoy.position.set(2.95, 0.08, 0.78);
+     g.add(buoy);
+
+     g.position.set(-5.15, waterY, 2.55);
+     g.rotation.y = -(Math.PI - 0.52);
+     g.userData = {
+       glowMats: [woodMat, pontoonMat, pilingMat],
+       arc: arc,
+       arcBase: 0.42,
+       shimmer: shimmer,
+       ringMat: ringMat,
+       anchor: new THREE.Vector3(-5.15, waterY + 0.06, 2.55)
+     };
+     root.add(g);
+     zones.dock = g;
+   })();
+
+   /* ============ Architect Site Plan / Architecture: solar path, overhang shade, setback ============ */
+   (function () {
+     const g = new THREE.Group();
+     g.name = "TutorZoneSite";
+     const arcMat = bas({ color: 0xFFE08A, transparent: true, opacity: 0.56, depthWrite: false, fog: false });
+     const arc = new THREE.Mesh(new THREE.BufferGeometry(), arcMat);
+     arc.frustumCulled = false;
+     g.add(arc);
+     const sunMarker = new THREE.Mesh(new THREE.SphereGeometry(0.2, 18, 14), bas({ color: 0xFFE7A8, fog: false }));
+     g.add(sunMarker);
+     const sunGlow = new THREE.Mesh(new THREE.SphereGeometry(0.42, 18, 14), bas({ color: 0xFFC66B, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+     g.add(sunGlow);
+     const shadeMat = bas({ color: 0x0A1B2C, transparent: true, opacity: 0.2, depthWrite: false, fog: false });
+     const shade = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.2), shadeMat);
+     shade.rotation.x = -Math.PI / 2;
+     shade.position.set(0, 0.05, 2.42);
+     g.add(shade);
+     const setPts = [
+       new THREE.Vector3(-3.65, 0.07, -3.65),
+       new THREE.Vector3(3.65, 0.07, -3.65),
+       new THREE.Vector3(3.65, 0.07, 3.65),
+       new THREE.Vector3(-3.65, 0.07, 3.65)
+     ];
+     const setGeo = new THREE.BufferGeometry().setFromPoints(setPts);
+     const setMat = new THREE.LineDashedMaterial({ color: 0xFFC66B, dashSize: 0.3, gapSize: 0.2, transparent: true, opacity: 0.7 });
+     const setback = new THREE.Line(setGeo, setMat);
+     setback.computeLineDistances();
+     g.add(setback);
+     const postMat = std({ color: 0xFFC66B, emissive: 0x7A4E0A, emissiveIntensity: 0.3, roughness: 0.5 });
+     for (let i = 0; i < 4; i++) {
+       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.34, 8), postMat);
+       post.position.set(setPts[i].x, 0.2, setPts[i].z);
+       g.add(post);
+     }
+     const pulseMat = bas({ color: 0xFFE7A6, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false });
+     const pulse = new THREE.Mesh(new THREE.RingGeometry(4.5, 4.62, 72), pulseMat);
+     pulse.rotation.x = -Math.PI / 2;
+     pulse.position.set(0, 0.06, 0);
+     pulse.visible = false;
+     g.add(pulse);
+     g.userData = {
+       glowMats: [],
+       arc: arc,
+       arcBase: 0.56,
+       sunMarker: sunMarker,
+       sunGlow: sunGlow,
+       shade: shade,
+       setback: setback,
+       pulse: pulse,
+       anchor: new THREE.Vector3(0, 0.06, 0.4)
+     };
+     root.add(g);
+     zones.site = g;
+   })();
+
+   /* ============ Septic & Civil Layout: floating X-ray soil slab ============ */
+   (function () {
+     const g = new THREE.Group();
+     g.name = "TutorZoneSeptic";
+     const W = 2.5, H = 1.05, D = 1.75;
+     const sideMat = std({ map: tex.strata, roughness: 0.95, metalness: 0, transparent: true, opacity: 0.94 });
+     sideMat.userData.baseEmissive = 0;
+     sideMat.userData.tutorEmissive = 0.4;
+     const topMat = std({ map: tex.grass, roughness: 0.95 });
+     const bottomMat = std({ color: 0x263742, roughness: 1 });
+     const slab = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), [sideMat, sideMat, topMat, bottomMat, sideMat, sideMat]);
+     g.add(slab);
+     const edges = new THREE.LineSegments(new THREE.EdgesGeometry(slab.geometry), new THREE.LineBasicMaterial({ color: 0x9FE3FF, transparent: true, opacity: 0.5 }));
+     g.add(edges);
+     const glassMat = bas({ color: 0x7FD8FF, transparent: true, opacity: 0.07, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+     const glass = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.94, H * 0.86), glassMat);
+     glass.position.set(0, 0, D / 2 + 0.006);
+     g.add(glass);
+     const stoneMat = std({ map: tex.stone, color: 0xE6E2D8, roughness: 0.82, metalness: 0.02, emissive: 0x1A3A4A, emissiveIntensity: 0 });
+     stoneMat.userData.baseEmissive = 0;
+     stoneMat.userData.tutorEmissive = 1.0;
+     const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.86, 20), stoneMat);
+     tank.rotation.z = Math.PI / 2;
+     tank.position.set(-0.62, -0.16, -0.12);
+     g.add(tank);
+     const manhole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.18, 14), std({ color: 0x8FA2B0, roughness: 0.7 }));
+     manhole.position.set(-0.62, 0.02, -0.12);
+     g.add(manhole);
+     const pipeMat = std({ color: 0x9FB4C2, roughness: 0.45, metalness: 0.2, emissive: 0x2A6A8A, emissiveIntensity: 0.15 });
+     pipeMat.userData.baseEmissive = 0.15;
+     pipeMat.userData.tutorEmissive = 1.4;
+     const outlet = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.56, 10), pipeMat);
+     outlet.rotation.z = Math.PI / 2;
+     outlet.position.set(-0.06, -0.06, -0.12);
+     g.add(outlet);
+     const dbox = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.24, 0.28), stoneMat);
+     dbox.position.set(0.2, -0.08, -0.02);
+     g.add(dbox);
+     const manifold = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.94, 10), pipeMat);
+     manifold.rotation.z = Math.PI / 2;
+     manifold.position.set(0.62, -0.08, 0);
+     g.add(manifold);
+     const trenchMat = std({ color: 0x8A7A66, roughness: 1, transparent: true, opacity: 0.55 });
+     const latX = [0.44, 0.74, 1.04];
+     for (let i = 0; i < latX.length; i++) {
+       const lat = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.8, 10), pipeMat);
+       lat.rotation.x = Math.PI / 2;
+       lat.position.set(latX[i], -0.13, 0.42);
+       g.add(lat);
+       const tr = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.16, 0.86), trenchMat);
+       tr.position.set(latX[i], -0.17, 0.42);
+       g.add(tr);
+     }
+     const waterMat = bas({ color: 0x3FA9D6, transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide, fog: false });
+     const waterTable = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.97, D * 0.95), waterMat);
+     waterTable.rotation.x = -Math.PI / 2;
+     waterTable.position.set(0, -0.44, 0);
+     g.add(waterTable);
+     const wtLine = new THREE.Mesh(new THREE.BoxGeometry(W * 0.98, 0.014, 0.02), bas({ color: 0x6FD3F2, fog: false }));
+     wtLine.position.set(0, -0.44, D / 2 + 0.002);
+     g.add(wtLine);
+     const bufMat = std({ color: 0x8CF2B4, emissive: 0x2E8A5A, emissiveIntensity: 0.45, roughness: 0.5 });
+     bufMat.userData.baseEmissive = 0.45;
+     bufMat.userData.tutorEmissive = 1.6;
+     const buf1 = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.24, 6), bufMat);
+     buf1.position.set(1.2, -0.3, 0.8);
+     g.add(buf1);
+     const buf2 = buf1.clone();
+     buf2.position.set(1.2, -0.3, 0.1);
+     g.add(buf2);
+     const pulseMat = bas({ color: 0xFFE7A6, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false });
+     const pulse = new THREE.Mesh(new THREE.RingGeometry(1.55, 1.66, 64), pulseMat);
+     pulse.rotation.x = -Math.PI / 2;
+     pulse.position.set(0, -0.86, 0);
+     pulse.visible = false;
+     g.add(pulse);
+
+     g.position.set(3.62, 1.04, 2.9);
+     g.rotation.y = -0.34;
+     g.userData = {
+       glowMats: [stoneMat, pipeMat, bufMat],
+       waterMat: waterMat,
+       pulse: pulse,
+       slab: slab,
+       anchor: new THREE.Vector3(3.62, 0.5, 2.9)
+     };
+     root.add(g);
+     zones.septic = g;
+   })();
+
+   /* Shared pulse ring for creature / habitat cards */
+   const crMat = bas({ color: 0xFFE7A6, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false });
+   const creatureRing = new THREE.Mesh(new THREE.RingGeometry(1.32, 1.44, 56), crMat);
+   creatureRing.rotation.x = -Math.PI / 2;
+   creatureRing.position.set(0, 0.07, 0.2);
+   creatureRing.visible = false;
+   root.add(creatureRing);
+   zones.creatureRing = creatureRing;
+
+   h.tutorZones = zones;
+   return zones;
+ }
+
+ function updateTutorSolarArc(h) {
+   const THREE = h && h.THREE;
+   const tz = h && h.tutorZones && h.tutorZones.site ? h.tutorZones.site.userData : null;
+   if (!tz || !tz.arc) return;
+   const angle = Math.max(4, Math.min(60, Number(state.sunAngle) || 14));
+   const azBase = Number(buildState.sunAzimuth) || -118;
+   const sig = angle + "|" + azBase;
+   if (h.tutorArcSig !== sig) {
+     h.tutorArcSig = sig;
+     const pts = [];
+     for (let i = 0; i <= 32; i++) {
+       const a = -1 + (i / 32) * 2;
+       const az = azBase + a * 72;
+       const elev = Math.max(5, angle + (1 - a * a) * 28);
+       const d = getSunDirection(THREE, elev, az);
+       pts.push(new THREE.Vector3(d.x * 9.6, Math.max(1.3, d.y * 9.6), d.z * 9.6));
+     }
+     const curve = new THREE.CatmullRomCurve3(pts);
+     const nextGeo = new THREE.TubeGeometry(curve, 56, 0.055, 6, false);
+     if (tz.arc.geometry) tz.arc.geometry.dispose();
+     tz.arc.geometry = nextGeo;
+   }
+   const sp = getSunDirection(THREE, angle, azBase).multiplyScalar(9.6);
+   if (sp.y < 1.3) sp.y = 1.3;
+   if (tz.sunMarker) tz.sunMarker.position.copy(sp);
+   if (tz.sunGlow) tz.sunGlow.position.copy(sp);
+ }
+
+ function updateTutorStage(h, time, dt) {
+   if (!h || !h.tutorZones) return;
+   const zones = h.tutorZones;
+   const target = h.tutorTarget || { zone: null, packZone: null };
+   const active = target.zone || null;
+   const t = time || 0;
+   const pulse = 0.5 + 0.5 * Math.sin(t * 3.6);
+   const keys = ["dock", "site", "septic"];
+   for (let i = 0; i < keys.length; i++) {
+     const k = keys[i];
+     const z = zones[k];
+     if (!z) continue;
+     const ud = z.userData;
+     const on = target.packZone === k;
+     if (z.visible !== on) z.visible = on;
+     if (!on) continue;
+     const lit = active === k ? (0.45 + 0.55 * pulse) : 0;
+     ud.glow = lit;
+     const gm = ud.glowMats || [];
+     for (let m = 0; m < gm.length; m++) {
+       const mt = gm[m];
+       if (mt && mt.userData && typeof mt.userData.baseEmissive === "number") {
+         mt.emissiveIntensity = mt.userData.baseEmissive + lit * (mt.userData.tutorEmissive || 1);
+       }
+     }
+     if (ud.arc) ud.arc.material.opacity = (ud.arcBase || 0.42) + lit * 0.5;
+     if (ud.pulse) {
+       ud.pulse.visible = lit > 0.02;
+       ud.pulse.material.opacity = lit * 0.55;
+       const ps = 1 + lit * 0.05;
+       ud.pulse.scale.set(ps, ps, 1);
+     }
+     if (ud.shimmer) {
+       ud.shimmer.material.opacity = 0.16 + 0.08 * Math.sin(t * 1.3) + lit * 0.3;
+       if (ud.shimmer.material.map) {
+         ud.shimmer.material.map.offset.x = (t * 0.013) % 1;
+         ud.shimmer.material.map.offset.y = (t * 0.009) % 1;
+       }
+     }
+     if (ud.ringMat) ud.ringMat.opacity = 0.2 + lit * 0.35;
+     if (ud.waterMat) ud.waterMat.opacity = 0.3 + 0.06 * Math.sin(t * 1.7) + lit * 0.22;
+     if (ud.setback) ud.setback.material.opacity = 0.62 + lit * 0.3;
+   }
+   if (zones.creatureRing) {
+     const on = active === "creature";
+     if (zones.creatureRing.visible !== on) zones.creatureRing.visible = on;
+     if (on) zones.creatureRing.material.opacity = 0.22 + 0.4 * pulse;
+   }
+ }
+
  function setupHero3D(THREE, OrbitControls, RoundedBoxGeometry, WaterClass, PostClasses) {
    const root = document.getElementById("hero-3d-root");
    const canvas = document.getElementById("hero-3d-canvas");
@@ -7719,6 +9622,9 @@ function createArchitecturalHome(THREE, variant) {
 
    const hemi = new THREE.HemisphereLight(0xdde8f2, 0x3a3732, 0.66);
    scene.add(hemi);
+   /* HoloTutor golden-hour hemisphere light (sky = warm sun, ground = mossy earth); driven in syncHero3D */
+   const tutorHemi = new THREE.HemisphereLight(0xFFE2B8, 0x4A5636, 0.32);
+   scene.add(tutorHemi);
    const ambient = new THREE.AmbientLight(0xffffff, 0.14);
    scene.add(ambient);
    const fill = new THREE.DirectionalLight(0x9fb5cb, 0.28);
@@ -7899,6 +9805,7 @@ function createArchitecturalHome(THREE, variant) {
      camera: camera,
      controls: controls,
      hemi: hemi,
+     tutorHemi: tutorHemi,
      ambient: ambient,
      fill: fill,
      sunLight: sunLight,
@@ -8036,10 +9943,20 @@ function createArchitecturalHome(THREE, variant) {
    };
    hero3D.frameBlueprint(buildState.blueprintId, true);
 
+   try {
+     hero3D.tutorTextures = createTutorTextures(THREE);
+     hero3D.tutorTarget = { zone: null, packZone: null };
+     hero3D.tutorArcSig = "";
+     buildTutorZones(THREE, hero3D);
+   } catch (err) {
+     hero3D.tutorZones = null;
+   }
+
    bindHeroCanvasInteraction(hero3D);
    rebuildBuildGeometry();
    syncHero3D();
    updateSkyEnvironment(hero3D);
+   try { syncTutorStage(); } catch (err) {}
    startHeroRenderLoop();
  }
 
@@ -8421,6 +10338,12 @@ function createArchitecturalHome(THREE, variant) {
    h.hemi.intensity = (0.52 + 0.2 * t) * (1 - 0.55 * night);
    h.ambient.intensity = (0.12 + 0.06 * t) * (1 - 0.4 * night) + 0.04;
    h.fill.intensity = (0.22 + 0.1 * t) * (1 - 0.5 * night) + 0.05 * night;
+   if (h.tutorHemi) {
+     /* Golden-hour hemisphere: warm peach sky at low sun, crisp daylight at noon, dew adds soft bounce */
+     h.tutorHemi.color.copy(new THREE.Color(0xFFB870)).lerp(new THREE.Color(0xFFF3DE), dayW);
+     h.tutorHemi.groundColor.copy(new THREE.Color(0x4A5636)).lerp(new THREE.Color(0x16202A), night);
+     h.tutorHemi.intensity = (0.2 + 0.34 * goldenW + dew * 0.0016) * (1 - 0.55 * night);
+   }
    h.renderer.toneMappingExposure = 1.05 + 0.07 * t - 0.08 * night;
    if ("environmentIntensity" in h.scene) h.scene.environmentIntensity = (0.62 - 0.28 * night) * (0.85 + 0.15 * dayW);
 
@@ -8532,6 +10455,13 @@ function createArchitecturalHome(THREE, variant) {
        }
        halo.material.opacity = Math.max(0, 0.06 + 0.4 * night + 0.16 * goldenW) * haloDim;
      }
+   }
+
+   if (h.tutorZones) {
+     try { updateTutorSolarArc(h); } catch (err) {}
+     const siteUd = h.tutorZones.site ? h.tutorZones.site.userData : null;
+     if (siteUd && siteUd.shade) siteUd.shade.material.opacity = 0.14 + 0.16 * t;
+     if (siteUd && siteUd.sunGlow) siteUd.sunGlow.material.opacity = (0.16 + 0.2 * goldenW) * (1 - 0.6 * night);
    }
 
    h.controls.enabled = buildState.materialize ? true : buildState.tool === "orbit";
@@ -8849,6 +10779,7 @@ function createArchitecturalHome(THREE, variant) {
 
      updateWaterRipples(h, dt);
      animateSculptedOrganic(h, h.animTime, dt);
+     updateTutorStage(h, h.animTime, dt);
 
      if (h.cameraTween) {
        const tw = h.cameraTween;
@@ -9215,7 +11146,25 @@ function createArchitecturalHome(THREE, variant) {
    loadBlueprint: loadBlueprint,
    placeBlock: placeBuildBlock,
    eraseBlock: eraseBuildBlock,
-   exportObject: buildBlueprintExportObject
+   exportObject: buildBlueprintExportObject,
+   getTutor: function () {
+     const h = hero3D;
+     const mod = getTutorModule(state.mode);
+     return {
+       moduleKey: mod.key,
+       zone: mod.zone || null,
+       activeCard: tutorState.activeCard,
+       highlightZone: tutorState.highlightZone,
+       activeCheck: tutorState.activeCheck,
+       open: tutorState.open,
+       auto: tutorState.auto,
+       frameFloating: tutorState.frameFloating,
+       cards: mod.cards.map(function (c) { return { id: c.id, title: c.title, check: c.check, zone: c.zone || null }; }),
+       zones: h && h.tutorZones ? { dock: !!h.tutorZones.dock.visible, site: !!h.tutorZones.site.visible, septic: !!h.tutorZones.septic.visible } : null,
+       textures: h && h.tutorTextures ? Object.keys(h.tutorTextures) : [],
+       hemi: h && h.tutorHemi ? { intensity: h.tutorHemi.intensity, color: "#" + h.tutorHemi.color.getHexString(), ground: "#" + h.tutorHemi.groundColor.getHexString() } : null
+     };
+   }
  };
 
  try {
@@ -9429,6 +11378,12 @@ try {
    initHero3D();
  } catch (err) {
    /* Three.js hero engine is progressive enhancement; SVG preview remains available. */
+ }
+
+try {
+   initTutorPanel();
+ } catch (err) {
+   /* HoloTutor visual guide is progressive enhancement; ignore init failures. */
  }
 
  render();
