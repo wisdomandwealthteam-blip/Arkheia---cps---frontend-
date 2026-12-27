@@ -1535,6 +1535,16 @@
     }
     .weaver-controls button:hover { background: #F3F4F6; }
     .weaver-controls button:active { background: #1F2937; color: #FFFFFF; border-color: #1F2937; }
+    .weaver-controls .layout-reset-btn {
+      padding: 0 12px;
+      border-color: #E1E1E6;
+      background: rgba(255,255,255,0.72);
+      color: #4B5563;
+      font-size: 10px;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .weaver-controls .layout-reset-btn:hover { background: #FFFFFF; border-color: #CFD4DC; color: #1F2937; }
     .canvas-stage {
       position: relative;
       width: 1260px;
@@ -1552,13 +1562,16 @@
     }
     .weaver-wire {
       fill: none;
-      stroke: #A7ADB8;
+      stroke: #9CA3AF;
       stroke-width: 1.5;
       stroke-linecap: round;
       opacity: 0.85;
-      transition: stroke 0.2s ease, opacity 0.2s ease;
+      transition: stroke 0.18s ease, stroke-width 0.18s ease, opacity 0.18s ease;
     }
-    .weaver-wire:hover { stroke: #6B7280; opacity: 1; }
+    .weaver-wire.is-fail { stroke: #D97706; stroke-width: 2px; opacity: 1; }
+    .weaver-wire.is-active { stroke: #111827; stroke-width: 2.25px; opacity: 1; }
+    .weaver-wire.is-fail.is-active { stroke: #111827; stroke-width: 2.25px; }
+    .weaver-wire:hover { stroke: #111827; opacity: 1; }
     .weaver-wire-label { display: none !important; }
     .input-nodes-layer { display: contents; }
     .floating-card {
@@ -1573,11 +1586,19 @@
     }
     .floating-card.dragging {
       cursor: grabbing;
-      z-index: 20;
+      z-index: 100;
     }
     .floating-card.dragging .card-shell {
       box-shadow: 0 20px 44px rgba(17,24,39,0.16), 0 4px 12px rgba(17,24,39,0.08);
     }
+    .card-drag-handle {
+      touch-action: none;
+      cursor: grab;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .floating-card.dragging .card-drag-handle { cursor: grabbing; }
     .card-label {
       font-family: var(--font-mono);
       font-size: 10px;
@@ -1671,6 +1692,23 @@
       box-shadow: 0 0 0 3px rgba(255,255,255,0.8), 0 1px 3px rgba(17,24,39,0.18);
       z-index: 5;
       pointer-events: none;
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card-port.is-fail {
+      border-color: #D97706;
+      background: #FFF7E8;
+      box-shadow: 0 0 0 3px rgba(217,119,6,0.16), 0 0 0 5px rgba(217,119,6,0.06);
+      animation: portAlertPulse 1.5s ease-in-out infinite;
+    }
+    .card-port.is-active {
+      border-color: #111827;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(17,24,39,0.14), 0 1px 3px rgba(17,24,39,0.18);
+    }
+    .card-port.is-fail.is-active { border-color: #111827; background: #FFF7E8; }
+    @keyframes portAlertPulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(217,119,6,0.14), 0 0 0 5px rgba(217,119,6,0.04); }
+      50% { box-shadow: 0 0 0 4px rgba(217,119,6,0.28), 0 0 0 8px rgba(217,119,6,0.10); }
     }
     .card-port.port-out { right: -6px; top: 50%; transform: translateY(-50%); }
     .card-port.port-in { left: -6px; }
@@ -1799,6 +1837,11 @@
       .guide-strip { margin: 8px 12px 0; border-radius: 14px; }
       .pack-menu { margin: 8px 12px 0; }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .weaver-wire,
+      .card-port { transition: none !important; }
+      .card-port.is-fail { animation: none !important; }
+    }
   </style>
 </head>
 <body data-audience="everyday">
@@ -1866,34 +1909,35 @@
 
   <main class="studio-workspace" aria-label="EDUIT node canvas">
     <div id="weaver-canvas" aria-label="Infinite grid node canvas">
-      <div class="weaver-controls" role="group" aria-label="Canvas zoom controls">
+      <div class="weaver-controls" role="group" aria-label="Canvas zoom and layout controls">
         <button type="button" id="weaver-zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
         <button type="button" id="weaver-reset" aria-label="Reset view" title="Reset view">Reset</button>
         <button type="button" id="weaver-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+        <button type="button" id="weaver-reset-layout" class="layout-reset-btn" aria-label="Reset node layout" title="Reset node layout">Reset Layout</button>
       </div>
       <div id="weaver-surface">
         <div class="canvas-stage" id="canvas-stage">
           <svg class="weaver-wires connector-layer" id="weaver-wires" aria-hidden="true" focusable="false"></svg>
 
           <div id="blocks-container" class="input-nodes-layer">
-            <section class="floating-card input-card" id="card-biome" data-card-id="biome" data-node-id="n2" style="--card-x: 28px; --card-y: 24px; --card-w: 300px;" aria-label="Biome and climate input node">
-              <div class="card-label" id="card-label-biome">BIOME // CLIMATE</div>
+            <section class="floating-card input-card" id="card-biome" data-card-id="biome" data-node-id="n2" data-default-x="28" data-default-y="24" style="--card-x: 28px; --card-y: 24px; --card-w: 300px;" aria-label="Biome and climate input node">
+              <div class="card-label card-drag-handle" id="card-label-biome">BIOME // CLIMATE</div>
               <div class="card-shell">
                 <div class="card-body" id="card-biome-body"></div>
                 <span class="card-port port-out" data-port-out="biome" title="Biome and climate output" aria-label="Biome and climate output"></span>
               </div>
             </section>
 
-            <section class="floating-card input-card" id="card-creature" data-card-id="creature" data-node-id="n1" style="--card-x: 28px; --card-y: 332px; --card-w: 300px;" aria-label="Creature specs input node">
-              <div class="card-label" id="card-label-creature">CREATURE // SPECS</div>
+            <section class="floating-card input-card" id="card-creature" data-card-id="creature" data-node-id="n1" data-default-x="28" data-default-y="332" style="--card-x: 28px; --card-y: 332px; --card-w: 300px;" aria-label="Creature specs input node">
+              <div class="card-label card-drag-handle" id="card-label-creature">CREATURE // SPECS</div>
               <div class="card-shell">
                 <div class="card-body" id="card-creature-body"></div>
                 <span class="card-port port-out" data-port-out="creature" title="Creature specs output" aria-label="Creature specs output"></span>
               </div>
             </section>
 
-            <section class="floating-card input-card" id="card-lighting" data-card-id="lighting" data-node-id="n4" style="--card-x: 368px; --card-y: 40px; --card-w: 300px;" aria-label="Lighting and temperature input node">
-              <div class="card-label">LIGHTING // TEMPERATURE</div>
+            <section class="floating-card input-card" id="card-lighting" data-card-id="lighting" data-node-id="n4" data-default-x="368" data-default-y="40" style="--card-x: 368px; --card-y: 40px; --card-w: 300px;" aria-label="Lighting and temperature input node">
+              <div class="card-label card-drag-handle">LIGHTING // TEMPERATURE</div>
               <div class="card-shell">
                 <div class="card-body" id="card-lighting-body">
                   <div class="node-tag">NODE 04 · ATMOSPHERE</div>
@@ -1920,10 +1964,10 @@
             </section>
           </div>
 
-          <aside class="floating-card verification-card status-warn" id="card-verification" data-card-id="verification" data-status="warn" style="--card-x: 368px; --card-y: 300px; --card-w: 320px;" aria-label="4-point verification panel">
-            <div class="card-label">VERIFICATION // 4-POINT GATE</div>
+          <aside class="floating-card verification-card status-warn" id="card-verification" data-card-id="verification" data-status="warn" data-default-x="368" data-default-y="300" style="--card-x: 368px; --card-y: 300px; --card-w: 320px;" aria-label="4-point verification panel">
+            <div class="card-label card-drag-handle">VERIFICATION // 4-POINT GATE</div>
             <div class="card-shell">
-              <div class="verification-head">
+              <div class="verification-head card-drag-handle">
                 <div class="verification-heading">
                   <div class="node-tag">EDUIT 4-POINT VERIFICATION</div>
                   <div class="verification-status-pill status-warn" id="verification-status">0/4 · NEEDS CHECKS</div>
@@ -1959,10 +2003,10 @@
             </div>
           </aside>
 
-          <section class="floating-card output-card" id="card-simulation" data-card-id="simulation" style="--card-x: 730px; --card-y: 60px; --card-w: 500px;" aria-label="Living realistic simulation output node">
-            <div class="card-label">SIMULATION // OUTPUT</div>
+          <section class="floating-card output-card" id="card-simulation" data-card-id="simulation" data-default-x="730" data-default-y="60" style="--card-x: 730px; --card-y: 60px; --card-w: 500px;" aria-label="Living realistic simulation output node">
+            <div class="card-label card-drag-handle">SIMULATION // OUTPUT</div>
             <div class="card-shell simulation-shell">
-              <div class="sim-card-head">
+              <div class="sim-card-head card-drag-handle">
                 <div>
                   <div class="node-tag">LIVING REALISTIC SIMULATION</div>
                   <div class="node-title">Living Realistic Simulation</div>
@@ -2865,13 +2909,151 @@ function focusVerifyButton() {
 
  let weaverWireRaf = null;
 
- function scheduleWeaverWires() {
-   if (weaverWireRaf !== null) cancelAnimationFrame(weaverWireRaf);
-   weaverWireRaf = requestAnimationFrame(function () {
-     weaverWireRaf = null;
-     renderWeaverWires();
-   });
- }
+function scheduleWeaverWires() {
+  if (weaverWireRaf !== null) cancelAnimationFrame(weaverWireRaf);
+  weaverWireRaf = requestAnimationFrame(function () {
+    weaverWireRaf = null;
+    renderWeaverWires();
+  });
+}
+
+let activeConnectorId = null;
+let layoutResetRaf = null;
+
+function getCheckConnectorId(index, cfg) {
+  const checks = cfg && cfg.checks ? cfg.checks : [];
+  const label = String(checks[index] || "").toLowerCase();
+  if (/light|sun|solar|temperature|atmosphere|hash|deterministic/.test(label)) return "lighting";
+  if (/biome|material|evidence|provenance|climate|durability|habitat/.test(label)) return "biome";
+  if (/creature|behavior|behaviour|stance|subject|claim|foundation|slope|anchor|cantilever|load|structure|threshold|scope|viability/.test(label)) return "creature";
+  const fallback = state.mode === "habitat"
+    ? ["biome", "creature", "lighting", "biome"]
+    : ["creature", "biome", "lighting", "creature"];
+  return fallback[index] || "creature";
+}
+
+function getFailingConnections() {
+  const cfg = DATA[state.mode];
+  const failing = new Set();
+  if (!cfg || !cfg.checks) return failing;
+  const passedCount = state.checks.filter(Boolean).length;
+  const presetCfg = activePreset && PRESETS[activePreset] && PRESETS[activePreset].mode === state.mode
+    ? PRESETS[activePreset]
+    : null;
+  const presetFailed = !!(presetCfg && presetCfg.failIndex >= 0 && !state.checks[presetCfg.failIndex]);
+  if (presetFailed) failing.add(getCheckConnectorId(presetCfg.failIndex, cfg));
+  if (passedCount > 0) {
+    for (let i = 0; i < cfg.checks.length; i++) {
+      if (!state.checks[i]) failing.add(getCheckConnectorId(i, cfg));
+    }
+  }
+  return failing;
+}
+
+function applyConnectorStateClasses() {
+  const stage = document.getElementById("canvas-stage");
+  const svg = document.getElementById("weaver-wires");
+  if (!stage || !svg) return;
+  const failing = getFailingConnections();
+  const wires = svg.querySelectorAll(".weaver-wire[data-connection]");
+  for (let i = 0; i < wires.length; i++) {
+    const wire = wires[i];
+    const id = wire.getAttribute("data-connection");
+    const isFail = failing.has(id);
+    const isActive = activeConnectorId === id;
+    wire.classList.toggle("is-fail", isFail);
+    wire.classList.toggle("is-active", isActive);
+    wire.setAttribute("data-wire-state", isActive ? "active" : isFail ? "fail" : "idle");
+  }
+  const ports = stage.querySelectorAll(".card-port[data-port-out], .card-port[data-port-in]");
+  for (let j = 0; j < ports.length; j++) {
+    const port = ports[j];
+    const id = port.getAttribute("data-port-out") || port.getAttribute("data-port-in");
+    const isFail = failing.has(id);
+    const isActive = activeConnectorId === id;
+    port.classList.toggle("is-fail", isFail);
+    port.classList.toggle("is-active", isActive);
+    port.setAttribute("data-port-state", isActive ? "active" : isFail ? "fail" : "idle");
+  }
+}
+
+function setActiveConnector(id) {
+  const next = id || null;
+  if (activeConnectorId === next) return;
+  activeConnectorId = next;
+  applyConnectorStateClasses();
+}
+
+function resetCardLayout() {
+  const stage = document.getElementById("canvas-stage");
+  if (!stage) return;
+  const cards = Array.from(stage.querySelectorAll(".floating-card"));
+  if (!cards.length) return;
+  if (layoutResetRaf !== null) {
+    cancelAnimationFrame(layoutResetRaf);
+    layoutResetRaf = null;
+  }
+  const reduceMotion = getAudience() === "calm" ||
+    (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const items = cards.map(function (card) {
+    const cs = window.getComputedStyle(card);
+    const currentX = parseFloat(cs.getPropertyValue("--card-x")) || card.offsetLeft || 0;
+    const currentY = parseFloat(cs.getPropertyValue("--card-y")) || card.offsetTop || 0;
+    const defaultX = parseFloat(card.getAttribute("data-default-x"));
+    const defaultY = parseFloat(card.getAttribute("data-default-y"));
+    card.classList.remove("dragging");
+    return {
+      card: card,
+      fromX: currentX,
+      fromY: currentY,
+      toX: isFinite(defaultX) ? defaultX : currentX,
+      toY: isFinite(defaultY) ? defaultY : currentY
+    };
+  });
+  const needsMove = items.some(function (it) {
+    return Math.abs(it.toX - it.fromX) > 0.5 || Math.abs(it.toY - it.fromY) > 0.5;
+  });
+  if (!needsMove) {
+    scheduleWeaverWires();
+    return;
+  }
+  if (reduceMotion) {
+    items.forEach(function (it) {
+      it.card.style.setProperty("--card-x", it.toX + "px");
+      it.card.style.setProperty("--card-y", it.toY + "px");
+    });
+    scheduleWeaverWires();
+    return;
+  }
+  const duration = 320;
+  const start = performance.now();
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+  function step(now) {
+    const t = Math.min(1, Math.max(0, (now - start) / duration));
+    const k = easeOutCubic(t);
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      const x = it.fromX + (it.toX - it.fromX) * k;
+      const y = it.fromY + (it.toY - it.fromY) * k;
+      it.card.style.setProperty("--card-x", x.toFixed(1) + "px");
+      it.card.style.setProperty("--card-y", y.toFixed(1) + "px");
+    }
+    renderWeaverWires();
+    if (t < 1) {
+      layoutResetRaf = requestAnimationFrame(step);
+    } else {
+      layoutResetRaf = null;
+      for (let i = 0; i < items.length; i++) {
+        items[i].card.style.setProperty("--card-x", items[i].toX + "px");
+        items[i].card.style.setProperty("--card-y", items[i].toY + "px");
+      }
+      renderWeaverWires();
+    }
+  }
+  layoutResetRaf = requestAnimationFrame(step);
+}
 
 function renderWeaverWires() {
   try {
@@ -2894,6 +3076,7 @@ function renderWeaverWires() {
       { id: "lighting" },
       { id: "creature" }
     ];
+    const failing = getFailingConnections();
     let markup = "";
     for (let i = 0; i < connections.length; i++) {
       const conn = connections[i];
@@ -2914,9 +3097,13 @@ function renderWeaverWires() {
         (bx - bend).toFixed(1), by.toFixed(1),
         bx.toFixed(1), by.toFixed(1)
       ].join(" ");
-      markup += `<path class="weaver-wire connector-wire" data-connection="${conn.id}" data-wire-type="${conn.id}" d="${d}"></path>`;
+      const isFail = failing.has(conn.id);
+      const isActive = activeConnectorId === conn.id;
+      const wireClass = "weaver-wire connector-wire" + (isFail ? " is-fail" : "") + (isActive ? " is-active" : "");
+      markup += `<path class="${wireClass}" data-connection="${conn.id}" data-wire-type="${conn.id}" data-wire-state="${isActive ? "active" : isFail ? "fail" : "idle"}" d="${d}"></path>`;
     }
     svg.innerHTML = markup;
+    applyConnectorStateClasses();
   } catch (err) {
     /* Slice 7 input-to-output bezier connectors are progressive enhancement; ignore layout failures. */
   }
@@ -2943,67 +3130,137 @@ function initFloatingCards() {
   if (!stage) return;
   const cards = Array.from(stage.querySelectorAll(".floating-card"));
   const interactiveSelector = "button, input, textarea, select, label, a, .chip-btn, .preset-btn, .check-item, .verification-toggle, .receipt-actions, .verify-box, .weaver-controls, .dag-node, .weave-node, [role='button']";
+  let activeDrag = null;
   function currentScale() {
     if (!surface || !surface.offsetWidth) return 1;
     const rect = surface.getBoundingClientRect();
     return rect.width ? (rect.width / surface.offsetWidth) || 1 : 1;
   }
+  function cancelLayoutTween() {
+    if (layoutResetRaf !== null) {
+      cancelAnimationFrame(layoutResetRaf);
+      layoutResetRaf = null;
+    }
+  }
+  function finishDrag(pointerId) {
+    if (!activeDrag || (pointerId !== undefined && activeDrag.pointerId !== pointerId)) return;
+    const drag = activeDrag;
+    activeDrag = null;
+    try { drag.card.releasePointerCapture(drag.pointerId); } catch (err) {}
+    drag.card.classList.remove("dragging");
+    if (drag.pointerType !== "mouse") setActiveConnector(null);
+    scheduleWeaverWires();
+  }
+  function onWindowPointerMove(e) {
+    if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
+    e.stopPropagation();
+    if (e.cancelable) e.preventDefault();
+    const drag = activeDrag;
+    const dx = (e.clientX - drag.startX) / drag.scale;
+    const dy = (e.clientY - drag.startY) / drag.scale;
+    const maxX = Math.max(0, drag.stageW - drag.cardW);
+    const maxY = Math.max(0, drag.stageH - drag.cardH);
+    const nextX = Math.max(0, Math.min(maxX, drag.origX + dx));
+    const nextY = Math.max(0, Math.min(maxY, drag.origY + dy));
+    drag.card.style.setProperty("--card-x", nextX + "px");
+    drag.card.style.setProperty("--card-y", nextY + "px");
+    scheduleWeaverWires();
+  }
+  function onWindowPointerEnd(e) {
+    if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
+    e.stopPropagation();
+    finishDrag(e.pointerId);
+  }
+  window.addEventListener("pointermove", onWindowPointerMove, { capture: true, passive: false });
+  window.addEventListener("pointerup", onWindowPointerEnd, true);
+  window.addEventListener("pointercancel", onWindowPointerEnd, true);
+
+  function startDrag(card, e) {
+    e.stopPropagation();
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (e.target && e.target.closest && e.target.closest(interactiveSelector)) return;
+    if (activeDrag) return;
+    cancelLayoutTween();
+    const cs = window.getComputedStyle(card);
+    const origX = parseFloat(cs.getPropertyValue("--card-x"));
+    const origY = parseFloat(cs.getPropertyValue("--card-y"));
+    activeDrag = {
+      pointerId: e.pointerId,
+      pointerType: e.pointerType || "mouse",
+      card: card,
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: isFinite(origX) ? origX : card.offsetLeft,
+      origY: isFinite(origY) ? origY : card.offsetTop,
+      cardW: card.offsetWidth,
+      cardH: card.offsetHeight,
+      stageW: stage.offsetWidth,
+      stageH: stage.offsetHeight,
+      scale: currentScale()
+    };
+    try { card.setPointerCapture(e.pointerId); } catch (err) {}
+    card.classList.add("dragging");
+    if (card.classList.contains("input-card")) {
+      setActiveConnector(card.getAttribute("data-card-id"));
+    } else {
+      setActiveConnector(null);
+    }
+    if (e.cancelable) e.preventDefault();
+  }
+
   for (let i = 0; i < cards.length; i++) {
     (function (card) {
-      let drag = null;
-      function onPointerDown(e) {
+      card.addEventListener("dragstart", function (e) { e.preventDefault(); });
+      const handles = Array.from(card.querySelectorAll(".card-drag-handle"));
+      handles.forEach(function (handle) {
+        handle.addEventListener("pointerdown", function (e) { startDrag(card, e); });
+      });
+      card.addEventListener("pointerdown", function (e) {
         e.stopPropagation();
-        if (e.pointerType === "mouse" && e.button !== 0) return;
+        if (card.classList.contains("input-card") && !activeDrag) {
+          setActiveConnector(card.getAttribute("data-card-id"));
+        }
         if (e.target && e.target.closest && e.target.closest(interactiveSelector)) return;
-        drag = {
-          pointerId: e.pointerId,
-          startX: e.clientX,
-          startY: e.clientY,
-          origX: card.offsetLeft,
-          origY: card.offsetTop,
-          cardW: card.offsetWidth,
-          cardH: card.offsetHeight,
-          stageW: stage.offsetWidth,
-          stageH: stage.offsetHeight,
-          scale: currentScale()
-        };
-        try { card.setPointerCapture(e.pointerId); } catch (err) {}
-        card.classList.add("dragging");
-        if (e.cancelable) e.preventDefault();
-      }
-      function onPointerMove(e) {
-        if (!drag || e.pointerId !== drag.pointerId) return;
-        e.stopPropagation();
-        const dx = (e.clientX - drag.startX) / drag.scale;
-        const dy = (e.clientY - drag.startY) / drag.scale;
-        const maxX = Math.max(0, drag.stageW - drag.cardW);
-        const maxY = Math.max(0, drag.stageH - drag.cardH);
-        const nextX = Math.max(0, Math.min(maxX, drag.origX + dx));
-        const nextY = Math.max(0, Math.min(maxY, drag.origY + dy));
-        card.style.setProperty("--card-x", nextX + "px");
-        card.style.setProperty("--card-y", nextY + "px");
-        scheduleWeaverWires();
-      }
-      function endDrag(e) {
-        if (!drag || e.pointerId !== drag.pointerId) return;
-        e.stopPropagation();
-        try { card.releasePointerCapture(e.pointerId); } catch (err) {}
-        drag = null;
-        card.classList.remove("dragging");
-        scheduleWeaverWires();
-      }
-      card.addEventListener("pointerdown", onPointerDown);
-      card.addEventListener("pointermove", onPointerMove);
-      card.addEventListener("pointerup", endDrag);
-      card.addEventListener("pointercancel", endDrag);
+        if (handles.length && e.target && e.target.closest && e.target.closest(".card-drag-handle")) return;
+        startDrag(card, e);
+      });
       card.addEventListener("lostpointercapture", function (e) {
-        if (drag && e.pointerId === drag.pointerId) {
-          drag = null;
-          card.classList.remove("dragging");
-          scheduleWeaverWires();
+        if (activeDrag && activeDrag.card === card && activeDrag.pointerId === e.pointerId) {
+          finishDrag(e.pointerId);
         }
       });
+      if (card.classList.contains("input-card")) {
+        const id = card.getAttribute("data-card-id");
+        card.addEventListener("pointerenter", function (e) {
+          if (e.pointerType === "touch" || activeDrag) return;
+          setActiveConnector(id);
+        });
+        card.addEventListener("pointerleave", function (e) {
+          if (e.pointerType === "touch" || activeDrag) return;
+          setActiveConnector(null);
+        });
+        card.addEventListener("focusin", function () { setActiveConnector(id); });
+        card.addEventListener("focusout", function (e) {
+          if (!activeDrag && !card.contains(e.relatedTarget)) setActiveConnector(null);
+        });
+        card.addEventListener("input", function () { setActiveConnector(id); });
+        card.addEventListener("change", function () { setActiveConnector(id); });
+        card.addEventListener("click", function () { setActiveConnector(id); });
+      }
     })(cards[i]);
+  }
+  document.addEventListener("pointerdown", function (e) {
+    if (activeDrag) return;
+    if (e.target && e.target.closest && e.target.closest(".input-card")) return;
+    setActiveConnector(null);
+  }, true);
+  const resetLayoutBtn = document.getElementById("weaver-reset-layout");
+  if (resetLayoutBtn) {
+    resetLayoutBtn.addEventListener("click", function () {
+      if (activeDrag) finishDrag(activeDrag.pointerId);
+      setActiveConnector(null);
+      resetCardLayout();
+    });
   }
 }
 
