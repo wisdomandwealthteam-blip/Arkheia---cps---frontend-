@@ -838,6 +838,72 @@
         animation-duration: 0.001ms !important;
       }
     }
+
+    /* Sun-angle & Morning-dew Atmosphere Engine (Slice 3) */
+    .slider-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 2px 0 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-light);
+    }
+
+    .slider-label strong {
+      color: #E8C589;
+      font-weight: 800;
+    }
+
+    .atmo-telemetry {
+      display: none;
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      flex-direction: column;
+      gap: 2px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(31, 41, 51, 0.72);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: #F7F5F0;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.35;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    body[data-audience="pro"] .atmo-telemetry {
+      display: flex;
+    }
+
+    body[data-audience="calm"] #svg-stage {
+      filter: saturate(0.82) brightness(1.02);
+    }
+
+    body[data-audience="calm"] .slider-label {
+      font-size: 14px;
+      margin: 4px 0 6px;
+    }
+
+    body[data-audience="calm"] .slider-wrap input[type="range"] {
+      height: 34px;
+    }
+
+    body[data-audience="calm"] #svg-stage * {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #svg-stage * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
   </style>
 </head>
 <body data-audience="everyday">
@@ -899,6 +965,7 @@
       <div class="sim-stage">
         <div class="sim-badge" id="sim-badge">Live Preview</div>
         <div id="svg-stage" style="width:100%;height:100%;"></div>
+        <div class="atmo-telemetry" id="atmo-telemetry" aria-live="polite"></div>
       </div>
 
       <div class="telemetry-strip" id="telemetry-strip"></div>
@@ -1029,10 +1096,13 @@
       }
     };
 
+    const DEW_DEFAULT = 30;
+
     let state = {
       mode: "arch",
       selections: { n1: 0, n2: 0, n3: 0 },
       sunAngle: 14,
+      dew: DEW_DEFAULT,
       checks: [false, false, false, false],
       receipt: null
     };
@@ -1076,6 +1146,7 @@
  function resetAll() {
    state.selections = { n1: 0, n2: 0, n3: 0 };
    state.sunAngle = 14;
+   state.dew = DEW_DEFAULT;
    state.checks = [false, false, false, false];
    state.receipt = null;
    render();
@@ -1094,6 +1165,11 @@
 
  function updateSun(val) {
    state.sunAngle = Number(val);
+   render();
+ }
+
+ function updateDew(val) {
+   state.dew = Math.max(0, Math.min(100, Number(val) || 0));
    render();
  }
 
@@ -1190,11 +1266,80 @@
    }
  }
 
+ function hexToRgb(hex) {
+   const h = String(hex).replace("#", "");
+   return [
+     parseInt(h.slice(0, 2), 16) || 0,
+     parseInt(h.slice(2, 4), 16) || 0,
+     parseInt(h.slice(4, 6), 16) || 0
+   ];
+ }
+
+ function mixHex(a, b, t) {
+   const ca = hexToRgb(a);
+   const cb = hexToRgb(b);
+   const k = Math.max(0, Math.min(1, t));
+   const out = [0, 1, 2].map(function (i) {
+     return Math.round(ca[i] + (cb[i] - ca[i]) * k).toString(16).padStart(2, "0");
+   });
+   return "#" + out.join("");
+ }
+
+ function skyPalette(angle) {
+   const stops = [
+     { a: 4, top: "#101A24", bot: "#3A3440" },
+     { a: 12, top: "#1E3040", bot: "#C77B55" },
+     { a: 24, top: "#35566F", bot: "#E3A56F" },
+     { a: 38, top: "#4E7A9C", bot: "#CBE0EA" },
+     { a: 60, top: "#4E7A9C", bot: "#DFF0F7" }
+   ];
+   if (angle <= stops[0].a) return { top: stops[0].top, bot: stops[0].bot };
+   for (let i = 0; i < stops.length - 1; i++) {
+     if (angle <= stops[i + 1].a) {
+       const t = (angle - stops[i].a) / (stops[i + 1].a - stops[i].a);
+       return {
+         top: mixHex(stops[i].top, stops[i + 1].top, t),
+         bot: mixHex(stops[i].bot, stops[i + 1].bot, t)
+       };
+     }
+   }
+   const last = stops[stops.length - 1];
+   return { top: last.top, bot: last.bot };
+ }
+
+ function computeAtmosphere() {
+   const angle = Math.max(4, Math.min(60, Number(state.sunAngle) || 14));
+   const dew = Math.max(0, Math.min(100, Number(state.dew) || 0));
+   const t = (angle - 4) / 56;
+   const calm = getAudience() === "calm";
+   const palette = skyPalette(angle);
+   const skyTop = calm ? mixHex(palette.top, "#D9D4C9", 0.18) : palette.top;
+   const skyBot = calm ? mixHex(palette.bot, "#EDE7DC", 0.22) : palette.bot;
+   const dewFactor = dew / 100;
+   return {
+     angle: angle,
+     dew: dew,
+     t: t,
+     calm: calm,
+     skyTop: skyTop,
+     skyBot: skyBot,
+     sunX: 120 + t * 460,
+     sunY: 215 - t * 150,
+     sunRadius: 27 + t * 5,
+     sunOpacity: calm ? 0.72 : 0.92,
+     sunGlowOpacity: calm ? 0.45 : 0.8,
+     mistOpacity: Math.min(0.72, dewFactor * (calm ? 0.55 : 0.78)),
+     dewOpacity: Math.min(0.8, dewFactor * (calm ? 0.45 : 0.7)),
+     shadowScale: 1 - t * 0.55,
+     shadowOpacity: (calm ? 0.12 : 0.22) + (1 - t) * (calm ? 0.06 : 0.14)
+   };
+ }
+
  function renderStageSVG(cfg) {
-   const sunY = 190 - (state.sunAngle * 2.2);
-   const isNight = state.sunAngle < 10;
-   const skyTop = isNight ? "#16202A" : (state.sunAngle < 25 ? "#2B4257" : "#4E7A9C");
-   const skyBot = isNight ? "#324250" : (state.sunAngle < 25 ? "#D99B66" : "#CBE0EA");
+   const atmo = computeAtmosphere();
+   const sunX = atmo.sunX;
+   const sunY = atmo.sunY;
+   const t = atmo.t;
    const n1 = cfg.nodes[0].options[state.selections.n1].name;
    const n3 = cfg.nodes[2].options[state.selections.n3].id;
 
@@ -1213,21 +1358,52 @@
         <line x1="418" y1="256" x2="424" y2="290" stroke="#8C6745" stroke-width="8"/>`;
 
    const groundColor = n3 === "alpine" || n3 === "tundra" ? "#DDE5EA" : "#2D3B36";
+   const shadowShift = (sunX < 360 ? 1 : -1) * (26 + (1 - t) * 80);
+   const shadow = state.mode === "arch"
+     ? (state.selections.n1 === 0
+         ? `<polygon class="atmo-shadow" points="260,292 560,292 ${(560 + shadowShift).toFixed(1)},304 ${(260 + shadowShift).toFixed(1)},304" fill="#0B1218" opacity="${atmo.shadowOpacity.toFixed(3)}"/>
+            <ellipse class="atmo-shadow" cx="${(410 + shadowShift * 0.35).toFixed(1)}" cy="292" rx="${(160 * atmo.shadowScale).toFixed(1)}" ry="8" fill="#0B1218" opacity="${(atmo.shadowOpacity * 0.65).toFixed(3)}"/>`
+         : `<polygon class="atmo-shadow" points="240,292 480,292 ${(480 + shadowShift * 0.7).toFixed(1)},303 ${(240 + shadowShift * 0.7).toFixed(1)},303" fill="#0B1218" opacity="${atmo.shadowOpacity.toFixed(3)}"/>`)
+     : `<ellipse class="atmo-shadow" cx="${(390 - (sunX - 360) * 0.12).toFixed(1)}" cy="292" rx="${(90 * atmo.shadowScale).toFixed(1)}" ry="${(11 + (1 - t) * 3).toFixed(1)}" fill="#0B1218" opacity="${atmo.shadowOpacity.toFixed(3)}"/>`;
+
+   const mistTop = 225 - t * 25;
 
    return `
-     <svg viewBox="0 0 720 360" preserveAspectRatio="xMidYMid slice">
+     <svg viewBox="0 0 720 360" preserveAspectRatio="xMidYMid slice" data-sun-angle="${atmo.angle}" data-dew="${atmo.dew}">
        <defs>
          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-           <stop offset="0%" stop-color="${skyTop}"/>
-           <stop offset="100%" stop-color="${skyBot}"/>
+           <stop offset="0%" stop-color="${atmo.skyTop}"/>
+           <stop offset="100%" stop-color="${atmo.skyBot}"/>
+         </linearGradient>
+         <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+           <stop offset="0%" stop-color="#FDE2B8" stop-opacity="0.65"/>
+           <stop offset="100%" stop-color="#FDE2B8" stop-opacity="0"/>
+         </radialGradient>
+         <linearGradient id="mistGrad" x1="0" y1="0" x2="0" y2="1">
+           <stop offset="0%" stop-color="#F7F5F0" stop-opacity="0"/>
+           <stop offset="55%" stop-color="#F7F5F0" stop-opacity="0.45"/>
+           <stop offset="100%" stop-color="#F7F5F0" stop-opacity="0.85"/>
          </linearGradient>
        </defs>
        <rect width="720" height="360" fill="url(#sky)"/>
-       <circle cx="160" cy="${sunY}" r="30" fill="#FDE2B8" opacity="0.9"/>
+       <circle class="atmo-sun-glow" cx="${sunX.toFixed(1)}" cy="${sunY.toFixed(1)}" r="${(atmo.sunRadius * 2.1).toFixed(1)}" fill="url(#sunGlow)" opacity="${atmo.sunGlowOpacity.toFixed(2)}"/>
+       <circle class="atmo-sun" cx="${sunX.toFixed(1)}" cy="${sunY.toFixed(1)}" r="${atmo.sunRadius.toFixed(1)}" fill="#FDE2B8" opacity="${atmo.sunOpacity.toFixed(2)}"/>
        <path d="M0,255 Q180,195 360,230 T720,210 L720,360 L0,360 Z" fill="#1E2B2E" opacity="0.65"/>
        <path d="M0,285 Q240,230 480,265 T720,245 L720,360 L0,360 Z" fill="${groundColor}"/>
+       ${shadow}
        ${structure}
-       <text x="18" y="340" fill="rgba(255,255,255,0.75)" font-size="11" font-family="sans-serif">${n1} • Sun ${state.sunAngle}°</text>
+       <g class="atmo-mist" opacity="${atmo.mistOpacity.toFixed(3)}" pointer-events="none">
+         <rect x="0" y="${mistTop.toFixed(1)}" width="720" height="${(360 - mistTop).toFixed(1)}" fill="url(#mistGrad)"/>
+         <path d="M0,${(mistTop + 28).toFixed(1)} Q180,${(mistTop + 14).toFixed(1)} 360,${(mistTop + 26).toFixed(1)} T720,${(mistTop + 18).toFixed(1)} L720,360 L0,360 Z" fill="#F7F5F0" opacity="0.24"/>
+       </g>
+       <g class="atmo-dew" opacity="${atmo.dewOpacity.toFixed(3)}" fill="#EAF6FF" pointer-events="none">
+         <circle cx="64" cy="300" r="1.8"/><circle cx="118" cy="286" r="1.4"/>
+         <circle cx="176" cy="308" r="1.9"/><circle cx="238" cy="294" r="1.5"/>
+         <circle cx="302" cy="310" r="1.7"/><circle cx="366" cy="298" r="1.4"/>
+         <circle cx="430" cy="312" r="1.8"/><circle cx="494" cy="296" r="1.5"/>
+         <circle cx="556" cy="306" r="1.9"/><circle cx="620" cy="288" r="1.4"/>
+       </g>
+       <text x="18" y="340" fill="rgba(255,255,255,0.75)" font-size="11" font-family="sans-serif">${n1} • Sun ${state.sunAngle}° • Dew ${state.dew}%</text>
      </svg>`;
  }
 
@@ -1253,10 +1429,17 @@
      </div>
    `).join("") + `
      <div class="node-card">
-       <div class="node-tag">NODE 04: LIGHTING &amp; SUN ANGLE</div>
-       <div class="node-title">Elevation: ${state.sunAngle}°</div>
+       <div class="node-tag">NODE 04: SUN ANGLE</div>
+       <label class="slider-label" for="sun-angle-slider">Sun Angle: <strong>${state.sunAngle}°</strong></label>
        <div class="slider-wrap">
-         <input type="range" min="4" max="60" value="${state.sunAngle}" oninput="updateSun(this.value)" />
+         <input id="sun-angle-slider" type="range" min="4" max="60" value="${state.sunAngle}" aria-label="Sun angle" oninput="updateSun(this.value)" />
+       </div>
+     </div>
+     <div class="node-card">
+       <div class="node-tag">NODE 05: MORNING DEW &amp; MIST</div>
+       <label class="slider-label" for="dew-slider">Morning Dew: <strong>${state.dew}%</strong></label>
+       <div class="slider-wrap">
+         <input id="dew-slider" type="range" min="0" max="100" value="${state.dew}" aria-label="Morning dew and mist" oninput="updateDew(this.value)" />
        </div>
      </div>
    `;
@@ -1296,14 +1479,28 @@
      </div>
    `;
 
+   const atmo = computeAtmosphere();
    document.getElementById("svg-stage").innerHTML = renderStageSVG(cfg);
    document.getElementById("sim-badge").textContent = `${n1.name} • ${n3.name}`;
    document.getElementById("telemetry-strip").innerHTML = `
      <span><strong>Base:</strong> ${n1.name}</span> ·
      <span><strong>${state.mode === "arch" ? "Material" : "Biome"}:</strong> ${n2.name}</span> ·
      <span><strong>Sun:</strong> ${state.sunAngle}°</span> ·
+     <span><strong>Dew:</strong> ${state.dew}%</span> ·
      <span><strong>Status:</strong> Balanced</span>
    `;
+   const atmoTelemetry = document.getElementById("atmo-telemetry");
+   if (atmoTelemetry) {
+     atmoTelemetry.innerHTML = `
+       <span><strong>Elevation:</strong> ${atmo.angle}°</span>
+       <span><strong>Dew intensity:</strong> ${atmo.dew}%</span>
+     `;
+   }
+   const simStage = document.querySelector(".sim-stage");
+   if (simStage) {
+     simStage.setAttribute("data-sun-angle", String(atmo.angle));
+     simStage.setAttribute("data-dew", String(atmo.dew));
+   }
 
    document.getElementById("contract-grid").innerHTML = `
      <div class="contract-cell"><strong>Identity</strong>${state.mode}.${n1.id} (v1.0)</div>
