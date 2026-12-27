@@ -1229,6 +1229,135 @@
         transition: none !important;
       }
     }
+
+    /* Slice 6: Shareable Calm URLs + modular JSON Domain Pack Loader */
+    #btn-copy-calm-link {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 10px 12px;
+    }
+    .pack-menu {
+      margin: 10px 20px 0;
+      padding: 12px 14px;
+      border: 1px solid #D5CFC3;
+      border-radius: 12px;
+      background: #EFECE6;
+      color: #1F2933;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(31, 41, 51, 0.08);
+    }
+    .pack-menu[hidden] {
+      display: none;
+    }
+    .pack-menu-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .pack-menu-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pack-option {
+      appearance: none;
+      border: 1px solid #CFC9BD;
+      background: #FFFFFF;
+      color: #1F2933;
+      border-radius: 10px;
+      padding: 8px 12px;
+      min-height: 44px;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 2px;
+      text-align: left;
+    }
+    .pack-option span {
+      font-size: 9px;
+      font-weight: 600;
+      color: #6B7280;
+    }
+    .pack-option.active {
+      background: #1F2933;
+      color: #F7F5F0;
+      border-color: #1F2933;
+    }
+    .pack-option.active span {
+      color: #C7D0D9;
+    }
+    .pack-import {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-top: 1px solid #DFDAD0;
+      padding-top: 10px;
+    }
+    .pack-import-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #5B6470;
+    }
+    .pack-import input[type="file"] {
+      font-size: 11px;
+      color: #1F2933;
+    }
+    .pack-import textarea {
+      width: 100%;
+      box-sizing: border-box;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10px;
+      line-height: 1.45;
+      border: 1px solid #CFC9BD;
+      border-radius: 8px;
+      padding: 8px;
+      resize: vertical;
+      background: #FFFFFF;
+      color: #1F2933;
+    }
+    .pack-import-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pack-status {
+      font-size: 10px;
+      font-weight: 700;
+      color: #5B6470;
+    }
+    .pack-status.ok {
+      color: #255238;
+    }
+    .pack-status.error {
+      color: #8A3B2E;
+    }
+    .pack-status:empty {
+      display: none;
+    }
+    .pack-close {
+      min-height: 32px;
+    }
+    body[data-audience="calm"] .pack-option {
+      min-height: 48px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pack-option,
+      #btn-copy-calm-link {
+        transition: none;
+      }
+    }
   </style>
 </head>
 <body data-audience="everyday">
@@ -1252,12 +1381,35 @@
     <div class="header-actions">
       <button class="btn active" id="btn-mode-arch" onclick="setMode('arch')">Architecture</button>
       <button class="btn" id="btn-mode-hab" onclick="setMode('habitat')">Habitat &amp; Creature</button>
+      <button class="btn" id="btn-load-pack" type="button" aria-expanded="false" aria-controls="pack-menu" onclick="togglePackMenu()">Load Pack</button>
       <button class="btn" id="btn-contract" onclick="toggleContract()">Contract View</button>
       <button class="btn" id="btn-appview" onclick="toggleAppView()">App View</button>
       <button class="btn" onclick="openInstallModal()">Install on iPad</button>
       <button class="btn" onclick="handleReset()">Reset</button>
     </div>
   </header>
+
+  <div class="pack-menu" id="pack-menu" role="region" aria-label="Domain pack loader" hidden>
+    <div class="pack-menu-head">
+      <strong>Load Domain Pack</strong>
+      <button type="button" class="btn pack-close" onclick="closePackMenu()">Close</button>
+    </div>
+    <div class="pack-menu-actions" role="group" aria-label="Built-in and sample packs">
+      <button type="button" class="pack-option" data-pack="arch" onclick="switchPack('arch')">Architecture <span>Built-in</span></button>
+      <button type="button" class="pack-option" data-pack="habitat" onclick="switchPack('habitat')">Habitat &amp; Creature <span>Built-in</span></button>
+      <button type="button" class="pack-option" data-pack="clearcheck" onclick="switchPack('clearcheck')">ARKHEIA DVE / ClearCheck <span>Sample JSON</span></button>
+    </div>
+    <div class="pack-import">
+      <label class="pack-import-label" for="pack-file">Import JSON pack file</label>
+      <input id="pack-file" type="file" accept="application/json,.json" onchange="handlePackFile(this)" />
+      <label class="pack-import-label" for="pack-json">or paste pack JSON</label>
+      <textarea id="pack-json" rows="4" placeholder='{"title":"...","nodes":[...],"checks":[...]}'></textarea>
+      <div class="pack-import-actions">
+        <button type="button" class="btn" id="btn-load-pack-json" onclick="loadPackFromTextarea()">Load JSON</button>
+        <span class="pack-status" id="pack-status" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+  </div>
 
   <div class="guide-strip" id="guide-strip" role="region" aria-label="Quick start guide">
     <div class="guide-steps">
@@ -1329,8 +1481,10 @@
           </div>
           <div class="receipt-actions">
             <button class="btn" id="btn-copy-receipt" type="button" disabled onclick="copyReceiptJSON()">Copy Receipt JSON</button>
+            <button class="btn" id="btn-copy-calm-link" type="button" onclick="copyCalmLink()">Copy Calm Link</button>
             <button class="btn primary" id="btn-verify" disabled onclick="stampReceipt()">Verify &amp; Record</button>
             <span class="copy-status" id="copy-status" role="status" aria-live="polite"></span>
+            <span class="copy-status" id="link-status" role="status" aria-live="polite"></span>
           </div>
         </div>
       </div>
@@ -1501,6 +1655,65 @@
     let lastCopyReceipt = "";
     let copyStatusTimer = null;
 
+    /* Slice 6: sample modular verification pack as clean JSON data.
+       Registered on DATA at runtime so the built-in DATA literal stays untouched. */
+    const SAMPLE_ARKHEIA_PACK_JSON = `{
+      "title": "ARKHEIA DVE • ClearCheck Verification Studio",
+      "subtitle": "DVE / ClearCheck • Deterministic Verification Pack",
+      "packLabel": "ARKHEIA DVE / ClearCheck",
+      "version": "1.0",
+      "scene": "verification",
+      "dagLabels": {
+        "base": "Subject",
+        "material": "Evidence",
+        "site": "Scope"
+      },
+      "nodes": [
+        {
+          "id": "n1",
+          "tag": "NODE 01: VERIFICATION SUBJECT",
+          "label": "Subject / Artifact",
+          "color": "#4E7A9C",
+          "bg": "linear-gradient(135deg, #1E3A4F, #3F7A8C)",
+          "options": [
+            { "id": "dve-claim-bundle", "name": "DVE Claim Bundle", "detail": "Signed Claim Set • ARKHEIA DVE" },
+            { "id": "clearcheck-audit", "name": "ClearCheck Audit", "detail": "Evidence Packet • Deterministic Review" }
+          ]
+        },
+        {
+          "id": "n2",
+          "tag": "NODE 02: EVIDENCE & PROVENANCE",
+          "label": "Evidence & Provenance",
+          "color": "#C48A47",
+          "bg": "linear-gradient(135deg, #4B3A28, #8C6A45)",
+          "options": [
+            { "id": "onchain-receipt", "name": "On-chain Receipt", "detail": "Merkle Proof • Timestamped" },
+            { "id": "signed-log", "name": "Signed Off-chain Log", "detail": "Hash Anchored • Audit Trail" }
+          ]
+        },
+        {
+          "id": "n3",
+          "tag": "NODE 03: VERIFICATION SCOPE",
+          "label": "Verification Scope",
+          "color": "#4E8A7C",
+          "bg": "linear-gradient(135deg, #234E52, #3C8F86)",
+          "options": [
+            { "id": "clearcheck-standard", "name": "ClearCheck Standard", "detail": "4-Point Gate • Deterministic" },
+            { "id": "dve-strict", "name": "DVE Strict", "detail": "High Assurance • Full Provenance" }
+          ]
+        }
+      ],
+      "checks": [
+        "1. Subject claim matches signed payload",
+        "2. Evidence provenance is complete",
+        "3. Deterministic hash recomputes cleanly",
+        "4. ClearCheck / DVE threshold satisfied"
+      ]
+    }`;
+    const SAMPLE_ARKHEIA_PACK = JSON.parse(SAMPLE_ARKHEIA_PACK_JSON);
+    DATA.clearcheck = SAMPLE_ARKHEIA_PACK;
+    let linkStatusTimer = null;
+
     function fnv1a(str) {
       let h = 2166136261;
       for (let i = 0; i < str.length; i++) {
@@ -1558,6 +1771,365 @@
    const strip = document.getElementById("guide-strip");
    if (strip) strip.classList.add("dismissed");
    try { localStorage.setItem("eduit_guide_dismissed", "1"); } catch (err) {}
+ }
+
+ /* Slice 6: Shareable Preset URLs (read-only Calm link export / state hydration) */
+ function getUrlParams() {
+   const params = new URLSearchParams();
+   const search = window.location.search || "";
+   if (search) {
+     const sp = new URLSearchParams(search.charAt(0) === "?" ? search.slice(1) : search);
+     sp.forEach(function (value, key) { params.set(key, value); });
+   }
+   let hash = window.location.hash || "";
+   if (hash) {
+     hash = hash.replace(/^#/, "");
+     if (hash.charAt(0) === "?") hash = hash.slice(1);
+     if (hash.indexOf("?") >= 0) hash = hash.slice(hash.indexOf("?") + 1);
+     if (hash) {
+       const hp = new URLSearchParams(hash);
+       hp.forEach(function (value, key) { params.set(key, value); });
+     }
+   }
+   return params;
+ }
+
+ function resolvePackKey(raw) {
+   const value = String(raw == null ? "" : raw).trim().toLowerCase();
+   if (!value) return null;
+   if (value === "arch" || value === "architecture" || value === "default") return "arch";
+   if (value === "habitat" || value === "creature") return "habitat";
+   if (value === "clearcheck" || value === "arkheia" || value === "dve" || value === "arkheia-dve" || value === "clearcheck-verification") return "clearcheck";
+   if (value === "custom" && DATA.custom) return "custom";
+   return null;
+ }
+
+ function resolveOptionIndex(node, raw) {
+   if (!node || !node.options || raw === null || raw === undefined) return -1;
+   const value = String(raw).trim();
+   if (!value) return -1;
+   const lower = value.toLowerCase();
+   for (let i = 0; i < node.options.length; i++) {
+     if (String(node.options[i].id).toLowerCase() === lower) return i;
+   }
+   if (/^\d+$/.test(value)) {
+     const idx = Number(value);
+     if (idx >= 0 && idx < node.options.length) return idx;
+   }
+   return -1;
+ }
+
+ function parseClampedNumber(raw, min, max) {
+   if (raw === null || raw === undefined || String(raw).trim() === "") return null;
+   const n = Number(raw);
+   if (!isFinite(n)) return null;
+   return Math.round(Math.max(min, Math.min(max, n)));
+ }
+
+ function hydrateFromUrl() {
+   const params = getUrlParams();
+   let hasAny = false;
+   params.forEach(function () { hasAny = true; });
+   if (!hasAny) return false;
+
+   const requestedPackRaw = params.get("pack");
+   let packKey = requestedPackRaw ? resolvePackKey(requestedPackRaw) : null;
+   if (requestedPackRaw && requestedPackRaw.trim().toLowerCase() === "custom") {
+     ensureCustomPackFromStorage();
+     if (DATA.custom) packKey = "custom";
+   }
+   if (!packKey || !DATA[packKey]) packKey = "arch";
+
+   state.mode = packKey;
+   state.selections = { n1: 0, n2: 0, n3: 0 };
+   state.checks = [false, false, false, false];
+   state.receipt = null;
+   activePreset = null;
+   clearReceiptInvalidation();
+
+   const audienceParam = String(params.get("audience") || "").trim().toLowerCase();
+   if (audienceParam === "calm" || audienceParam === "everyday" || audienceParam === "pro") {
+     document.body.setAttribute("data-audience", audienceParam);
+   }
+
+   const sunParam = parseClampedNumber(params.get("sun"), 4, 60);
+   if (sunParam !== null) state.sunAngle = sunParam;
+   const dewParam = parseClampedNumber(params.get("dew"), 0, 100);
+   if (dewParam !== null) state.dew = dewParam;
+
+   const cfg = DATA[state.mode];
+   const nodeParams = [
+     { keys: ["n1", "node1", "base"], index: 0, sel: "n1" },
+     { keys: ["n2", "node2", "material", "evidence", "biome"], index: 1, sel: "n2" },
+     { keys: ["n3", "node3", "site", "scope", "behavior"], index: 2, sel: "n3" }
+   ];
+   for (let i = 0; i < nodeParams.length; i++) {
+     const entry = nodeParams[i];
+     let raw = null;
+     for (let k = 0; k < entry.keys.length; k++) {
+       if (params.has(entry.keys[k])) {
+         raw = params.get(entry.keys[k]);
+         break;
+       }
+     }
+     if (raw === null) continue;
+     const idx = resolveOptionIndex(cfg.nodes[entry.index], raw);
+     if (idx >= 0) state.selections[entry.sel] = idx;
+   }
+
+   const audienceButtons = document.querySelectorAll(".audience-btn");
+   for (let i = 0; i < audienceButtons.length; i++) {
+     audienceButtons[i].classList.toggle("active", audienceButtons[i].getAttribute("data-audience-btn") === getAudience());
+   }
+   return true;
+ }
+
+ function buildCalmLink() {
+   const cfg = DATA[state.mode];
+   const params = new URLSearchParams();
+   params.set("audience", "calm");
+   params.set("pack", state.mode);
+   params.set("sun", String(state.sunAngle));
+   params.set("dew", String(state.dew));
+   if (cfg && cfg.nodes) {
+     for (let i = 0; i < 3; i++) {
+       const node = cfg.nodes[i];
+       const selKey = "n" + (i + 1);
+       if (!node || !node.options) continue;
+       const opt = node.options[state.selections[selKey]];
+       if (opt) params.set(selKey, opt.id);
+     }
+   }
+   const url = new URL(window.location.href);
+   url.search = params.toString();
+   url.hash = "";
+   return url.toString();
+ }
+
+ function showLinkStatus(message, ok) {
+   const el = document.getElementById("link-status");
+   if (!el) return;
+   el.textContent = message;
+   el.className = "copy-status" + (ok ? "" : " copy-error");
+   if (linkStatusTimer !== null) clearTimeout(linkStatusTimer);
+   linkStatusTimer = setTimeout(function () {
+     el.textContent = "";
+     el.className = "copy-status";
+     linkStatusTimer = null;
+   }, 2600);
+ }
+
+ function copyCalmLink() {
+   let link = "";
+   try {
+     link = buildCalmLink();
+   } catch (err) {
+     showLinkStatus("Link unavailable", false);
+     return;
+   }
+   const onCopied = function () { showLinkStatus("Link copied", true); };
+   const fallback = function () {
+     if (fallbackCopyText(link)) onCopied();
+     else showLinkStatus("Copy unavailable", false);
+   };
+   try {
+     if (navigator.clipboard && navigator.clipboard.writeText) {
+       navigator.clipboard.writeText(link).then(onCopied).catch(fallback);
+     } else {
+       fallback();
+     }
+   } catch (err) {
+     fallback();
+   }
+ }
+
+ /* Slice 6: Modular JSON Domain Pack Loader */
+ function setPackStatus(message, ok) {
+   const el = document.getElementById("pack-status");
+   if (!el) return;
+   el.textContent = message || "";
+   el.className = "pack-status" + (message ? (ok ? " ok" : " error") : "");
+ }
+
+ function togglePackMenu() {
+   const menu = document.getElementById("pack-menu");
+   const btn = document.getElementById("btn-load-pack");
+   if (!menu) return;
+   const willOpen = menu.hasAttribute("hidden");
+   if (willOpen) menu.removeAttribute("hidden");
+   else menu.setAttribute("hidden", "");
+   if (btn) btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+ }
+
+ function closePackMenu() {
+   const menu = document.getElementById("pack-menu");
+   const btn = document.getElementById("btn-load-pack");
+   if (menu) menu.setAttribute("hidden", "");
+   if (btn) btn.setAttribute("aria-expanded", "false");
+ }
+
+ function validatePack(pack) {
+   if (!pack || typeof pack !== "object" || Array.isArray(pack)) {
+     return { ok: false, error: "Pack must be a JSON object." };
+   }
+   if (typeof pack.title !== "string" || !pack.title.trim()) {
+     return { ok: false, error: "Pack requires a non-empty title." };
+   }
+   if (!Array.isArray(pack.nodes) || pack.nodes.length !== 3) {
+     return { ok: false, error: "Pack requires exactly 3 nodes." };
+   }
+   const expectedIds = ["n1", "n2", "n3"];
+   for (let i = 0; i < 3; i++) {
+     const node = pack.nodes[i];
+     if (!node || typeof node !== "object" || Array.isArray(node)) {
+       return { ok: false, error: "Node " + (i + 1) + " must be an object." };
+     }
+     if (node.id !== expectedIds[i]) {
+       return { ok: false, error: 'Node ' + (i + 1) + ' must have id "' + expectedIds[i] + '".' };
+     }
+     if (!Array.isArray(node.options) || node.options.length < 1) {
+       return { ok: false, error: "Node " + expectedIds[i] + " requires at least one option." };
+     }
+     for (let j = 0; j < node.options.length; j++) {
+       const opt = node.options[j];
+       if (!opt || typeof opt !== "object" || Array.isArray(opt) || typeof opt.id !== "string" || !opt.id.trim() || typeof opt.name !== "string" || !opt.name.trim()) {
+         return { ok: false, error: "Option " + (j + 1) + " on " + expectedIds[i] + " requires id and name strings." };
+       }
+     }
+   }
+   if (!Array.isArray(pack.checks) || pack.checks.length !== 4 || pack.checks.some(function (c) { return typeof c !== "string" || !c.trim(); })) {
+     return { ok: false, error: "Pack requires exactly 4 check strings." };
+   }
+   return { ok: true };
+ }
+
+ function normalizePack(pack) {
+   const fallbackLabels = ["Base", "Material", "Site"];
+   const dag = pack.dagLabels && typeof pack.dagLabels === "object" && !Array.isArray(pack.dagLabels) ? pack.dagLabels : null;
+   const nodes = pack.nodes.map(function (n, i) {
+     return {
+       id: ["n1", "n2", "n3"][i],
+       tag: typeof n.tag === "string" && n.tag.trim() ? n.tag.trim() : "NODE 0" + (i + 1),
+       label: typeof n.label === "string" && n.label.trim() ? n.label.trim() : fallbackLabels[i],
+       color: typeof n.color === "string" && n.color.trim() ? n.color.trim() : "#4E7A9C",
+       bg: typeof n.bg === "string" && n.bg.trim() ? n.bg.trim() : "linear-gradient(135deg, #2C3E50, #4CA1AF)",
+       options: n.options.map(function (o) {
+         return {
+           id: o.id.trim(),
+           name: o.name.trim(),
+           detail: typeof o.detail === "string" ? o.detail.trim() : ""
+         };
+       })
+     };
+   });
+   const scene = pack.scene === "arch" || pack.scene === "habitat" || pack.scene === "verification" ? pack.scene : "verification";
+   return {
+     title: pack.title.trim(),
+     subtitle: typeof pack.subtitle === "string" && pack.subtitle.trim() ? pack.subtitle.trim() : "Custom JSON Domain Pack",
+     packLabel: typeof pack.packLabel === "string" && pack.packLabel.trim() ? pack.packLabel.trim() : pack.title.trim(),
+     version: typeof pack.version === "string" && pack.version.trim() ? pack.version.trim() : "1.0",
+     scene: scene,
+     dagLabels: {
+       base: dag && typeof dag.base === "string" && dag.base.trim() ? dag.base.trim() : nodes[0].label,
+       material: dag && typeof dag.material === "string" && dag.material.trim() ? dag.material.trim() : nodes[1].label,
+       site: dag && typeof dag.site === "string" && dag.site.trim() ? dag.site.trim() : nodes[2].label
+     },
+     nodes: nodes,
+     checks: pack.checks.map(function (c) { return c.trim(); })
+   };
+ }
+
+ function switchPack(modeKey) {
+   if (!modeKey || !DATA[modeKey]) return false;
+   if (modeKey === state.mode) {
+     closePackMenu();
+     return true;
+   }
+   state.mode = modeKey;
+   state.selections = { n1: 0, n2: 0, n3: 0 };
+   state.checks = [false, false, false, false];
+   state.receipt = null;
+   activePreset = null;
+   clearReceiptInvalidation();
+   setPackStatus("", true);
+   closePackMenu();
+   render();
+   scheduleWeaverWires();
+   return true;
+ }
+
+ function loadPackFromJSONText(text) {
+   try {
+     const raw = String(text == null ? "" : text).trim();
+     if (!raw) {
+       setPackStatus("Paste a JSON pack first.", false);
+       return false;
+     }
+     let parsed;
+     try {
+       parsed = JSON.parse(raw);
+     } catch (parseErr) {
+       setPackStatus("Invalid JSON: " + (parseErr && parseErr.message ? parseErr.message : "parse error"), false);
+       return false;
+     }
+     const check = validatePack(parsed);
+     if (!check.ok) {
+       setPackStatus(check.error, false);
+       return false;
+     }
+     const normalized = normalizePack(parsed);
+     DATA.custom = normalized;
+     try { localStorage.setItem("eduit_custom_pack", JSON.stringify(normalized)); } catch (storageErr) {}
+     state.mode = "custom";
+     state.selections = { n1: 0, n2: 0, n3: 0 };
+     state.checks = [false, false, false, false];
+     state.receipt = null;
+     activePreset = null;
+     clearReceiptInvalidation();
+     setPackStatus("Loaded: " + normalized.title, true);
+     render();
+     scheduleWeaverWires();
+     return true;
+   } catch (err) {
+     setPackStatus("Could not load pack: " + (err && err.message ? err.message : "unknown error"), false);
+     return false;
+   }
+ }
+
+ function loadPackFromTextarea() {
+   const ta = document.getElementById("pack-json");
+   return loadPackFromJSONText(ta ? ta.value : "");
+ }
+
+ function handlePackFile(input) {
+   const file = input && input.files && input.files[0];
+   if (!file) return;
+   try {
+     const reader = new FileReader();
+     reader.onload = function () {
+       loadPackFromJSONText(String(reader.result || ""));
+       try { input.value = ""; } catch (err) {}
+     };
+     reader.onerror = function () { setPackStatus("Could not read the selected file.", false); };
+     reader.readAsText(file);
+   } catch (err) {
+     setPackStatus("Could not read the selected file.", false);
+   }
+ }
+
+ function ensureCustomPackFromStorage() {
+   if (DATA.custom) return true;
+   try {
+     const raw = localStorage.getItem("eduit_custom_pack");
+     if (!raw) return false;
+     const parsed = JSON.parse(raw);
+     const check = validatePack(parsed);
+     if (!check.ok) return false;
+     DATA.custom = normalizePack(parsed);
+     return true;
+   } catch (err) {
+     return false;
+   }
  }
 
  function captureStampSnapshot() {
@@ -1946,14 +2518,23 @@
    const n1 = cfg.nodes[0].options[state.selections.n1].name;
    const n3 = cfg.nodes[2].options[state.selections.n3].id;
 
-   const structure = state.mode === "arch"
+   const scene = cfg.scene === "arch" || cfg.scene === "habitat" || cfg.scene === "verification"
+     ? cfg.scene
+     : (state.mode === "arch" ? "arch" : "habitat");
+   const structure = scene === "arch"
      ? (state.selections.n1 === 0
          ? `<polygon points="220,210 560,210 560,145 260,145" fill="#2A343E" stroke="#E5C07B" stroke-width="2"/>
             <rect x="290" y="155" width="240" height="45" fill="rgba(255,214,153,0.45)"/>
             <line x1="290" y1="210" x2="290" y2="290" stroke="#1F2933" stroke-width="14"/>`
          : `<polygon points="360,115 240,245 480,245" fill="#2A343E" stroke="#E5C07B" stroke-width="2"/>
             <polygon points="360,145 290,235 430,235" fill="rgba(255,214,153,0.4)"/>`)
-     : `<ellipse cx="390" cy="242" rx="46" ry="20" fill="#B68B60"/>
+     : scene === "verification"
+       ? `<rect x="285" y="122" width="150" height="118" rx="14" fill="#2A343E" stroke="#E5C07B" stroke-width="2"/>
+          <rect x="305" y="142" width="110" height="10" rx="5" fill="rgba(255,214,153,0.45)"/>
+          <rect x="305" y="166" width="82" height="8" rx="4" fill="rgba(255,214,153,0.35)"/>
+          <rect x="305" y="186" width="96" height="8" rx="4" fill="rgba(255,214,153,0.35)"/>
+          <path d="M350,212 l10,10 l22,-24" fill="none" stroke="#9ED3B3" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`
+       : `<ellipse cx="390" cy="242" rx="46" ry="20" fill="#B68B60"/>
         <circle cx="436" cy="222" r="16" fill="#C9A27A"/>
         <polygon points="428,208 434,196 440,208" fill="#B68B60"/>
         <polygon points="438,208 444,196 450,208" fill="#B68B60"/>
@@ -1962,12 +2543,14 @@
 
    const groundColor = n3 === "alpine" || n3 === "tundra" ? "#DDE5EA" : "#2D3B36";
    const shadowShift = (sunX < 360 ? 1 : -1) * (26 + (1 - t) * 80);
-   const shadow = state.mode === "arch"
+   const shadow = scene === "arch"
      ? (state.selections.n1 === 0
          ? `<polygon class="atmo-shadow" points="260,292 560,292 ${(560 + shadowShift).toFixed(1)},304 ${(260 + shadowShift).toFixed(1)},304" fill="#0B1218" opacity="${atmo.shadowOpacity.toFixed(3)}"/>
             <ellipse class="atmo-shadow" cx="${(410 + shadowShift * 0.35).toFixed(1)}" cy="292" rx="${(160 * atmo.shadowScale).toFixed(1)}" ry="8" fill="#0B1218" opacity="${(atmo.shadowOpacity * 0.65).toFixed(3)}"/>`
          : `<polygon class="atmo-shadow" points="240,292 480,292 ${(480 + shadowShift * 0.7).toFixed(1)},303 ${(240 + shadowShift * 0.7).toFixed(1)},303" fill="#0B1218" opacity="${atmo.shadowOpacity.toFixed(3)}"/>`)
-     : `<ellipse class="atmo-shadow" cx="${(390 - (sunX - 360) * 0.12).toFixed(1)}" cy="292" rx="${(90 * atmo.shadowScale).toFixed(1)}" ry="${(11 + (1 - t) * 3).toFixed(1)}" fill="#0B1218" opacity="${atmo.shadowOpacity.toFixed(3)}"/>`;
+     : scene === "verification"
+       ? `<ellipse class="atmo-shadow" cx="${(390 - (sunX - 360) * 0.12).toFixed(1)}" cy="292" rx="${(112 * atmo.shadowScale).toFixed(1)}" ry="${(10 + (1 - t) * 3).toFixed(1)}" fill="#0B1218" opacity="${atmo.shadowOpacity.toFixed(3)}"/>`
+       : `<ellipse class="atmo-shadow" cx="${(390 - (sunX - 360) * 0.12).toFixed(1)}" cy="292" rx="${(90 * atmo.shadowScale).toFixed(1)}" ry="${(11 + (1 - t) * 3).toFixed(1)}" fill="#0B1218" opacity="${atmo.shadowOpacity.toFixed(3)}"/>`;
 
    const mistTop = 225 - t * 25;
 
@@ -2014,6 +2597,17 @@
    const cfg = DATA[state.mode];
    document.getElementById("app-title").textContent = cfg.title;
    document.getElementById("app-subtitle").textContent = cfg.subtitle;
+
+   const archModeBtn = document.getElementById("btn-mode-arch");
+   const habModeBtn = document.getElementById("btn-mode-hab");
+   if (archModeBtn) archModeBtn.classList.toggle("active", state.mode === "arch");
+   if (habModeBtn) habModeBtn.classList.toggle("active", state.mode === "habitat");
+   const loadPackBtn = document.getElementById("btn-load-pack");
+   if (loadPackBtn) loadPackBtn.classList.toggle("active", state.mode === "clearcheck" || state.mode === "custom");
+   const packOptionBtns = document.querySelectorAll(".pack-option[data-pack]");
+   for (let i = 0; i < packOptionBtns.length; i++) {
+     packOptionBtns[i].classList.toggle("active", packOptionBtns[i].getAttribute("data-pack") === state.mode);
+   }
 
    if (state.receipt) {
      lastStampedSnapshot = captureStampSnapshot();
@@ -2064,6 +2658,10 @@
    const gateOk = true;
    const calmMode = getAudience() === "calm";
    const proMode = getAudience() === "pro";
+   const cfgDagLabels = cfg.dagLabels && typeof cfg.dagLabels === "object" ? cfg.dagLabels : {};
+   const dagBaseLabel = cfgDagLabels.base || "Base";
+   const dagMaterialLabel = cfgDagLabels.material || (calmMode ? (state.mode === "arch" ? "Material" : "Home") : (state.mode === "arch" ? "Material" : "Biome"));
+   const dagSiteLabel = cfgDagLabels.site || (calmMode ? (state.mode === "arch" ? "Location" : "Habitat") : (state.mode === "arch" ? "Site" : "Behavior"));
    const passedCount = state.checks.filter(Boolean).length;
    const allChecksPassed = passedCount === 4;
    const stampedMatch = state.receipt ? String(state.receipt).match(/VERIFIED\s+([0-9A-F]{8})/) : null;
@@ -2080,9 +2678,9 @@
      ? (gateState === "verified" ? "Safety check verified" : (gateState === "ready" ? "Safety check ready to verify" : `Safety check ${passedCount} of 4 done`))
      : (gateState === "verified" ? `Deterministic gate verified ${stampedHash}` : (gateState === "ready" ? "Deterministic gate ready to verify" : `Deterministic gate pending ${passedCount} of 4 checks`));
    const dagNodes = [
-     { id: "base", kind: calmMode ? "Start" : "SOURCE", label: "Base", value: n1.name, inType: "intent", outType: "form" },
-     { id: "material", kind: calmMode ? "Choice" : "PROCESS", label: calmMode ? (state.mode === "arch" ? "Material" : "Home") : (state.mode === "arch" ? "Material" : "Biome"), value: n2.name, inType: "form", outType: "material" },
-     { id: "site", kind: calmMode ? "Place" : "PROCESS", label: calmMode ? (state.mode === "arch" ? "Location" : "Habitat") : (state.mode === "arch" ? "Site" : "Behavior"), value: n3.name, inType: "material", outType: "context" },
+     { id: "base", kind: calmMode ? "Start" : "SOURCE", label: dagBaseLabel, value: n1.name, inType: "intent", outType: "form" },
+     { id: "material", kind: calmMode ? "Choice" : "PROCESS", label: dagMaterialLabel, value: n2.name, inType: "form", outType: "material" },
+     { id: "site", kind: calmMode ? "Place" : "PROCESS", label: dagSiteLabel, value: n3.name, inType: "material", outType: "context" },
      { id: "gate", kind: calmMode ? "Check" : "GATE", label: calmMode ? "Safety Check" : "Deterministic Gate", value: gateValue, inType: "context", outType: "verdict", gate: true },
      { id: "output", kind: calmMode ? "Result" : "OUTPUT", label: "Output", value: calmMode ? "Ready" : "Live 3D View", inType: "verdict", outType: "render" }
    ];
@@ -2112,9 +2710,10 @@
    const atmo = computeAtmosphere();
    document.getElementById("svg-stage").innerHTML = renderStageSVG(cfg);
    document.getElementById("sim-badge").textContent = `${n1.name} • ${n3.name}`;
+   const telemetryMaterialLabel = cfgDagLabels.material || (state.mode === "arch" ? "Material" : "Biome");
    document.getElementById("telemetry-strip").innerHTML = `
      <span><strong>Base:</strong> ${n1.name}</span> ·
-     <span><strong>${state.mode === "arch" ? "Material" : "Biome"}:</strong> ${n2.name}</span> ·
+     <span><strong>${telemetryMaterialLabel}:</strong> ${n2.name}</span> ·
      <span><strong>Sun:</strong> ${state.sunAngle}°</span> ·
      <span><strong>Dew:</strong> ${state.dew}%</span> ·
      <span><strong>Status:</strong> ${presetFailed ? "Needs fix" : "Balanced"}</span>
@@ -2356,6 +2955,12 @@
    })();
  } catch (err) {
    /* Slice 1 pan/zoom is progressive enhancement; ignore init failures. */
+ }
+
+ try {
+   hydrateFromUrl();
+ } catch (err) {
+   /* URL preset hydration is optional; fall back to defaults on malformed input. */
  }
 
  try {
