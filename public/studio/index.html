@@ -1242,16 +1242,19 @@
 
  function toggleCheck(idx) {
    state.checks[idx] = !state.checks[idx];
+   state.receipt = null;
    render();
  }
 
  function updateSun(val) {
    state.sunAngle = Number(val);
+   state.receipt = null;
    render();
  }
 
  function updateDew(val) {
    state.dew = Math.max(0, Math.min(100, Number(val) || 0));
+   state.receipt = null;
    render();
  }
 
