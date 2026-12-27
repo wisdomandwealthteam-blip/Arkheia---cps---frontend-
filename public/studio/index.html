@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>EDUIT Studio • learn.ericscott.ai</title>
+
+  <!-- iPad / iOS PWA Standalone Meta -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="EDUIT Studio" />
+  <meta name="theme-color" content="#F7F5F0" />
+
+  <!-- Inline Apple Touch Icon (SVG Data URI) -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%231F2933'/%3E%3Crect x='22' y='22' width='136' height='136' rx='26' fill='%23F7F5F0'/%3E%3Cpath d='M52 62h76v14H66v20h52v14H66v20h62v14H52V62z' fill='%231F2933'/%3E%3Ccircle cx='126' cy='52' r='10' fill='%233D6E52'/%3E%3C/svg%3E" />
+
+  <!-- Inline Web App Manifest -->
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22EDUIT%20Studio%22%2C%22short_name%22%3A%22EDUIT%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F7F5F0%22%2C%22theme_color%22%3A%22%231F2933%22%7D" />
+
+  <style>
+    :root {
+      --bg-paper: #F7F5F0;
+      --bg-dots: #DDD8CE;
+      --bg-panel: #EFECE6;
+      --card-dark: #1F2933;
+      --card-dark-2: #2A343E;
+      --card-border: #38444F;
+      --text-ink: #1F2933;
+      --text-muted: #5C6773;
+      --text-light: #F7F5F0;
+      --text-light-muted: #B8C2CC;
+      --line-blue: #4E7A9C;
+      --line-amber: #C48A47;
+      --line-teal: #4E8A7C;
+      --line-green: #3D6E52;
+      --warn-bg: #F3EAD8;
+      --warn-ink: #7A5420;
+      --pass-bg: #E1EFE6;
+      --pass-ink: #255238;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--text-ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid #DFDAD0;
+      background: rgba(247, 245, 240, 0.96);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand-block h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .brand-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #E7E3DA;
+      color: var(--text-ink);
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .pill.status-warn { background: var(--warn-bg); color: var(--warn-ink); }
+    .pill.status-pass { background: var(--pass-bg); color: var(--pass-ink); }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid #CFC9BD;
+      background: #FFFFFF;
+      color: var(--text-ink);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn.active {
+      background: var(--card-dark);
+      color: var(--text-light);
+      border-color: var(--card-dark);
+    }
+    .btn.primary {
+      background: var(--line-green);
+      color: #FFFFFF;
+      border-color: var(--line-green);
+    }
+    .btn.primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* 3-Column Studio Grid */
+    main.studio-grid {
+      display: grid;
+      grid-template-columns: 310px 240px 1fr;
+      min-height: calc(100vh - 68px);
+    }
+
+    @media (max-width: 1024px) {
+      main.studio-grid {
+        grid-template-columns: 1fr;
+      }
+      .connector-col { display: none; }
+    }
+
+    /* App View hides left & middle columns */
+    body.app-view main.studio-grid {
+      grid-template-columns: 1fr;
+    }
+    body.app-view .blocks-col,
+    body.app-view .connector-col {
+      display: none;
+    }
+
+    .col-header {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-ink);
+      margin-bottom: 4px;
+    }
+
+    .col-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
+      margin: 0 0 14px 0;
+    }
+
+    /* Left Column: Sensory Building Blocks */
+    .blocks-col {
+      padding: 16px;
+      background: var(--bg-panel);
+      border-right: 1px solid #DFDAD0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .node-card {
+      background: var(--card-dark);
+      color: var(--text-light);
+      border-radius: var(--radius);
+      padding: 12px;
+      border: 1.5px solid var(--card-border);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .node-card:active { transform: scale(0.99); }
+    .node-card.selected { border-color: #E8C589; }
+
+    .node-tag {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-light-muted);
+      margin-bottom: 4px;
+    }
+
+    .node-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+    }
+
+    .node-visual {
+      height: 68px;
+      border-radius: 9px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: flex-end;
+      padding: 8px;
+      font-size: 10px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.92);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .option-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #485664;
+      background: var(--card-dark-2);
+      color: var(--text-light-muted);
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: #F7F5F0;
+      color: var(--card-dark);
+      border-color: #F7F5F0;
+    }
+
+    .slider-wrap {
+      margin-top: 6px;
+    }
+    .slider-wrap input[type="range"] {
+      width: 100%;
+      accent-color: #D49A52;
+    }
+
+    /* Middle Column: Visual Connector Canvas */
+    .connector-col {
+      padding: 16px 14px;
+      border-right: 1px solid #DFDAD0;
+      background-color: var(--bg-paper);
+      background-image: radial-gradient(var(--bg-dots) 1.2px, transparent 1.2px);
+      background-size: 18px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .dag-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      margin-top: 6px;
+    }
+
+    .dag-node {
+      width: 188px;
+      background: var(--card-dark);
+      color: var(--text-light);
+      border-radius: 12px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--card-border);
+      text-align: left;
+      box-shadow: 0 4px 12px rgba(31,41,51,0.08);
+    }
+
+    .dag-node.gate {
+      background: #2C4A3A;
+      border-color: #3D6E52;
+    }
+    .dag-node.gate.warn {
+      background: #4F3E28;
+      border-color: #B38142;
+    }
+
+    .dag-node .k {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-light-muted);
+    }
+    .dag-node .v {
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .connector-wire {
+      width: 24px;
+      height: 30px;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Right Column: Living Simulation + EDUIT 4-Point Check */
+    .stage-col {
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sim-stage {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #CFC9BD;
+      background: #1B2832;
+      box-shadow: 0 8px 24px rgba(31,41,51,0.08);
+    }
+
+    .sim-stage svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .sim-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(31, 41, 51, 0.78);
+      backdrop-filter: blur(6px);
+      color: #F7F5F0;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+
+    .telemetry-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 8px 12px;
+      background: #EFECE6;
+      border-radius: 10px;
+      border: 1px solid #DFDAD0;
+    }
+
+    .verify-box {
+      background: var(--card-dark);
+      color: var(--text-light);
+      border-radius: 14px;
+      padding: 14px 16px;
+      border: 1px solid var(--card-border);
+    }
+
+    .verify-box h3 {
+      margin: 0 0 10px 0;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-light-muted);
+    }
+
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--card-dark-2);
+      border: 1px solid #3C4A57;
+      cursor: pointer;
+    }
+
+    .check-item input {
+      width: 17px;
+      height: 17px;
+      accent-color: #4D8B68;
+      cursor: pointer;
+    }
+
+    .verify-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .receipt-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      color: #9ED3B3;
+    }
+
+    /* Contract Inspector Drawer */
+    .contract-panel {
+      display: none;
+      background: #FFFFFF;
+      border: 1px solid #D5CFC3;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 11px;
+    }
+    body.contract-view .contract-panel {
+      display: block;
+    }
+    .contract-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .contract-cell {
+      background: #F7F5F0;
+      border: 1px solid #E2DDD2;
+      border-radius: 8px;
+      padding: 8px;
+    }
+    .contract-cell strong {
+      display: block;
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    /* Install Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(31,41,51,0.55);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-paper);
+      color: var(--text-ink);
+      max-width: 420px;
+      width: 100%;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .modal h2 { margin: 0 0 8px 0; font-size: 16px; }
+    .modal ol { padding-left: 18px; font-size: 13px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-block">
+      <h1 id="app-title">EDUIT • Modern Architecture &amp; Structural Sandbox</h1>
+      <div class="brand-meta">
+        <span class="pill" id="app-subtitle">04 • Structural Engineering &amp; Environmental Architecture</span>
+        <span>learn.ericscott.ai / studio</span>
+        <span class="pill status-warn" id="check-pill">0 / 4 Checks Passed</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn active" id="btn-mode-arch" onclick="setMode('arch')">Architecture</button>
+      <button class="btn" id="btn-mode-hab" onclick="setMode('habitat')">Habitat &amp; Creature</button>
+      <button class="btn" id="btn-contract" onclick="toggleContract()">Contract View</button>
+      <button class="btn" id="btn-appview" onclick="toggleAppView()">App View</button>
+      <button class="btn" onclick="openInstallModal()">Install on iPad</button>
+      <button class="btn" onclick="resetAll()">Reset</button>
+    </div>
+  </header>
+
+  <main class="studio-grid">
+    <!-- Column 1: Sensory Building Blocks -->
+    <section class="blocks-col">
+      <div>
+        <div class="col-header">Sensory Building Blocks</div>
+        <p class="col-sub">Tap a tactile card option below to update the live connector flow and scene simulation.</p>
+      </div>
+      <div id="blocks-container" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </section>
+
+    <!-- Column 2: Visual Connector Canvas -->
+    <section class="connector-col">
+      <div class="col-header" style="align-self:flex-start;">Visual Connector Canvas</div>
+      <div class="dag-stack" id="dag-container"></div>
+    </section>
+
+    <!-- Column 3: Living Simulation + EDUIT 4-Point Verification -->
+    <section class="stage-col">
+      <div class="col-header">Living Realistic Simulation</div>
+      <div class="sim-stage">
+        <div class="sim-badge" id="sim-badge">Live Preview</div>
+        <div id="svg-stage" style="width:100%;height:100%;"></div>
+      </div>
+
+      <div class="telemetry-strip" id="telemetry-strip"></div>
+
+      <div class="contract-panel" id="contract-panel">
+        <strong style="font-size:10px;letter-spacing:0.06em;text-transform:uppercase;">Node Contract Inspector (Identity / Behavior / Interaction / Influence)</strong>
+        <div class="contract-grid" id="contract-grid"></div>
+      </div>
+
+      <div class="verify-box">
+        <h3>EDUIT 4-Point Verification</h3>
+        <div class="check-list" id="check-list"></div>
+        <div class="verify-footer">
+          <div class="receipt-text" id="receipt-out">Complete all 4 checks to stamp receipt.</div>
+          <button class="btn primary" id="btn-verify" disabled onclick="stampReceipt()">Verify &amp; Record</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- iPad Install Modal -->
+  <div class="modal-backdrop" id="install-modal" onclick="if(event.target===this) closeInstallModal()">
+    <div class="modal">
+      <h2>Install EDUIT Studio on iPad</h2>
+      <ol>
+        <li>Open this page in <strong>Safari</strong> on the iPad.</li>
+        <li>Tap the <strong>Share</strong> icon (square with arrow pointing up).</li>
+        <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+        <li>Tap <strong>Add</strong> in the top-right corner for full-screen app mode.</li>
+      </ol>
+      <div style="text-align:right;margin-top:12px;">
+        <button class="btn active" onclick="closeInstallModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DATA = {
+      arch: {
+        title: "EDUIT • Modern Architecture & Structural Sandbox",
+        subtitle: "04 • Structural Engineering & Environmental Architecture",
+        nodes: [
+          {
+            id: "n1",
+            tag: "NODE 01: STRUCTURAL BASE",
+            label: "Structural Base",
+            color: "#4E7A9C",
+            bg: "linear-gradient(135deg, #2C3E50, #4CA1AF)",
+            options: [
+              { id: "cantilever", name: "Cantilevered Pavilion", detail: "Steel & Timber • Post & Beam" },
+              { id: "aframe", name: "Anchored A-Frame", detail: "Heavy Timber • Steep Roof" }
+            ]
+          },
+          {
+            id: "n2",
+            tag: "NODE 02: MATERIAL & FACADE",
+            label: "Material & Facade",
+            color: "#C48A47",
+            bg: "linear-gradient(135deg, #6E5239, #A67C52)",
+            options: [
+              { id: "concrete-cedar", name: "Concrete & Cedar", detail: "Thermal Mass • Salt-Rated" },
+              { id: "glass-steel", name: "Glass & Matte Steel", detail: "High Span • Low Glare" }
+            ]
+          },
+          {
+            id: "n3",
+            tag: "NODE 03: ENVIRONMENT & SITE",
+            label: "Environment & Site",
+            color: "#4E8A7C",
+            bg: "linear-gradient(135deg, #234E52, #4FD1C5)",
+            options: [
+              { id: "coastal", name: "Pacific Coastal Bluff", detail: "Marine Climate • Slope 16°" },
+              { id: "alpine", name: "Alpine Ridge", detail: "Snow Load • Slope 22°" }
+            ]
+          }
+        ],
+        checks: [
+          "1. Foundation & Slope Anchoring verified",
+          "2. Material Durability matches climate",
+          "3. Natural Lighting & Solar Orientation optimal",
+          "4. Structural Cantilever / Load balanced"
+        ]
+      },
+      habitat: {
+        title: "EDUIT • Habitat & Creature Builder",
+        subtitle: "03 • Scientific Taxonomy & Ecosystem Sandbox",
+        nodes: [
+          {
+            id: "n1",
+            tag: "NODE 01: SPECIES BASE",
+            label: "Species Base",
+            color: "#4E7A9C",
+            bg: "linear-gradient(135deg, #5C4B3B, #9A7B56)",
+            options: [
+              { id: "lynx", name: "Eurasian Lynx", detail: "Felis lynx • Dense Winter Coat" },
+              { id: "wolf", name: "Timber Wolf", detail: "Canis lupus • Pack Forager" }
+            ]
+          },
+          {
+            id: "n2",
+            tag: "NODE 02: HABITAT & BIOME",
+            label: "Habitat & Biome",
+            color: "#C48A47",
+            bg: "linear-gradient(135deg, #233D4D, #4F7788)",
+            options: [
+              { id: "taiga", name: "Boreal Taiga", detail: "Subalpine Forest • -15°C to 10°C" },
+              { id: "tundra", name: "Arctic Tundra", detail: "Open Ridge • High Wind" }
+            ]
+          },
+          {
+            id: "n3",
+            tag: "NODE 03: BEHAVIOR & GAIT",
+            label: "Behavior & Interaction",
+            color: "#4E8A7C",
+            bg: "linear-gradient(135deg, #2F4F3E, #52796F)",
+            options: [
+              { id: "stalking", name: "Predator Stalking", detail: "Low-Profile • Silent Gait" },
+              { id: "roaming", name: "Ridge Patrol", detail: "Long-Range • Energy Conserving" }
+            ]
+          }
+        ],
+        checks: [
+          "1. Biome & Adaptations match climate",
+          "2. Natural Behavioral Stance verified",
+          "3. Lighting & Temperature coherent",
+          "4. Food Web & Habitat viability confirmed"
+        ]
+      }
+    };
+
+    let state = {
+      mode: "arch",
+      selections: { n1: 0, n2: 0, n3: 0 },
+      sunAngle: 14,
+      checks: [false, false, false, false],
+      receipt: null
+    };
+
+    function fnv1a(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+      }
+      return (h >>> 0).toString(16).toUpperCase().padStart(8, "0");
+    }
+
+    function setMode(m) {
+      state.mode = m;
+      state.selections = { n1: 0, n2: 0, n3: 0 };
+      state.checks = [false, false, false, false];
+      state.receipt = null;
+      document.getElementById("btn-mode-arch").classList.toggle("active", m === "arch");
+      document.getElementById("btn-mode-hab").classList.toggle("active", m === "habitat");
+      render();
+    }
+
+    function toggleContract() {
+      document.body.classList.toggle("contract-view");
+      document.getElementById("btn-contract").classList.toggle(
