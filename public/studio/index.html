@@ -1358,6 +1358,447 @@
         transition: none;
       }
     }
+
+    /* Slice 7: Figma Weave-style node canvas redesign */
+    :root {
+      --canvas-bg: #F5F5F7;
+      --canvas-grid: #E5E5E5;
+      --surface: #FFFFFF;
+      --surface-border: rgba(17, 24, 39, 0.08);
+      --ink: #1F2933;
+      --ink-soft: #4B5563;
+      --ink-muted: #6B7280;
+      --accent-green: #2F6F4E;
+      --accent-amber: #B7791F;
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    html { background: #F5F5F7; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--canvas-bg);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header {
+      padding: 12px 20px;
+      border-bottom: 1px solid #E5E5E5;
+      background: rgba(245, 245, 247, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      gap: 10px;
+      z-index: 40;
+    }
+    .brand-block h1 {
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      text-transform: none;
+      color: var(--ink);
+    }
+    .brand-meta {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.02em;
+      color: var(--ink-muted);
+      gap: 6px;
+    }
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border: 1px solid #E1E1E6;
+      background: #FFFFFF;
+      color: #374151;
+    }
+    .pill.status-warn { background: #FFF7E8; color: #8A5A12; border-color: #F0D7A8; }
+    .pill.status-pass { background: #EAF5EE; color: #255238; border-color: #B7DCC5; }
+    .header-actions { gap: 6px; }
+    .btn {
+      font-family: var(--font-sans);
+      border: 1px solid #D9D9DF;
+      background: rgba(255,255,255,0.92);
+      color: #374151;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 999px;
+      box-shadow: 0 1px 2px rgba(17,24,39,0.04);
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:hover { border-color: #BFC3CC; background: #FFFFFF; }
+    .btn.active { background: #1F2937; color: #FFFFFF; border-color: #1F2937; box-shadow: 0 2px 6px rgba(17,24,39,0.18); }
+    .btn.primary { background: #2F6F4E; color: #FFFFFF; border-color: #2F6F4E; }
+    .btn.primary:hover { background: #276044; }
+    .audience-bar { background: rgba(255,255,255,0.8); border: 1px solid #D9D9DF; padding: 3px; }
+    .audience-btn { font-family: var(--font-sans); font-size: 11px; padding: 6px 12px; color: #5B6470; }
+    .audience-btn.active { background: #1F2937; color: #FFFFFF; box-shadow: 0 1px 4px rgba(17,24,39,0.18); }
+    .pack-menu {
+      margin: 12px 20px 0;
+      background: rgba(255,255,255,0.96);
+      border: 1px solid #E1E1E6;
+      border-radius: 14px;
+      box-shadow: 0 16px 36px rgba(17,24,39,0.10);
+      color: var(--ink);
+    }
+    .pack-menu-head { font-family: var(--font-mono); }
+    .pack-option { border-color: #E1E1E6; border-radius: 999px; background: #FFFFFF; color: #374151; font-family: var(--font-sans); }
+    .pack-option.active { background: #1F2937; color: #FFFFFF; border-color: #1F2937; }
+    .guide-strip {
+      margin: 10px 20px 0;
+      padding: 7px 10px 7px 14px;
+      border: 1px solid #E1E1E6;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      box-shadow: 0 2px 8px rgba(17,24,39,0.04);
+    }
+    .guide-kicker { font-family: var(--font-mono); color: var(--ink-soft); }
+    .guide-step strong { background: #1F2937; color: #FFFFFF; }
+    main.studio-workspace { flex: 1 1 auto; display: flex; min-height: 0; }
+    #weaver-canvas {
+      position: relative;
+      width: 100%;
+      flex: 1 1 auto;
+      height: calc(100vh - 132px);
+      min-height: 844px;
+      padding-top: 44px;
+      overflow: hidden;
+      overflow: clip;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+      border: 0;
+      border-radius: 0;
+      background-color: #F5F5F7;
+      background-image:
+        linear-gradient(to right, #E5E5E5 1px, transparent 1px),
+        linear-gradient(to bottom, #E5E5E5 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    #weaver-surface {
+      position: relative;
+      width: 2800px;
+      height: 1800px;
+      transform-origin: 0 0;
+      will-change: transform;
+      background-color: #F5F5F7;
+      background-image:
+        linear-gradient(to right, #E5E5E5 1px, transparent 1px),
+        linear-gradient(to bottom, #E5E5E5 1px, transparent 1px);
+      background-size: 24px 24px;
+      background-position: 0 -44px;
+    }
+    .weaver-controls {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      height: 44px;
+      width: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 6px;
+      background: rgba(255,255,255,0.9);
+      border: 1px solid #E1E1E6;
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(17,24,39,0.08);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 10;
+    }
+    .weaver-controls button {
+      min-width: 44px;
+      min-height: 44px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      box-shadow: none;
+      color: #374151;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .weaver-controls button:hover { background: #F3F4F6; }
+    .weaver-controls button:active { background: #1F2937; color: #FFFFFF; border-color: #1F2937; }
+    .canvas-stage {
+      position: relative;
+      width: 1260px;
+      height: 800px;
+      margin: 0;
+    }
+    .connector-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .weaver-wire {
+      fill: none;
+      stroke: #A7ADB8;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      opacity: 0.85;
+      transition: stroke 0.2s ease, opacity 0.2s ease;
+    }
+    .weaver-wire:hover { stroke: #6B7280; opacity: 1; }
+    .weaver-wire-label { display: none !important; }
+    .input-nodes-layer { display: contents; }
+    .floating-card {
+      position: absolute;
+      left: var(--card-x, 0px);
+      top: var(--card-y, 0px);
+      width: var(--card-w, 300px);
+      z-index: 3;
+      cursor: grab;
+      touch-action: none;
+      transition: box-shadow 0.2s ease;
+    }
+    .floating-card.dragging {
+      cursor: grabbing;
+      z-index: 20;
+    }
+    .floating-card.dragging .card-shell {
+      box-shadow: 0 20px 44px rgba(17,24,39,0.16), 0 4px 12px rgba(17,24,39,0.08);
+    }
+    .card-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #3F4652;
+      margin: 0 0 8px 2px;
+      line-height: 1.2;
+      user-select: none;
+    }
+    .card-shell {
+      position: relative;
+      background: #FFFFFF;
+      border: 1px solid rgba(17, 24, 39, 0.08);
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(17, 24, 39, 0.08), 0 2px 6px rgba(17, 24, 39, 0.04);
+      padding: 16px;
+    }
+    .card-body { min-width: 0; }
+    .node-tag {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #6B7280;
+      margin-bottom: 5px;
+    }
+    .node-title {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      color: #1F2933;
+      margin: 0 0 10px 0;
+    }
+    .node-visual {
+      height: 62px;
+      border-radius: 9px;
+      margin-bottom: 10px;
+      padding: 9px 10px;
+      font-size: 10px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.94);
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.16);
+    }
+    .option-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-btn {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid #DDE1E7;
+      background: #F7F8FA;
+      color: #374151;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .chip-btn:hover { border-color: #BFC3CC; background: #FFFFFF; }
+    .chip-btn.active { background: #1F2937; color: #FFFFFF; border-color: #1F2937; }
+    .chip-btn.fix-target { border-color: #D9A441; color: #7A4E0A; background: #FFF7E8; box-shadow: 0 0 0 2px rgba(217,164,65,0.18); }
+    .card-subsection { margin-top: 14px; padding-top: 12px; border-top: 1px solid #EEF0F3; }
+    .sub-node-title { font-family: var(--font-sans); font-size: 11px; font-weight: 650; color: #4B5563; margin: 0 0 8px; }
+    .slider-control { margin-top: 12px; }
+    .slider-label { font-family: var(--font-sans); font-size: 11px; font-weight: 600; color: #4B5563; margin: 0 0 4px; }
+    .slider-label strong { color: #1F2937; font-weight: 700; }
+    .slider-wrap { margin-top: 2px; }
+    .slider-wrap input[type="range"] { width: 100%; accent-color: #1F2937; height: 24px; }
+    .lighting-readout { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .readout-chip {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #F3F4F6;
+      color: #4B5563;
+      border: 1px solid #E5E7EB;
+    }
+    .card-port {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2px solid #9CA3AF;
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.8), 0 1px 3px rgba(17,24,39,0.18);
+      z-index: 5;
+      pointer-events: none;
+    }
+    .card-port.port-out { right: -6px; top: 50%; transform: translateY(-50%); }
+    .card-port.port-in { left: -6px; }
+    .output-card .card-port.port-in[data-port-in="biome"] { top: 26%; }
+    .output-card .card-port.port-in[data-port-in="lighting"] { top: 48%; }
+    .output-card .card-port.port-in[data-port-in="creature"] { top: 70%; }
+    .output-card .card-shell { padding: 16px; }
+    .sim-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .sim-card-head .node-title { margin-bottom: 0; }
+    .sim-live-pill { font-family: var(--font-mono); font-size: 9px; font-weight: 600; letter-spacing: 0.08em; color: #2F6F4E; background: #EAF5EE; border: 1px solid #B7DCC5; border-radius: 999px; padding: 4px 8px; }
+    .sim-stage { height: 380px; border-radius: 10px; border: 1px solid rgba(17,24,39,0.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06); background: #1B2832; }
+    .sim-badge { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.04em; text-transform: uppercase; background: rgba(255,255,255,0.88); color: #1F2937; border: 1px solid rgba(17,24,39,0.08); backdrop-filter: blur(8px); }
+    .telemetry-strip {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.01em;
+      color: #4B5563;
+      padding: 9px 10px;
+      background: #F7F8FA;
+      border-radius: 8px;
+      border: 1px solid #E5E7EB;
+      margin-top: 10px;
+    }
+    .telemetry-strip strong { color: #1F2937; font-weight: 600; }
+    .atmo-telemetry { font-family: var(--font-mono); font-size: 9px; }
+    .contract-panel { background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 9px; padding: 10px; margin-top: 10px; font-size: 10px; color: #374151; }
+    .contract-cell { background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 7px; padding: 7px; }
+    .contract-cell strong { font-family: var(--font-mono); font-size: 8px; color: #6B7280; }
+    .verification-card { width: var(--card-w, 320px); }
+    .verification-card .card-shell { padding: 14px; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+    .verification-card.status-warn .card-shell { border-color: #E8C589; box-shadow: 0 12px 30px rgba(183,121,31,0.12), 0 2px 6px rgba(17,24,39,0.04); }
+    .verification-card.status-pass .card-shell { border-color: #A7D7BC; box-shadow: 0 12px 30px rgba(47,111,78,0.12), 0 2px 6px rgba(17,24,39,0.04); }
+    .verification-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .verification-heading { min-width: 0; }
+    .verification-heading .node-tag { margin-bottom: 4px; }
+    .verification-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid #E5E7EB;
+      background: #F9FAFB;
+      color: #4B5563;
+    }
+    .verification-status-pill.status-warn { background: #FFF7E8; color: #8A5A12; border-color: #F0D7A8; }
+    .verification-status-pill.status-pass { background: #EAF5EE; color: #255238; border-color: #B7DCC5; }
+    .verification-toggle {
+      appearance: none;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 600;
+      border: 1px solid #E1E1E6;
+      background: #FFFFFF;
+      color: #4B5563;
+      border-radius: 999px;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+    .verification-toggle:hover { border-color: #BFC3CC; color: #1F2937; }
+    .verification-body[hidden] { display: none !important; }
+    .verification-card.collapsed .card-shell { padding-bottom: 12px; }
+    .gate-node-host { margin-bottom: 10px; }
+    .gate-node-host .weave-node {
+      position: relative;
+      width: 100%;
+      transform: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #FFF7E8;
+      color: #1F2937;
+      border: 1px solid #F0D7A8;
+      box-shadow: none;
+    }
+    .gate-node-host .weave-node.gate-pending { background: #FFF7E8; border-color: #F0D7A8; }
+    .gate-node-host .weave-node.gate-pending .v { color: #8A5A12; }
+    .gate-node-host .weave-node.gate-ready { background: #EAF5EE; border-color: #A7D7BC; box-shadow: 0 0 0 2px rgba(47,111,78,0.10); }
+    .gate-node-host .weave-node.gate-verified { background: #EAF5EE; border-color: #A7D7BC; box-shadow: 0 0 0 2px rgba(47,111,78,0.14); }
+    .gate-node-host .weave-node .k { color: #6B7280; font-family: var(--font-mono); font-size: 8px; }
+    .gate-node-host .weave-node .v { color: #1F2937; font-size: 12px; margin-top: 2px; }
+    .gate-node-host .weave-node.gate-ready .v,
+    .gate-node-host .weave-node.gate-verified .v { color: #255238; }
+    .gate-node-host .weave-node-head,
+    .gate-node-host .weave-node-foot { color: #6B7280; }
+    .gate-node-host .weave-node-kind { background: rgba(17,24,39,0.05); border-color: rgba(17,24,39,0.08); color: #4B5563; }
+    .gate-node-host .weave-port-type { color: #6B7280; }
+    .gate-node-host .gate-hash { background: #FFFFFF; border-color: #D7E5DC; color: #255238; font-family: var(--font-mono); font-size: 8px; }
+    .gate-node-host .weaver-port { display: none; }
+    body[data-audience="calm"] .gate-node-host .weave-node.gate .v { background: #FFFFFF; border-color: #E1E1E6; color: #1F2937; }
+    .verify-box { background: transparent; color: var(--ink); border: 0; border-radius: 0; padding: 0; }
+    .verify-box h3 { display: none; }
+    .preset-bar { gap: 5px; margin-bottom: 8px; }
+    .preset-label { font-family: var(--font-mono); color: #6B7280; }
+    .preset-btn { font-family: var(--font-sans); min-height: 28px; padding: 5px 9px; border: 1px solid #E1E1E6; background: #FFFFFF; color: #4B5563; border-radius: 999px; font-size: 9px; }
+    .preset-btn:hover { border-color: #BFC3CC; color: #1F2937; }
+    .preset-btn.active { background: #1F2937; color: #FFFFFF; border-color: #1F2937; }
+    .preset-hint { font-family: var(--font-sans); font-size: 10px; color: #8A5A12; line-height: 1.4; margin-bottom: 8px; }
+    .check-list { gap: 6px; margin-bottom: 10px; }
+    .check-item { background: #F7F8FA; border: 1px solid #E5E7EB; color: #374151; border-radius: 8px; font-family: var(--font-sans); font-size: 11px; padding: 9px 10px; min-height: 44px; }
+    .check-item:hover { border-color: #CFD4DC; background: #FFFFFF; }
+    .check-item input { accent-color: #2F6F4E; }
+    .check-item.check-fail { background: #FFF7E8; border-color: #E8C589; color: #6F4A12; }
+    .check-flag { border: 1px solid #E8C589; background: #FDECC8; color: #7A4E0A; font-family: var(--font-mono); }
+    .verify-footer { align-items: stretch; flex-direction: column; gap: 8px; }
+    .receipt-block { gap: 3px; }
+    .receipt-text { font-family: var(--font-mono); font-size: 9px; color: #4B5563; line-height: 1.4; word-break: break-word; }
+    .receipt-note { font-family: var(--font-sans); font-size: 10px; color: #8A5A12; }
+    .receipt-actions { justify-content: flex-start; gap: 6px; }
+    .receipt-actions .btn { font-size: 10px; padding: 7px 10px; }
+    #btn-copy-calm-link { min-height: 44px; min-width: 44px; padding: 10px 12px; }
+    .copy-status { font-family: var(--font-mono); font-size: 9px; color: #255238; }
+    .copy-status.copy-error { color: #8A5A12; }
+    body.app-view .input-card,
+    body.app-view .verification-card { display: none !important; }
+    body.app-view .connector-layer { display: none !important; }
+    body.app-view #card-simulation { left: calc(50% - 250px); }
+    body[data-audience="calm"] .weaver-wires,
+    body[data-audience="calm"] .card-port,
+    body[data-audience="calm"] .card-label { display: none !important; }
+    @media (max-width: 900px) {
+      header { padding: 10px 12px; }
+      .guide-strip { margin: 8px 12px 0; border-radius: 14px; }
+      .pack-menu { margin: 8px 12px 0; }
+    }
   </style>
 </head>
 <body data-audience="everyday">
@@ -1423,72 +1864,129 @@
     <button type="button" class="btn guide-dismiss" id="guide-dismiss" onclick="dismissGuide()">Dismiss</button>
   </div>
 
-  <main class="studio-grid">
-    <!-- Column 1: Sensory Building Blocks -->
-    <section class="blocks-col">
-      <div>
-        <div class="col-header">Sensory Building Blocks</div>
-        <p class="col-sub">Tap a tactile card option below to update the live connector flow and scene simulation.</p>
+  <main class="studio-workspace" aria-label="EDUIT node canvas">
+    <div id="weaver-canvas" aria-label="Infinite grid node canvas">
+      <div class="weaver-controls" role="group" aria-label="Canvas zoom controls">
+        <button type="button" id="weaver-zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+        <button type="button" id="weaver-reset" aria-label="Reset view" title="Reset view">Reset</button>
+        <button type="button" id="weaver-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
       </div>
-      <div id="blocks-container" style="display:flex;flex-direction:column;gap:12px;"></div>
-    </section>
+      <div id="weaver-surface">
+        <div class="canvas-stage" id="canvas-stage">
+          <svg class="weaver-wires connector-layer" id="weaver-wires" aria-hidden="true" focusable="false"></svg>
 
-    <!-- Column 2: Visual Connector Canvas -->
-    <section class="connector-col">
-      <div class="col-header" style="align-self:flex-start;">Visual Connector Canvas</div>
-      <div id="weaver-canvas">
-        <div class="weaver-controls">
-          <button type="button" id="weaver-zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
-          <button type="button" id="weaver-reset" aria-label="Reset view" title="Reset view">Reset</button>
-          <button type="button" id="weaver-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
-        </div>
-        <div id="weaver-surface">
-          <div class="weaver-dag" id="dag-container"></div>
-        </div>
-      </div>
-    </section>
+          <div id="blocks-container" class="input-nodes-layer">
+            <section class="floating-card input-card" id="card-biome" data-card-id="biome" data-node-id="n2" style="--card-x: 28px; --card-y: 24px; --card-w: 300px;" aria-label="Biome and climate input node">
+              <div class="card-label" id="card-label-biome">BIOME // CLIMATE</div>
+              <div class="card-shell">
+                <div class="card-body" id="card-biome-body"></div>
+                <span class="card-port port-out" data-port-out="biome" title="Biome and climate output" aria-label="Biome and climate output"></span>
+              </div>
+            </section>
 
-    <!-- Column 3: Living Simulation + EDUIT 4-Point Verification -->
-    <section class="stage-col">
-      <div class="col-header">Living Realistic Simulation</div>
-      <div class="sim-stage">
-        <div class="sim-badge" id="sim-badge">Live Preview</div>
-        <div id="svg-stage" style="width:100%;height:100%;"></div>
-        <div class="atmo-telemetry" id="atmo-telemetry" aria-live="polite"></div>
-      </div>
+            <section class="floating-card input-card" id="card-creature" data-card-id="creature" data-node-id="n1" style="--card-x: 28px; --card-y: 332px; --card-w: 300px;" aria-label="Creature specs input node">
+              <div class="card-label" id="card-label-creature">CREATURE // SPECS</div>
+              <div class="card-shell">
+                <div class="card-body" id="card-creature-body"></div>
+                <span class="card-port port-out" data-port-out="creature" title="Creature specs output" aria-label="Creature specs output"></span>
+              </div>
+            </section>
 
-      <div class="telemetry-strip" id="telemetry-strip"></div>
-
-      <div class="contract-panel" id="contract-panel">
-        <strong style="font-size:10px;letter-spacing:0.06em;text-transform:uppercase;">Node Contract Inspector (Identity / Behavior / Interaction / Influence)</strong>
-        <div class="contract-grid" id="contract-grid"></div>
-      </div>
-
-      <div class="verify-box">
-        <h3>EDUIT 4-Point Verification</h3>
-        <div class="preset-bar" id="preset-bar" role="group" aria-label="Failure-mode presets">
-          <span class="preset-label">Presets</span>
-          <button type="button" class="preset-btn" data-preset="high-wind" onclick="applyPreset('high-wind')">High-Wind Cantilever</button>
-          <button type="button" class="preset-btn" data-preset="slope-mismatch" onclick="applyPreset('slope-mismatch')">Slope Mismatch</button>
-          <button type="button" class="preset-btn" data-preset="balanced" onclick="applyPreset('balanced')">Balanced Spec</button>
-        </div>
-        <div class="preset-hint" id="preset-hint" aria-live="polite"></div>
-        <div class="check-list" id="check-list"></div>
-        <div class="verify-footer">
-          <div class="receipt-block">
-            <div class="receipt-text" id="receipt-out">Complete all 4 checks to stamp receipt.</div>
-            <div class="receipt-note" id="receipt-note" aria-live="polite"></div>
+            <section class="floating-card input-card" id="card-lighting" data-card-id="lighting" data-node-id="n4" style="--card-x: 368px; --card-y: 40px; --card-w: 300px;" aria-label="Lighting and temperature input node">
+              <div class="card-label">LIGHTING // TEMPERATURE</div>
+              <div class="card-shell">
+                <div class="card-body" id="card-lighting-body">
+                  <div class="node-tag">NODE 04 · ATMOSPHERE</div>
+                  <div class="node-title">Lighting &amp; Temperature</div>
+                  <div class="slider-control">
+                    <label class="slider-label" for="sun-angle-slider">Sun Angle: <strong id="sun-angle-value">14°</strong></label>
+                    <div class="slider-wrap">
+                      <input id="sun-angle-slider" type="range" min="4" max="60" value="14" aria-label="Sun angle" oninput="updateSun(this.value)" />
+                    </div>
+                  </div>
+                  <div class="slider-control">
+                    <label class="slider-label" for="dew-slider">Morning Dew: <strong id="dew-value">30%</strong></label>
+                    <div class="slider-wrap">
+                      <input id="dew-slider" type="range" min="0" max="100" value="30" aria-label="Morning dew and mist" oninput="updateDew(this.value)" />
+                    </div>
+                  </div>
+                  <div class="lighting-readout">
+                    <span class="readout-chip" id="lighting-elevation-chip">Sun 14°</span>
+                    <span class="readout-chip" id="lighting-dew-chip">Dew 30%</span>
+                  </div>
+                </div>
+                <span class="card-port port-out" data-port-out="lighting" title="Lighting and temperature output" aria-label="Lighting and temperature output"></span>
+              </div>
+            </section>
           </div>
-          <div class="receipt-actions">
-            <button class="btn" id="btn-copy-receipt" type="button" disabled onclick="copyReceiptJSON()">Copy Receipt JSON</button>
-            <button class="btn" id="btn-copy-calm-link" type="button" onclick="copyCalmLink()">Copy Calm Link</button>
-            <button class="btn primary" id="btn-verify" disabled onclick="stampReceipt()">Verify &amp; Record</button>
-            <span class="copy-status" id="copy-status" role="status" aria-live="polite"></span>
-            <span class="copy-status" id="link-status" role="status" aria-live="polite"></span>
-          </div>
+
+          <aside class="floating-card verification-card status-warn" id="card-verification" data-card-id="verification" data-status="warn" style="--card-x: 368px; --card-y: 300px; --card-w: 320px;" aria-label="4-point verification panel">
+            <div class="card-label">VERIFICATION // 4-POINT GATE</div>
+            <div class="card-shell">
+              <div class="verification-head">
+                <div class="verification-heading">
+                  <div class="node-tag">EDUIT 4-POINT VERIFICATION</div>
+                  <div class="verification-status-pill status-warn" id="verification-status">0/4 · NEEDS CHECKS</div>
+                </div>
+                <button type="button" class="verification-toggle" id="verification-toggle" aria-expanded="true" aria-controls="verification-body" onclick="toggleVerificationPanel()">Hide</button>
+              </div>
+              <div class="verification-body" id="verification-body">
+                <div id="dag-container" class="gate-node-host" aria-live="polite"></div>
+                <div class="verify-box">
+                  <div class="preset-bar" id="preset-bar" role="group" aria-label="Failure-mode presets">
+                    <span class="preset-label">Presets</span>
+                    <button type="button" class="preset-btn" data-preset="high-wind" onclick="applyPreset('high-wind')">High-Wind Cantilever</button>
+                    <button type="button" class="preset-btn" data-preset="slope-mismatch" onclick="applyPreset('slope-mismatch')">Slope Mismatch</button>
+                    <button type="button" class="preset-btn" data-preset="balanced" onclick="applyPreset('balanced')">Balanced Spec</button>
+                  </div>
+                  <div class="preset-hint" id="preset-hint" aria-live="polite"></div>
+                  <div class="check-list" id="check-list"></div>
+                  <div class="verify-footer">
+                    <div class="receipt-block">
+                      <div class="receipt-text" id="receipt-out">Complete all 4 checks to stamp receipt.</div>
+                      <div class="receipt-note" id="receipt-note" aria-live="polite"></div>
+                    </div>
+                    <div class="receipt-actions">
+                      <button class="btn" id="btn-copy-receipt" type="button" disabled onclick="copyReceiptJSON()">Copy Receipt JSON</button>
+                      <button class="btn" id="btn-copy-calm-link" type="button" onclick="copyCalmLink()">Copy Calm Link</button>
+                      <button class="btn primary" id="btn-verify" disabled onclick="stampReceipt()">Verify &amp; Record</button>
+                      <span class="copy-status" id="copy-status" role="status" aria-live="polite"></span>
+                      <span class="copy-status" id="link-status" role="status" aria-live="polite"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          <section class="floating-card output-card" id="card-simulation" data-card-id="simulation" style="--card-x: 730px; --card-y: 60px; --card-w: 500px;" aria-label="Living realistic simulation output node">
+            <div class="card-label">SIMULATION // OUTPUT</div>
+            <div class="card-shell simulation-shell">
+              <div class="sim-card-head">
+                <div>
+                  <div class="node-tag">LIVING REALISTIC SIMULATION</div>
+                  <div class="node-title">Living Realistic Simulation</div>
+                </div>
+                <span class="sim-live-pill">LIVE</span>
+              </div>
+              <div class="sim-stage">
+                <div class="sim-badge" id="sim-badge">Live Preview</div>
+                <div id="svg-stage" style="width:100%;height:100%;"></div>
+                <div class="atmo-telemetry" id="atmo-telemetry" aria-live="polite"></div>
+              </div>
+              <div class="telemetry-strip" id="telemetry-strip"></div>
+              <div class="contract-panel" id="contract-panel">
+                <strong style="font-size:10px;letter-spacing:0.06em;text-transform:uppercase;">Node Contract Inspector (Identity / Behavior / Interaction / Influence)</strong>
+                <div class="contract-grid" id="contract-grid"></div>
+              </div>
+              <span class="card-port port-in" data-port-in="biome" title="Biome &amp; climate input" aria-label="Biome and climate input"></span>
+              <span class="card-port port-in" data-port-in="lighting" title="Lighting &amp; temperature input" aria-label="Lighting and temperature input"></span>
+              <span class="card-port port-in" data-port-in="creature" title="Creature specs input" aria-label="Creature specs input"></span>
+            </div>
+          </section>
         </div>
       </div>
-    </section>
+    </div>
   </main>
 
   <!-- iPad Install Modal -->
@@ -1838,7 +2336,7 @@
      ensureCustomPackFromStorage();
      if (DATA.custom) packKey = "custom";
    }
-   if (!packKey || !DATA[packKey]) packKey = "arch";
+   if (!packKey || !DATA[packKey]) packKey = "habitat";
 
    state.mode = packKey;
    state.selections = { n1: 0, n2: 0, n3: 0 };
@@ -2245,18 +2743,11 @@
    return fnv1a(payload);
  }
 
- function focusVerifyButton() {
-   const btn = document.getElementById("btn-verify");
-   if (!btn) return;
-   const reduceMotion = getAudience() === "calm" ||
-     (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-   try {
-     btn.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
-   } catch (err) {
-     try { btn.scrollIntoView(); } catch (e) {}
-   }
-   try { btn.focus({ preventScroll: true }); } catch (err) { btn.focus(); }
- }
+function focusVerifyButton() {
+  const btn = document.getElementById("btn-verify");
+  if (!btn) return;
+  try { btn.focus({ preventScroll: true }); } catch (err) { btn.focus(); }
+}
 
  function handleGateClick() {
    const passed = state.checks.filter(Boolean).length;
@@ -2382,66 +2873,141 @@
    });
  }
 
- function renderWeaverWires() {
-   try {
-     const dag = document.getElementById("dag-container");
-     const svg = document.getElementById("weaver-wires");
-     if (!dag || !svg) return;
-     const nodes = Array.from(dag.querySelectorAll(".weave-node"));
-     if (nodes.length < 2) {
-       svg.innerHTML = "";
-       return;
-     }
-     const surface = document.getElementById("weaver-surface");
-     const surfaceRect = surface ? surface.getBoundingClientRect() : null;
-     const scale = surface && surfaceRect && surface.offsetWidth
-       ? (surfaceRect.width / surface.offsetWidth) || 1
-       : 1;
-     const dagRect = dag.getBoundingClientRect();
-     const width = Math.max(dag.offsetWidth, 1);
-     const height = Math.max(dag.offsetHeight, 1);
-     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-     svg.setAttribute("preserveAspectRatio", "none");
+function renderWeaverWires() {
+  try {
+    const stage = document.getElementById("canvas-stage");
+    const svg = document.getElementById("weaver-wires");
+    if (!stage || !svg) return;
+    const surface = document.getElementById("weaver-surface");
+    const surfaceRect = surface ? surface.getBoundingClientRect() : null;
+    const scale = surface && surfaceRect && surface.offsetWidth
+      ? (surfaceRect.width / surface.offsetWidth) || 1
+      : 1;
+    const stageRect = stage.getBoundingClientRect();
+    const width = Math.max(stage.offsetWidth, 1);
+    const height = Math.max(stage.offsetHeight, 1);
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    svg.setAttribute("preserveAspectRatio", "none");
 
-     let markup = "";
-     for (let i = 0; i < nodes.length - 1; i++) {
-       const outPort = nodes[i].querySelector(".weaver-port-out");
-       const inPort = nodes[i + 1].querySelector(".weaver-port-in");
-       if (!outPort || !inPort) continue;
-       const aRect = nodes[i].getBoundingClientRect();
-       const bRect = nodes[i + 1].getBoundingClientRect();
-       const ax = (aRect.left + aRect.width / 2 - dagRect.left) / scale;
-       const ay = (aRect.bottom - dagRect.top) / scale;
-       const bx = (bRect.left + bRect.width / 2 - dagRect.left) / scale;
-       const by = (bRect.top - dagRect.top) / scale;
-       const type = outPort.getAttribute("data-port-type") || "flow";
-       const nextNode = nodes[i + 1];
-       const nextIsGate = nextNode.getAttribute("data-node-id") === "gate";
-       const nextGateState = nextNode.getAttribute("data-gate-state") || "";
-       let wireClass = "weaver-wire";
-       if (nextIsGate && (nextGateState === "ready" || nextGateState === "verified")) {
-         wireClass += nextGateState === "verified" ? " is-gate-verified" : " is-gate-live";
-       }
-       const dy = Math.max(by - ay, 12);
-       const bend = Math.max(16, dy * 0.55);
-       const d = [
-         "M", ax.toFixed(1), ay.toFixed(1),
-         "C", ax.toFixed(1), (ay + bend).toFixed(1),
-         bx.toFixed(1), (by - bend).toFixed(1),
-         bx.toFixed(1), by.toFixed(1)
-       ].join(" ");
-       markup += `<path class="${wireClass}" data-wire-type="${type}" data-gate-wire="${nextIsGate ? "true" : "false"}" d="${d}"></path>`;
-       const labelX = ((ax + bx) / 2).toFixed(1);
-       const labelY = ((ay + by) / 2).toFixed(1);
-       markup += `<text class="weaver-wire-label" data-wire-type="${type}" x="${labelX}" y="${labelY}" text-anchor="middle" dominant-baseline="middle">${type}</text>`;
-     }
-     svg.innerHTML = markup;
-   } catch (err) {
-     /* Slice 2 bezier wires are progressive enhancement; ignore layout failures. */
-   }
- }
+    const connections = [
+      { id: "biome" },
+      { id: "lighting" },
+      { id: "creature" }
+    ];
+    let markup = "";
+    for (let i = 0; i < connections.length; i++) {
+      const conn = connections[i];
+      const outPort = stage.querySelector(`.input-card .card-port.port-out[data-port-out="${conn.id}"]`);
+      const inPort = stage.querySelector(`.output-card .card-port.port-in[data-port-in="${conn.id}"]`);
+      if (!outPort || !inPort) continue;
+      const aRect = outPort.getBoundingClientRect();
+      const bRect = inPort.getBoundingClientRect();
+      const ax = (aRect.left + aRect.width / 2 - stageRect.left) / scale;
+      const ay = (aRect.top + aRect.height / 2 - stageRect.top) / scale;
+      const bx = (bRect.left + bRect.width / 2 - stageRect.left) / scale;
+      const by = (bRect.top + bRect.height / 2 - stageRect.top) / scale;
+      const dx = Math.max(bx - ax, 48);
+      const bend = Math.max(72, dx * 0.48);
+      const d = [
+        "M", ax.toFixed(1), ay.toFixed(1),
+        "C", (ax + bend).toFixed(1), ay.toFixed(1),
+        (bx - bend).toFixed(1), by.toFixed(1),
+        bx.toFixed(1), by.toFixed(1)
+      ].join(" ");
+      markup += `<path class="weaver-wire connector-wire" data-connection="${conn.id}" data-wire-type="${conn.id}" d="${d}"></path>`;
+    }
+    svg.innerHTML = markup;
+  } catch (err) {
+    /* Slice 7 input-to-output bezier connectors are progressive enhancement; ignore layout failures. */
+  }
+}
 
- function hexToRgb(hex) {
+let verificationPanelCollapsed = false;
+
+function toggleVerificationPanel() {
+  const card = document.getElementById("card-verification");
+  const body = document.getElementById("verification-body");
+  const btn = document.getElementById("verification-toggle");
+  if (!card || !body || !btn) return;
+  verificationPanelCollapsed = !verificationPanelCollapsed;
+  card.classList.toggle("collapsed", verificationPanelCollapsed);
+  body.hidden = verificationPanelCollapsed;
+  btn.setAttribute("aria-expanded", verificationPanelCollapsed ? "false" : "true");
+  btn.textContent = verificationPanelCollapsed ? "Show" : "Hide";
+  scheduleWeaverWires();
+}
+
+function initFloatingCards() {
+  const stage = document.getElementById("canvas-stage");
+  const surface = document.getElementById("weaver-surface");
+  if (!stage) return;
+  const cards = Array.from(stage.querySelectorAll(".floating-card"));
+  const interactiveSelector = "button, input, textarea, select, label, a, .chip-btn, .preset-btn, .check-item, .verification-toggle, .receipt-actions, .verify-box, .weaver-controls, .dag-node, .weave-node, [role='button']";
+  function currentScale() {
+    if (!surface || !surface.offsetWidth) return 1;
+    const rect = surface.getBoundingClientRect();
+    return rect.width ? (rect.width / surface.offsetWidth) || 1 : 1;
+  }
+  for (let i = 0; i < cards.length; i++) {
+    (function (card) {
+      let drag = null;
+      function onPointerDown(e) {
+        e.stopPropagation();
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        if (e.target && e.target.closest && e.target.closest(interactiveSelector)) return;
+        drag = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          origX: card.offsetLeft,
+          origY: card.offsetTop,
+          cardW: card.offsetWidth,
+          cardH: card.offsetHeight,
+          stageW: stage.offsetWidth,
+          stageH: stage.offsetHeight,
+          scale: currentScale()
+        };
+        try { card.setPointerCapture(e.pointerId); } catch (err) {}
+        card.classList.add("dragging");
+        if (e.cancelable) e.preventDefault();
+      }
+      function onPointerMove(e) {
+        if (!drag || e.pointerId !== drag.pointerId) return;
+        e.stopPropagation();
+        const dx = (e.clientX - drag.startX) / drag.scale;
+        const dy = (e.clientY - drag.startY) / drag.scale;
+        const maxX = Math.max(0, drag.stageW - drag.cardW);
+        const maxY = Math.max(0, drag.stageH - drag.cardH);
+        const nextX = Math.max(0, Math.min(maxX, drag.origX + dx));
+        const nextY = Math.max(0, Math.min(maxY, drag.origY + dy));
+        card.style.setProperty("--card-x", nextX + "px");
+        card.style.setProperty("--card-y", nextY + "px");
+        scheduleWeaverWires();
+      }
+      function endDrag(e) {
+        if (!drag || e.pointerId !== drag.pointerId) return;
+        e.stopPropagation();
+        try { card.releasePointerCapture(e.pointerId); } catch (err) {}
+        drag = null;
+        card.classList.remove("dragging");
+        scheduleWeaverWires();
+      }
+      card.addEventListener("pointerdown", onPointerDown);
+      card.addEventListener("pointermove", onPointerMove);
+      card.addEventListener("pointerup", endDrag);
+      card.addEventListener("pointercancel", endDrag);
+      card.addEventListener("lostpointercapture", function (e) {
+        if (drag && e.pointerId === drag.pointerId) {
+          drag = null;
+          card.classList.remove("dragging");
+          scheduleWeaverWires();
+        }
+      });
+    })(cards[i]);
+  }
+}
+
+function hexToRgb(hex) {
    const h = String(hex).replace("#", "");
    return [
      parseInt(h.slice(0, 2), 16) || 0,
@@ -2589,7 +3155,7 @@
          <circle cx="430" cy="312" r="1.8"/><circle cx="494" cy="296" r="1.5"/>
          <circle cx="556" cy="306" r="1.9"/><circle cx="620" cy="288" r="1.4"/>
        </g>
-       <text x="18" y="340" fill="rgba(255,255,255,0.75)" font-size="11" font-family="sans-serif">${n1} • Sun ${state.sunAngle}° • Dew ${state.dew}%</text>
+       <text x="360" y="340" text-anchor="middle" fill="rgba(255,255,255,0.75)" font-size="11" font-family="sans-serif">${n1} • Sun ${state.sunAngle}° • Dew ${state.dew}%</text>
      </svg>`;
  }
 
@@ -2619,49 +3185,15 @@
      : null;
    const presetFailed = !!(presetCfg && presetCfg.failIndex >= 0 && !state.checks[presetCfg.failIndex]);
 
-   const blocksEl = document.getElementById("blocks-container");
-   blocksEl.innerHTML = cfg.nodes.map(n => `
-     <div class="node-card">
-       <div class="node-tag">${n.tag}</div>
-       <div class="node-title">${n.label}</div>
-       <div class="node-visual" style="background:${n.bg}">
-         ${n.options[state.selections[n.id]].detail}
-       </div>
-       <div class="option-row">
-         ${n.options.map((o, i) => `
-           <button class="chip-btn ${state.selections[n.id] === i ? "active" : ""}${presetFailed && presetCfg.fixNode === n.id && presetCfg.fixOption === i ? " fix-target" : ""}"
-             onclick="selectOpt('${n.id}', ${i})">${o.name}</button>
-         `).join("")}
-       </div>
-     </div>
-   `).join("") + `
-     <div class="node-card">
-       <div class="node-tag">NODE 04: SUN ANGLE</div>
-       <label class="slider-label" for="sun-angle-slider">Sun Angle: <strong>${state.sunAngle}°</strong></label>
-       <div class="slider-wrap">
-         <input id="sun-angle-slider" type="range" min="4" max="60" value="${state.sunAngle}" aria-label="Sun angle" oninput="updateSun(this.value)" />
-       </div>
-     </div>
-     <div class="node-card">
-       <div class="node-tag">NODE 05: MORNING DEW &amp; MIST</div>
-       <label class="slider-label" for="dew-slider">Morning Dew: <strong>${state.dew}%</strong></label>
-       <div class="slider-wrap">
-         <input id="dew-slider" type="range" min="0" max="100" value="${state.dew}" aria-label="Morning dew and mist" oninput="updateDew(this.value)" />
-       </div>
-     </div>
-   `;
-
-   const dagEl = document.getElementById("dag-container");
    const n1 = cfg.nodes[0].options[state.selections.n1];
    const n2 = cfg.nodes[1].options[state.selections.n2];
    const n3 = cfg.nodes[2].options[state.selections.n3];
-   const gateOk = true;
+   const node1 = cfg.nodes[0];
+   const node2 = cfg.nodes[1];
+   const node3 = cfg.nodes[2];
    const calmMode = getAudience() === "calm";
    const proMode = getAudience() === "pro";
    const cfgDagLabels = cfg.dagLabels && typeof cfg.dagLabels === "object" ? cfg.dagLabels : {};
-   const dagBaseLabel = cfgDagLabels.base || "Base";
-   const dagMaterialLabel = cfgDagLabels.material || (calmMode ? (state.mode === "arch" ? "Material" : "Home") : (state.mode === "arch" ? "Material" : "Biome"));
-   const dagSiteLabel = cfgDagLabels.site || (calmMode ? (state.mode === "arch" ? "Location" : "Habitat") : (state.mode === "arch" ? "Site" : "Behavior"));
    const passedCount = state.checks.filter(Boolean).length;
    const allChecksPassed = passedCount === 4;
    const stampedMatch = state.receipt ? String(state.receipt).match(/VERIFIED\s+([0-9A-F]{8})/) : null;
@@ -2677,42 +3209,94 @@
    const gateAria = calmMode
      ? (gateState === "verified" ? "Safety check verified" : (gateState === "ready" ? "Safety check ready to verify" : `Safety check ${passedCount} of 4 done`))
      : (gateState === "verified" ? `Deterministic gate verified ${stampedHash}` : (gateState === "ready" ? "Deterministic gate ready to verify" : `Deterministic gate pending ${passedCount} of 4 checks`));
-   const dagNodes = [
-     { id: "base", kind: calmMode ? "Start" : "SOURCE", label: dagBaseLabel, value: n1.name, inType: "intent", outType: "form" },
-     { id: "material", kind: calmMode ? "Choice" : "PROCESS", label: dagMaterialLabel, value: n2.name, inType: "form", outType: "material" },
-     { id: "site", kind: calmMode ? "Place" : "PROCESS", label: dagSiteLabel, value: n3.name, inType: "material", outType: "context" },
-     { id: "gate", kind: calmMode ? "Check" : "GATE", label: calmMode ? "Safety Check" : "Deterministic Gate", value: gateValue, inType: "context", outType: "verdict", gate: true },
-     { id: "output", kind: calmMode ? "Result" : "OUTPUT", label: "Output", value: calmMode ? "Ready" : "Live 3D View", inType: "verdict", outType: "render" }
-   ];
 
-   dagEl.innerHTML = `
-     <svg class="weaver-wires" id="weaver-wires" aria-hidden="true" focusable="false"></svg>
-     <div class="weaver-nodes">
-       ${dagNodes.map(node => `
-         <div class="dag-node weave-node${node.gate ? " gate gate-" + gateState : ""}${node.gate && !gateOk ? " warn" : ""}" data-node-id="${node.id}"${node.gate ? ` data-gate-state="${gateState}" role="button" tabindex="0" aria-label="${gateAria}" onclick="handleGateClick()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handleGateClick();}" onpointerdown="if(this.classList.contains('gate-ready')||this.classList.contains('gate-verified')){event.stopPropagation();}"` : ""}>
-           <span class="weaver-port weaver-port-in" data-port-type="${node.inType}" title="Input: ${node.inType}" aria-label="Input: ${node.inType}"></span>
-           <div class="weave-node-head">
-             <span class="weave-node-kind">${node.kind}</span>
-             <span class="weave-port-type">in · ${node.inType}</span>
-           </div>
-           <div class="k">${node.label}</div>
-           <div class="v">${node.value}</div>
-           ${node.gate && proMode ? `<div class="gate-hash">FNV-1a ${gateHash}</div>` : ""}
-           <div class="weave-node-foot">
-             <span class="weave-port-type">out · ${node.outType}</span>
-           </div>
-           <span class="weaver-port weaver-port-out" data-port-type="${node.outType}" title="Output: ${node.outType}" aria-label="Output: ${node.outType}"></span>
+   const optionRowHTML = function (node) {
+     return `<div class="option-row">${node.options.map((o, i) => `
+       <button class="chip-btn ${state.selections[node.id] === i ? "active" : ""}${presetFailed && presetCfg.fixNode === node.id && presetCfg.fixOption === i ? " fix-target" : ""}"
+         onclick="selectOpt('${node.id}', ${i})">${o.name}</button>
+     `).join("")}</div>`;
+   };
+
+   const biomeLabelEl = document.getElementById("card-label-biome");
+   if (biomeLabelEl) {
+     biomeLabelEl.textContent = state.mode === "habitat"
+       ? "BIOME // CLIMATE"
+       : state.mode === "arch"
+         ? "MATERIAL // FACADE"
+         : "EVIDENCE // PROVENANCE";
+   }
+   const creatureLabelEl = document.getElementById("card-label-creature");
+   if (creatureLabelEl) {
+     creatureLabelEl.textContent = state.mode === "habitat"
+       ? "CREATURE // SPECS"
+       : state.mode === "arch"
+         ? "STRUCTURE // SITE"
+         : "SUBJECT // SCOPE";
+   }
+
+   const biomeBodyEl = document.getElementById("card-biome-body");
+   if (biomeBodyEl) {
+     biomeBodyEl.innerHTML = `
+       <div class="node-tag">${node2.tag}</div>
+       <div class="node-title">${state.mode === "habitat" ? "Biome &amp; Climate" : node2.label}</div>
+       <div class="node-visual" style="background:${node2.bg}">${n2.detail}</div>
+       ${optionRowHTML(node2)}
+     `;
+   }
+
+   const creatureBodyEl = document.getElementById("card-creature-body");
+   if (creatureBodyEl) {
+     creatureBodyEl.innerHTML = `
+       <div class="node-tag">${node1.tag}</div>
+       <div class="node-title">${state.mode === "habitat" ? "Creature Specs" : state.mode === "arch" ? "Structure Specs" : node1.label}</div>
+       <div class="node-visual" style="background:${node1.bg}">${n1.detail}</div>
+       ${optionRowHTML(node1)}
+       <div class="card-subsection">
+         <div class="node-tag">${node3.tag}</div>
+         <div class="sub-node-title">${node3.label}</div>
+         ${optionRowHTML(node3)}
+       </div>
+     `;
+   }
+
+   const sunSliderEl = document.getElementById("sun-angle-slider");
+   if (sunSliderEl) sunSliderEl.value = state.sunAngle;
+   const dewSliderEl = document.getElementById("dew-slider");
+   if (dewSliderEl) dewSliderEl.value = state.dew;
+   const sunValueEl = document.getElementById("sun-angle-value");
+   if (sunValueEl) sunValueEl.textContent = state.sunAngle + "°";
+   const dewValueEl = document.getElementById("dew-value");
+   if (dewValueEl) dewValueEl.textContent = state.dew + "%";
+   const lightingElevationChip = document.getElementById("lighting-elevation-chip");
+   if (lightingElevationChip) lightingElevationChip.textContent = "Sun " + state.sunAngle + "°";
+   const lightingDewChip = document.getElementById("lighting-dew-chip");
+   if (lightingDewChip) lightingDewChip.textContent = "Dew " + state.dew + "%";
+
+   const dagEl = document.getElementById("dag-container");
+   if (dagEl) {
+     dagEl.innerHTML = `
+       <div class="dag-node weave-node gate gate-${gateState}" data-node-id="gate" data-gate-state="${gateState}" role="button" tabindex="0" aria-label="${gateAria}" onclick="handleGateClick()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handleGateClick();}" onpointerdown="event.stopPropagation();">
+         <div class="weave-node-head">
+           <span class="weave-node-kind">${calmMode ? "Check" : "GATE"}</span>
+           <span class="weave-port-type">in · context</span>
          </div>
-       `).join("")}
-     </div>
-   `;
+         <div class="k">${calmMode ? "Safety Check" : "Deterministic Gate"}</div>
+         <div class="v">${gateValue}</div>
+         ${proMode ? `<div class="gate-hash">FNV-1a ${gateHash}</div>` : ""}
+         <div class="weave-node-foot">
+           <span class="weave-port-type">out · verdict</span>
+         </div>
+       </div>
+     `;
+   }
 
    const atmo = computeAtmosphere();
    document.getElementById("svg-stage").innerHTML = renderStageSVG(cfg);
    document.getElementById("sim-badge").textContent = `${n1.name} • ${n3.name}`;
+   const telemetryBaseLabel = cfgDagLabels.base || "Base";
    const telemetryMaterialLabel = cfgDagLabels.material || (state.mode === "arch" ? "Material" : "Biome");
    document.getElementById("telemetry-strip").innerHTML = `
-     <span><strong>Base:</strong> ${n1.name}</span> ·
+     <span><strong>${telemetryBaseLabel}:</strong> ${n1.name}</span> ·
      <span><strong>${telemetryMaterialLabel}:</strong> ${n2.name}</span> ·
      <span><strong>Sun:</strong> ${state.sunAngle}°</span> ·
      <span><strong>Dew:</strong> ${state.dew}%</span> ·
@@ -2743,6 +3327,30 @@
    pill.textContent = `${passed} / 4 Checks Passed`;
    pill.className = "pill " + (passed === 4 ? "status-pass" : "status-warn");
 
+   const verificationCard = document.getElementById("card-verification");
+   if (verificationCard) {
+     verificationCard.classList.toggle("status-pass", passedCount === 4);
+     verificationCard.classList.toggle("status-warn", passedCount < 4);
+     verificationCard.setAttribute("data-status", passedCount === 4 ? "pass" : "warn");
+   }
+   const verificationStatusEl = document.getElementById("verification-status");
+   if (verificationStatusEl) {
+     let verificationText;
+     if (calmMode) {
+       verificationText = gateState === "verified"
+         ? "Verified"
+         : (gateState === "ready" ? "Ready to verify" : `${passedCount} of 4 done`);
+     } else if (gateState === "verified") {
+       verificationText = `VERIFIED ${stampedHash}`;
+     } else if (passedCount === 4) {
+       verificationText = "4/4 · READY";
+     } else {
+       verificationText = `${passedCount}/4 · ${presetFailed ? "CHECK FAILED" : "NEEDS CHECKS"}`;
+     }
+     verificationStatusEl.textContent = verificationText;
+     verificationStatusEl.className = "verification-status-pill " + (passedCount === 4 ? "status-pass" : "status-warn");
+   }
+
    document.getElementById("check-list").innerHTML = cfg.checks.map((label, i) => {
      const isFail = presetFailed && presetCfg.failIndex === i;
      return `
@@ -2758,9 +3366,15 @@
    for (let i = 0; i < presetButtons.length; i++) {
      presetButtons[i].classList.toggle("active", presetButtons[i].getAttribute("data-preset") === activePreset);
    }
+   const showPresets = state.mode === "arch";
+   const presetBarEl = document.getElementById("preset-bar");
+   if (presetBarEl) presetBarEl.style.display = showPresets ? "" : "none";
    const presetHint = document.getElementById("preset-hint");
    if (presetHint) {
-     if (!presetCfg) {
+     presetHint.style.display = showPresets ? "" : "none";
+     if (!showPresets) {
+       presetHint.textContent = "";
+     } else if (!presetCfg) {
        presetHint.textContent = "Presets highlight a failing check and the node fix that restores READY.";
      } else if (presetCfg.failIndex >= 0 && presetFailed) {
        const fixNode = cfg.nodes.find(function (n) { return n.id === presetCfg.fixNode; });
@@ -2957,23 +3571,28 @@
    /* Slice 1 pan/zoom is progressive enhancement; ignore init failures. */
  }
 
- try {
-   hydrateFromUrl();
- } catch (err) {
+try {
+   if (!hydrateFromUrl()) {
+     state.mode = "habitat";
+   }
+} catch (err) {
+   state.mode = "habitat";
    /* URL preset hydration is optional; fall back to defaults on malformed input. */
- }
+}
 
- try {
+try {
    (function initWeaverAudienceAndWires() {
      const dag = document.getElementById("dag-container");
-     if (!dag) return;
+     const stage = document.getElementById("canvas-stage");
+     if (!dag && !stage) return;
      const buttons = document.querySelectorAll(".audience-btn");
      for (let i = 0; i < buttons.length; i++) {
        buttons[i].classList.toggle("active", buttons[i].getAttribute("data-audience-btn") === getAudience());
      }
      if (window.ResizeObserver) {
        const observer = new ResizeObserver(function () { scheduleWeaverWires(); });
-       observer.observe(dag);
+       if (stage) observer.observe(stage);
+       if (dag) observer.observe(dag);
      }
      window.addEventListener("resize", scheduleWeaverWires);
      if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
@@ -2989,8 +3608,14 @@
      const strip = document.getElementById("guide-strip");
      if (strip) strip.classList.add("dismissed");
    }
- } catch (err) {
+} catch (err) {
    /* First-run guide dismissal persistence is optional. */
+ }
+
+try {
+   initFloatingCards();
+ } catch (err) {
+   /* Floating card dragging is progressive enhancement; ignore init failures. */
  }
 
  render();
