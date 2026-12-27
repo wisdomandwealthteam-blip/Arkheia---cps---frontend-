@@ -200,6 +200,12 @@ services:
       - type: rewrite
         source: "/industries/devops/"
         destination: "/industries/devops/index.html"
+      - type: rewrite
+        source: "/studio"
+        destination: "/studio/index.html"
+      - type: rewrite
+        source: "/studio/"
+        destination: "/studio/index.html"
     headers:
       - path: "/*"
         name: "Referrer-Policy"
