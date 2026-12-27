@@ -898,6 +898,88 @@
       transition: none !important;
     }
 
+    /* Deterministic Gate Binding (Slice 4) */
+    .weave-node.gate {
+      cursor: default;
+    }
+
+    .weave-node.gate-pending .v {
+      color: #D8C9A8;
+    }
+
+    .weave-node.gate-ready {
+      border-color: #E8C589;
+      box-shadow: 0 0 0 2px rgba(232, 197, 137, 0.22), 0 8px 20px rgba(31, 41, 51, 0.22);
+      cursor: pointer;
+    }
+
+    .weave-node.gate-ready .v {
+      color: #F3D9A4;
+    }
+
+    .weave-node.gate-verified {
+      border-color: #9ED3B3;
+      box-shadow: 0 0 0 2px rgba(158, 211, 179, 0.24), 0 8px 20px rgba(31, 41, 51, 0.22);
+      cursor: pointer;
+    }
+
+    .weave-node.gate-verified .v {
+      color: #B9E6C9;
+    }
+
+    .weave-node.gate-ready:hover,
+    .weave-node.gate-verified:hover {
+      filter: brightness(1.05);
+    }
+
+    .weave-node.gate:focus-visible {
+      outline: 2px solid #E8C589;
+      outline-offset: 2px;
+    }
+
+    .gate-hash {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 9px;
+      font-weight: 700;
+      color: #E8C589;
+      letter-spacing: 0.03em;
+    }
+
+    body[data-audience="calm"] .weave-node.gate .v {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 13px;
+    }
+
+    body[data-audience="calm"] .weave-node.gate-ready,
+    body[data-audience="calm"] .weave-node.gate-verified {
+      box-shadow: 0 4px 14px rgba(31, 41, 51, 0.12);
+    }
+
+    .weaver-wire.is-gate-live {
+      stroke: #E8C589;
+      stroke-width: 4;
+      opacity: 1;
+      filter: drop-shadow(0 0 4px rgba(232, 197, 137, 0.55));
+    }
+
+    .weaver-wire.is-gate-verified {
+      stroke: #9ED3B3;
+      stroke-width: 4;
+      opacity: 1;
+      filter: drop-shadow(0 0 4px rgba(158, 211, 179, 0.6));
+    }
+
     @media (prefers-reduced-motion: reduce) {
       #svg-stage * {
         animation: none !important;
@@ -1173,6 +1255,42 @@
    render();
  }
 
+ function computeGateHash() {
+   const cfg = DATA[state.mode];
+   const payload = [
+     state.mode,
+     cfg.nodes[0].options[state.selections.n1].id,
+     cfg.nodes[1].options[state.selections.n2].id,
+     cfg.nodes[2].options[state.selections.n3].id,
+     state.sunAngle
+   ].join("|");
+   return fnv1a(payload);
+ }
+
+ function focusVerifyButton() {
+   const btn = document.getElementById("btn-verify");
+   if (!btn) return;
+   const reduceMotion = getAudience() === "calm" ||
+     (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+   try {
+     btn.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+   } catch (err) {
+     try { btn.scrollIntoView(); } catch (e) {}
+   }
+   try { btn.focus({ preventScroll: true }); } catch (err) { btn.focus(); }
+ }
+
+ function handleGateClick() {
+   const passed = state.checks.filter(Boolean).length;
+   if (passed < 4) return;
+   const liveHash = computeGateHash();
+   const stamped = state.receipt ? String(state.receipt).match(/VERIFIED\s+([0-9A-F]{8})/) : null;
+   if (!stamped || stamped[1] !== liveHash) {
+     stampReceipt();
+   }
+   focusVerifyButton();
+ }
+
  function stampReceipt() {
    const cfg = DATA[state.mode];
    const payload = [
@@ -1247,6 +1365,13 @@
        const bx = (bRect.left + bRect.width / 2 - dagRect.left) / scale;
        const by = (bRect.top - dagRect.top) / scale;
        const type = outPort.getAttribute("data-port-type") || "flow";
+       const nextNode = nodes[i + 1];
+       const nextIsGate = nextNode.getAttribute("data-node-id") === "gate";
+       const nextGateState = nextNode.getAttribute("data-gate-state") || "";
+       let wireClass = "weaver-wire";
+       if (nextIsGate && (nextGateState === "ready" || nextGateState === "verified")) {
+         wireClass += nextGateState === "verified" ? " is-gate-verified" : " is-gate-live";
+       }
        const dy = Math.max(by - ay, 12);
        const bend = Math.max(16, dy * 0.55);
        const d = [
@@ -1255,7 +1380,7 @@
          bx.toFixed(1), (by - bend).toFixed(1),
          bx.toFixed(1), by.toFixed(1)
        ].join(" ");
-       markup += `<path class="weaver-wire" data-wire-type="${type}" d="${d}"></path>`;
+       markup += `<path class="${wireClass}" data-wire-type="${type}" data-gate-wire="${nextIsGate ? "true" : "false"}" d="${d}"></path>`;
        const labelX = ((ax + bx) / 2).toFixed(1);
        const labelY = ((ay + by) / 2).toFixed(1);
        markup += `<text class="weaver-wire-label" data-wire-type="${type}" x="${labelX}" y="${labelY}" text-anchor="middle" dominant-baseline="middle">${type}</text>`;
@@ -1450,11 +1575,27 @@
    const n3 = cfg.nodes[2].options[state.selections.n3];
    const gateOk = true;
    const calmMode = getAudience() === "calm";
+   const proMode = getAudience() === "pro";
+   const passedCount = state.checks.filter(Boolean).length;
+   const allChecksPassed = passedCount === 4;
+   const stampedMatch = state.receipt ? String(state.receipt).match(/VERIFIED\s+([0-9A-F]{8})/) : null;
+   const stampedHash = stampedMatch ? stampedMatch[1] : null;
+   const gateHash = computeGateHash();
+   const gateVerified = allChecksPassed && !!(stampedHash && stampedHash === gateHash);
+   const gateState = allChecksPassed ? (gateVerified ? "verified" : "ready") : "pending";
+   const gateValue = calmMode
+     ? (gateState === "verified" ? "Verified" : (gateState === "ready" ? "Ready to verify" : `${passedCount} of 4 done`))
+     : proMode
+       ? (gateState === "verified" ? `VERIFIED ${stampedHash}` : (gateState === "ready" ? "READY" : `PENDING ${passedCount}/4`))
+       : (gateState === "verified" ? "4/4 VERIFIED" : (gateState === "ready" ? "4/4 READY" : `${passedCount}/4 checks`));
+   const gateAria = calmMode
+     ? (gateState === "verified" ? "Safety check verified" : (gateState === "ready" ? "Safety check ready to verify" : `Safety check ${passedCount} of 4 done`))
+     : (gateState === "verified" ? `Deterministic gate verified ${stampedHash}` : (gateState === "ready" ? "Deterministic gate ready to verify" : `Deterministic gate pending ${passedCount} of 4 checks`));
    const dagNodes = [
      { id: "base", kind: calmMode ? "Start" : "SOURCE", label: "Base", value: n1.name, inType: "intent", outType: "form" },
      { id: "material", kind: calmMode ? "Choice" : "PROCESS", label: calmMode ? (state.mode === "arch" ? "Material" : "Home") : (state.mode === "arch" ? "Material" : "Biome"), value: n2.name, inType: "form", outType: "material" },
      { id: "site", kind: calmMode ? "Place" : "PROCESS", label: calmMode ? (state.mode === "arch" ? "Location" : "Habitat") : (state.mode === "arch" ? "Site" : "Behavior"), value: n3.name, inType: "material", outType: "context" },
-     { id: "gate", kind: calmMode ? "Check" : "GATE", label: calmMode ? "Safety Check" : "Deterministic Gate", value: calmMode ? (gateOk ? "Passed" : "Review") : (state.mode === "arch" ? "Structural Load Gate" : "Ecosystem Gate"), inType: "context", outType: "verdict", gate: true },
+     { id: "gate", kind: calmMode ? "Check" : "GATE", label: calmMode ? "Safety Check" : "Deterministic Gate", value: gateValue, inType: "context", outType: "verdict", gate: true },
      { id: "output", kind: calmMode ? "Result" : "OUTPUT", label: "Output", value: calmMode ? "Ready" : "Live 3D View", inType: "verdict", outType: "render" }
    ];
 
@@ -1462,7 +1603,7 @@
      <svg class="weaver-wires" id="weaver-wires" aria-hidden="true" focusable="false"></svg>
      <div class="weaver-nodes">
        ${dagNodes.map(node => `
-         <div class="dag-node weave-node${node.gate ? " gate" : ""}${node.gate && !gateOk ? " warn" : ""}" data-node-id="${node.id}">
+         <div class="dag-node weave-node${node.gate ? " gate gate-" + gateState : ""}${node.gate && !gateOk ? " warn" : ""}" data-node-id="${node.id}"${node.gate ? ` data-gate-state="${gateState}" role="button" tabindex="0" aria-label="${gateAria}" onclick="handleGateClick()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handleGateClick();}" onpointerdown="if(this.classList.contains('gate-ready')||this.classList.contains('gate-verified')){event.stopPropagation();}"` : ""}>
            <span class="weaver-port weaver-port-in" data-port-type="${node.inType}" title="Input: ${node.inType}" aria-label="Input: ${node.inType}"></span>
            <div class="weave-node-head">
              <span class="weave-node-kind">${node.kind}</span>
@@ -1470,6 +1611,7 @@
            </div>
            <div class="k">${node.label}</div>
            <div class="v">${node.value}</div>
+           ${node.gate && proMode ? `<div class="gate-hash">FNV-1a ${gateHash}</div>` : ""}
            <div class="weave-node-foot">
              <span class="weave-port-type">out · ${node.outType}</span>
            </div>
