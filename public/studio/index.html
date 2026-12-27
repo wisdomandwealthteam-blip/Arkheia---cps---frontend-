@@ -2861,6 +2861,71 @@
     #studio-dock .dock-kiosk { display: inline-flex; align-items: center; justify-content: center; width: 48px; padding: 10px; }
     .dock-kiosk svg { width: 22px; height: 22px; flex: 0 0 auto; }
     #studio-dock .dock-kiosk.active { background: #173A35; color: #FFFFFF; border-color: #173A35; }
+    /* Free-tier Calm: subtle For Grown-Ups gate, Fish Leap + Hide Dock, and strictly hidden pro chrome */
+    .grownups-btn {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 10px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.72);
+      background: rgba(255,255,255,0.72);
+      box-shadow: 0 10px 30px rgba(8,20,30,0.18);
+      backdrop-filter: blur(20px) saturate(1.3);
+      -webkit-backdrop-filter: blur(20px) saturate(1.3);
+      color: #26313B;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 650;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+    .grownups-btn svg { width: 17px; height: 17px; flex: 0 0 auto; }
+    .grownups-btn:hover { background: rgba(255,255,255,0.94); }
+    .grownups-btn:active { transform: scale(0.97); }
+    body[data-audience="calm"] .grownups-btn { display: inline-flex; }
+    body[data-audience="calm"].grownups-open .grownups-btn { display: none !important; }
+    body[data-audience="calm"]:not(.grownups-open) .audience-bar { display: none !important; }
+    body[data-audience="calm"] .tutor-panel,
+    body[data-audience="calm"] .tutor-tab,
+    body[data-audience="calm"] .tutor-media-slot,
+    body[data-audience="calm"] .pack-menu,
+    body[data-audience="calm"] #dock-kiosk { display: none !important; }
+    #studio-dock .dock-fish,
+    #studio-dock .dock-hide { display: inline-flex; align-items: center; justify-content: center; width: 48px; min-width: 48px; padding: 10px; }
+    .dock-fish svg, .dock-hide svg, .dock-show svg { width: 22px; height: 22px; flex: 0 0 auto; }
+    #studio-dock .dock-fish.active { background: #173A35; color: #FFFFFF; border-color: #173A35; box-shadow: 0 4px 14px rgba(23,58,53,0.28); }
+    .dock-fish[aria-pressed="false"] { opacity: 0.5; }
+    #studio-dock .dock-hide { background: rgba(255,255,255,0.72); border-color: rgba(31,41,55,0.10); }
+    #studio-dock .dock-hide:hover { background: rgba(255,255,255,0.95); }
+    body[data-audience="calm"].dock-hidden .studio-dock { display: none !important; }
+    .dock-show {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 96;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.78);
+      background: rgba(255,255,255,0.78);
+      box-shadow: 0 18px 46px rgba(5,18,28,0.28);
+      backdrop-filter: blur(24px) saturate(1.3);
+      -webkit-backdrop-filter: blur(24px) saturate(1.3);
+      color: #26313B;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    body[data-audience="calm"].dock-hidden .dock-show { display: inline-flex; }
     @media (max-width: 1280px) {
       .tutor-panel { width: 322px; }
       .builder-strip { gap: 6px 8px; padding: 8px 10px; }
@@ -2869,12 +2934,12 @@
       .builder-orbs { gap: 5px; padding: 4px 7px; }
       .builder-orb-label { font-size: 9.5px; }
       .lifelike-hint { font-size: 13px; padding: 8px 14px; }
-      .studio-dock { gap: 6px; padding: 8px 9px; }
+      .studio-dock { gap: 5px; padding: 8px 9px; }
       .dock-pill { font-size: 15px; padding: 8px 11px; min-height: 48px; }
       .dock-mode .dock-pill { font-size: 14px; padding: 8px 11px; }
       .dock-sun { gap: 6px; padding: 5px 9px; }
-      .dock-sun input[type="range"] { width: 96px; }
-      .dock-sun-label { min-width: 88px; font-size: 13px; }
+      .dock-sun input[type="range"] { width: 84px; }
+      .dock-sun-label { min-width: 80px; font-size: 13px; }
     }
 
     @media (max-width: 900px) {
@@ -2889,7 +2954,7 @@
       .weaver-wire,
       .card-port { transition: none !important; }
       .card-port.is-fail { animation: none !important; }
-      .tutor-panel, .tutor-card, .tutor-tab, .tutor-confirm, .ch-chip, .dock-kiosk, .dock-pill, #btn-kiosk { transition: none !important; }
+      .tutor-panel, .tutor-card, .tutor-tab, .tutor-confirm, .ch-chip, .dock-kiosk, .dock-fish, .dock-hide, .dock-show, .grownups-btn, .dock-pill, #btn-kiosk { transition: none !important; }
       .ch-chip:active, .tutor-card:active, .tutor-confirm:active, .dock-pill:active { transform: none !important; }
       .tutor-avatar .tutor-eye, .tutor-avatar .tutor-spark { animation: none !important; }
     }
@@ -2907,6 +2972,10 @@
       </div>
     </div>
 
+    <button type="button" class="grownups-btn" id="btn-grownups" aria-controls="audience-bar" aria-expanded="false" onclick="toggleGrownups()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.2" cy="12" r="3.6"/><path d="M11.8 12H21M17.4 12v3.1M20 12v2.3"/></svg>
+      <span>For Grown-Ups</span>
+    </button>
     <div class="audience-bar" id="audience-bar" role="group" aria-label="Audience mode">
       <button type="button" class="audience-btn active" data-audience-btn="calm" onclick="setAudience('calm')">Calm</button>
       <button type="button" class="audience-btn" data-audience-btn="everyday" onclick="setAudience('everyday')">Everyday</button>
@@ -3231,6 +3300,9 @@
       <button type="button" class="dock-pill" data-dock-mode="build">Build with Blocks</button>
       <button type="button" class="dock-pill active" data-dock-mode="lifelike">Lifelike View</button>
     </div>
+    <button type="button" class="dock-pill dock-fish active" id="dock-fish" aria-pressed="true" aria-label="Fish Leap: on" title="Fish Leap: on" onclick="toggleFishLeap()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.9 12.6c2.8-4 7.8-4.8 11.5-2.2 1.2.9 2.1 1.9 2.8 2.2-.7.3-1.6 1.3-2.8 2.2-3.7 2.6-8.7 1.8-11.5-2.2Z"/><path d="M17.2 12.6 21.3 9.4v6.4Z"/><circle cx="7.1" cy="11.7" r=".9" fill="currentColor" stroke="none"/></svg>
+    </button>
     <div class="dock-sun">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
       <input id="sunlight-slider" type="range" min="0" max="100" step="1" value="50" aria-label="Sunlight from morning to golden sunset to starry night" oninput="setSunlightPhase(this.value)" />
@@ -3243,7 +3315,14 @@
     <button type="button" class="dock-pill dock-kiosk" id="dock-kiosk" aria-pressed="false" aria-label="Kiosk / Focus View" title="Kiosk / Focus View" onclick="toggleKioskMode()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
     </button>
+    <button type="button" class="dock-pill dock-hide" id="dock-hide" aria-label="Hide Dock" title="Hide Dock" onclick="hideStudioDock()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 8.4 12 15.6l7.4-7.2"/><path d="M5.2 4.4h13.6"/></svg>
+    </button>
   </div>
+  <button type="button" class="dock-show" id="dock-show" aria-label="Show Controls" title="Show Controls" onclick="showStudioDock()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 15.6 12 8.4l7.4 7.2"/><path d="M5.2 19.6h13.6"/></svg>
+    <span>Show Controls</span>
+  </button>
 
   <!-- HoloTutor Visual Guide Panel (collapsible frosted glass, right edge) -->
   <aside class="tutor-panel" id="tutor-panel" aria-label="HoloTutor visual guide">
@@ -3494,9 +3573,10 @@
     let lastStampedSnapshot = null;
     let lastCopyReceipt = "";
     let copyStatusTimer = null;
-    let kioskMode = false;
-    let activeChallenge = null;
-    let challengeSig = "";
+   let kioskMode = false;
+   let activeChallenge = null;
+   let challengeSig = "";
+   let fishLeapEnabled = true;
 
     /* Slice 6: sample modular verification pack as clean JSON data.
        Registered on DATA at runtime so the built-in DATA literal stays untouched. */
@@ -3759,6 +3839,9 @@
    activePreset = null;
    activeChallenge = null;
    challengeSig = "";
+   fishLeapEnabled = true;
+   document.body.classList.remove("dock-hidden", "grownups-open");
+   try { syncCalmPlayUI(); } catch (err) {}
    clearReceiptInvalidation();
    resetAll();
  }
@@ -5007,7 +5090,7 @@ function hexToRgb(hex) {
          <circle cx="430" cy="312" r="1.8"/><circle cx="494" cy="296" r="1.5"/>
          <circle cx="556" cy="306" r="1.9"/><circle cx="620" cy="288" r="1.4"/>
        </g>
-       <text x="360" y="340" text-anchor="middle" fill="rgba(255,255,255,0.75)" font-size="11" font-family="sans-serif">${n1} • Sun ${state.sunAngle}° • Dew ${state.dew}%</text>
+       ${(typeof getAudience === "function" && getAudience() === "calm") ? "" : `<text x="360" y="340" text-anchor="middle" fill="rgba(255,255,255,0.75)" font-size="11" font-family="sans-serif">${n1} • Sun ${state.sunAngle}° • Dew ${state.dew}%</text>`}
      </svg>`;
  }
 
@@ -5629,6 +5712,94 @@ function hexToRgb(hex) {
    return kioskMode;
  }
 
+ /* Free-tier Calm: Fish Leap toggle, Hide Dock and the subtle For Grown-Ups gate for the audience switcher. */
+ function syncCalmPlayUI() {
+   const fishBtn = document.getElementById("dock-fish");
+   if (fishBtn) {
+     fishBtn.setAttribute("aria-pressed", fishLeapEnabled ? "true" : "false");
+     fishBtn.classList.toggle("active", !!fishLeapEnabled);
+     fishBtn.setAttribute("aria-label", fishLeapEnabled ? "Fish Leap: on" : "Fish Leap: off");
+     fishBtn.title = fishLeapEnabled ? "Fish Leap: on" : "Fish Leap: off";
+   }
+   const showBtn = document.getElementById("dock-show");
+   if (showBtn) showBtn.setAttribute("aria-expanded", document.body.classList.contains("dock-hidden") ? "false" : "true");
+   const gb = document.getElementById("btn-grownups");
+   if (gb) gb.setAttribute("aria-expanded", document.body.classList.contains("grownups-open") ? "true" : "false");
+   if (typeof hero3D !== "undefined" && hero3D && hero3D.fish && hero3D.fish.group) {
+     hero3D.fish.group.visible = !!fishLeapEnabled;
+   }
+   return true;
+ }
+
+ function refreshTutorBridge() {
+   try {
+     const mod = getTutorModule(state.mode);
+     syncTutorBridge(mod, computeTutorCaption(mod));
+   } catch (err) {}
+ }
+
+ function toggleFishLeap(force) {
+   fishLeapEnabled = typeof force === "boolean" ? force : !fishLeapEnabled;
+   syncCalmPlayUI();
+   refreshTutorBridge();
+   return fishLeapEnabled;
+ }
+
+ function hideStudioDock() {
+   document.body.classList.add("dock-hidden");
+   syncCalmPlayUI();
+   try { positionTutorPanel(); } catch (err) {}
+   refreshTutorBridge();
+   const showBtn = document.getElementById("dock-show");
+   if (showBtn && showBtn.focus) { try { showBtn.focus({ preventScroll: true }); } catch (err) {} }
+   return true;
+ }
+
+ function showStudioDock() {
+   document.body.classList.remove("dock-hidden");
+   syncCalmPlayUI();
+   try { positionTutorPanel(); } catch (err) {}
+   refreshTutorBridge();
+   return true;
+ }
+
+ function toggleGrownups(force) {
+   const next = typeof force === "boolean" ? force : !document.body.classList.contains("grownups-open");
+   document.body.classList.toggle("grownups-open", next);
+   syncCalmPlayUI();
+   if (next) {
+     const first = document.querySelector(".audience-btn");
+     if (first && first.focus) { try { first.focus({ preventScroll: true }); } catch (err) {} }
+   }
+   return next;
+ }
+
+ function initCalmPlayUI() {
+   if (document.body.classList.contains("dock-hidden")) document.body.classList.remove("dock-hidden");
+   syncCalmPlayUI();
+   function closeGrownups() {
+     if (!document.body.classList.contains("grownups-open")) return;
+     document.body.classList.remove("grownups-open");
+     syncCalmPlayUI();
+   }
+   document.addEventListener("click", function (e) {
+     if (!document.body.classList.contains("grownups-open")) return;
+     const t = e.target;
+     if (!t || !t.closest) return;
+     if (t.closest("#btn-grownups")) return;
+     closeGrownups();
+   });
+   if (window.MutationObserver) {
+     try {
+       const mo = new MutationObserver(function () {
+         if (document.body.classList.contains("grownups-open") && document.body.getAttribute("data-audience") !== "calm") closeGrownups();
+         syncCalmPlayUI();
+       });
+       mo.observe(document.body, { attributes: true, attributeFilter: ["data-audience"] });
+     } catch (err) {}
+   }
+ }
+
  function syncTutorBridge(mod, cap) {
    const bridge = window.__EDUIT_TUTOR_STATE__;
    if (!bridge) return null;
@@ -5689,6 +5860,8 @@ function hexToRgb(hex) {
      activeCheck: tutorState.activeCheck,
      challenge: activeCh ? { id: activeCh.id, label: activeCh.label, goal: activeCh.goal, cleared: proof.status === "verified" } : null,
      kiosk: !!kioskMode,
+     fishLeap: !!fishLeapEnabled,
+     dockHidden: document.body.classList.contains("dock-hidden"),
      updatedAt: new Date().toISOString()
    };
    const existing = Object.keys(bridge);
@@ -6007,15 +6180,16 @@ function hexToRgb(hex) {
 
  function syncTutorStage() {
    const mod = getTutorModule(state.mode);
-   const active = getTutorActiveCard();
-   const zone = active ? (active.zone || mod.zone || null) : null;
+   const calmTier = getAudience() === "calm";
+   const active = calmTier ? null : getTutorActiveCard();
+   const zone = calmTier ? null : (active ? (active.zone || mod.zone || null) : null);
    tutorState.highlightZone = zone;
-   tutorState.activeCheck = active ? active.check : -1;
+   tutorState.activeCheck = calmTier ? -1 : (active ? active.check : -1);
    document.body.classList.toggle("tutor-reveal-verify", !!active);
    if (!hero3D || !hero3D.tutorZones) return;
    const h = hero3D;
    const zones = h.tutorZones;
-   const packZone = mod.zone || null;
+   const packZone = calmTier ? null : (mod.zone || null);
    const organic = buildState.blueprintKind === "organic";
    zones.dock.visible = packZone === "dock";
    zones.site.visible = packZone === "site" && !organic;
@@ -10427,6 +10601,7 @@ function createArchitecturalHome(THREE, variant) {
      scene.add(rmesh);
      hero3D.ripplePool.push({ mesh: rmesh, active: false, t: 0, delay: 0, dur: 1.7, maxR: 2.2 });
    }
+   try { hero3D.fish = createHeroFishSchool(THREE, scene, hero3D); } catch (err) { hero3D.fish = null; }
 
    function resizeHeroCanvas() {
      const w = Math.max(1, root.clientWidth || stage.clientWidth || 466);
@@ -10695,12 +10870,128 @@ function createArchitecturalHome(THREE, variant) {
    }, delay === undefined ? 150 : delay);
  }
 
- function spawnWaterRipple(h, point) {
+ /* Free-tier Calm: a tiny school of koi that leaps out of the bay with splash rings. */
+ function createHeroFishSchool(THREE, scene, h) {
+   const waterY = h && h.env && typeof h.env.waterY === "number" ? h.env.waterY : -0.42;
+   const group = new THREE.Group();
+   group.name = "LeapingFishSchool";
+   const bodyMat = new THREE.MeshStandardMaterial({ color: 0xF28A3C, roughness: 0.42, metalness: 0.04, emissive: 0x4A1F08, emissiveIntensity: 0.28 });
+   const bellyMat = new THREE.MeshStandardMaterial({ color: 0xFFEBD4, roughness: 0.5, metalness: 0 });
+   const finMat = new THREE.MeshStandardMaterial({ color: 0xFFB166, roughness: 0.5, metalness: 0, side: THREE.DoubleSide, transparent: true, opacity: 0.95 });
+   const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1B2026 });
+   const bodyGeo = new THREE.SphereGeometry(1, 18, 12);
+   const tailGeo = new THREE.ConeGeometry(0.24, 0.36, 4);
+   const finGeo = new THREE.ConeGeometry(0.14, 0.24, 4);
+   const eyeGeo = new THREE.SphereGeometry(0.05, 10, 8);
+   const spots = [
+     { x: -7.2, z: 2.4, dir: 1.35, dist: 2.4, height: 1.7, period: 5.6, next: 0.18, leapDur: 1.25 },
+     { x: -9.4, z: 0.2, dir: 1.1, dist: 2.3, height: 1.5, period: 7.3, next: 2.7, leapDur: 1.15 },
+     { x: -10.8, z: 0.6, dir: 0.55, dist: 2.2, height: 1.6, period: 8.6, next: 5.1, leapDur: 1.2 }
+   ];
+   const items = [];
+   for (let i = 0; i < spots.length; i++) {
+     const sp = spots[i];
+     const holder = new THREE.Group();
+     holder.name = "LeapingFish" + i;
+     const mesh = new THREE.Group();
+     const body = new THREE.Mesh(bodyGeo, bodyMat);
+     body.scale.set(0.48, 0.25, 0.17);
+     mesh.add(body);
+     const belly = new THREE.Mesh(bodyGeo, bellyMat);
+     belly.scale.set(0.4, 0.15, 0.15);
+     belly.position.set(0.03, -0.1, 0);
+     mesh.add(belly);
+     const band = new THREE.Mesh(bodyGeo, bellyMat);
+     band.scale.set(0.07, 0.252, 0.176);
+     band.position.set(0.13, 0, 0);
+     mesh.add(band);
+     const tail = new THREE.Mesh(tailGeo, finMat);
+     tail.rotation.z = -Math.PI / 2;
+     tail.scale.set(1, 1, 0.3);
+     tail.position.set(-0.64, 0.02, 0);
+     mesh.add(tail);
+     const fin = new THREE.Mesh(finGeo, finMat);
+     fin.scale.set(1, 1, 0.32);
+     fin.position.set(-0.02, 0.27, 0);
+     mesh.add(fin);
+     const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
+     eyeL.position.set(0.3, 0.06, 0.14);
+     mesh.add(eyeL);
+     const eyeR = new THREE.Mesh(eyeGeo, eyeMat);
+     eyeR.position.set(0.3, 0.06, -0.14);
+     mesh.add(eyeR);
+     holder.add(mesh);
+     holder.rotation.y = -sp.dir;
+     holder.visible = false;
+     group.add(holder);
+     const dirX = Math.cos(sp.dir);
+     const dirZ = Math.sin(sp.dir);
+     items.push({
+       sp: sp,
+       holder: holder,
+       mesh: mesh,
+       base: new THREE.Vector3(sp.x, waterY - 0.14, sp.z),
+       land: new THREE.Vector3(sp.x + dirX * sp.dist, waterY - 0.14, sp.z + dirZ * sp.dist),
+       dirX: dirX,
+       dirZ: dirZ,
+       leaping: false,
+       t: 0,
+       next: sp.next
+     });
+   }
+   scene.add(group);
+   return { group: group, items: items, leaps: 0 };
+ }
+
+ function updateHeroFish(h, dt, reduceMotion) {
+   const fish = h && h.fish ? h.fish : null;
+   if (!fish) return;
+   const on = !!fishLeapEnabled && !reduceMotion;
+   fish.group.visible = on;
+   if (!on) {
+     for (let i = 0; i < fish.items.length; i++) {
+       fish.items[i].leaping = false;
+       fish.items[i].holder.visible = false;
+     }
+     return;
+   }
+   for (let i = 0; i < fish.items.length; i++) {
+     const it = fish.items[i];
+     const sp = it.sp;
+     if (!it.leaping) {
+       it.next -= dt;
+       if (it.next > 0) { it.holder.visible = false; continue; }
+       it.leaping = true;
+       it.t = 0;
+       fish.leaps++;
+       try { spawnWaterRipple(h, it.base, 0.42); } catch (err) {}
+     }
+     it.t += dt / sp.leapDur;
+     if (it.t >= 1) {
+       it.leaping = false;
+       it.holder.visible = false;
+       it.next = sp.period * (0.82 + 0.36 * Math.random());
+       try { spawnWaterRipple(h, it.land, 0.5); } catch (err) {}
+       continue;
+     }
+     const t = it.t;
+     it.holder.visible = true;
+     it.holder.position.set(
+       it.base.x + it.dirX * sp.dist * t,
+       it.base.y + Math.sin(Math.PI * t) * sp.height,
+       it.base.z + it.dirZ * sp.dist * t
+     );
+     it.mesh.rotation.z = Math.atan2(Math.cos(Math.PI * t) * Math.PI * sp.height, sp.dist) * 0.9;
+   }
+ }
+
+ function spawnWaterRipple(h, point, sizeScale) {
    const pool = h && h.ripplePool ? h.ripplePool : [];
    if (!pool.length || !point) return false;
    const waterY = h.env && typeof h.env.waterY === "number" ? h.env.waterY : -0.42;
    const night = Math.max(0, Math.min(1, Number(buildState.nightOverride) || 0));
    const col = night > 0.5 ? 0xBBD4FF : 0xE6F6FF;
+   const ss = typeof sizeScale === "number" && sizeScale > 0 ? sizeScale : 1;
    for (let k = 0; k < 3; k++) {
      let slot = null;
      for (let i = 0; i < pool.length; i++) {
@@ -10715,8 +11006,8 @@ function createArchitecturalHome(THREE, variant) {
      slot.active = true;
      slot.t = 0;
      slot.delay = k * 0.17;
-     slot.dur = 1.55 + k * 0.2;
-     slot.maxR = 2.0 + k * 0.6;
+     slot.dur = (1.55 + k * 0.2) * (ss < 0.8 ? 0.8 : 1);
+     slot.maxR = (2.0 + k * 0.6) * ss;
      slot.mesh.position.set(point.x, waterY + 0.035, point.z);
      slot.mesh.material.color.setHex(col);
      slot.mesh.material.opacity = 0;
@@ -11315,6 +11606,7 @@ function createArchitecturalHome(THREE, variant) {
      }
 
      updateWaterRipples(h, dt);
+     updateHeroFish(h, dt, reduceMotion);
      animateSculptedOrganic(h, h.animTime, dt);
      updateTutorStage(h, h.animTime, dt);
 
@@ -11921,6 +12213,12 @@ try {
    initTutorPanel();
  } catch (err) {
    /* HoloTutor visual guide is progressive enhancement; ignore init failures. */
+ }
+
+ try {
+   initCalmPlayUI();
+ } catch (err) {
+   /* Free-tier Calm play controls are progressive enhancement; ignore init failures. */
  }
 
  render();
