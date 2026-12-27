@@ -686,4 +686,186 @@
 
     function toggleContract() {
       document.body.classList.toggle("contract-view");
-      document.getElementById("btn-contract").classList.toggle(
+      document.getElementById("btn-contract").classList.toggle("active");
+      
+    }
+     function toggleAppView() {
+   document.body.classList.toggle("app-view");
+   document.getElementById("btn-appview").classList.toggle("active");
+ }
+
+ function openInstallModal() {
+   document.getElementById("install-modal").classList.add("open");
+ }
+ function closeInstallModal() {
+   document.getElementById("install-modal").classList.remove("open");
+ }
+
+ function resetAll() {
+   state.selections = { n1: 0, n2: 0, n3: 0 };
+   state.sunAngle = 14;
+   state.checks = [false, false, false, false];
+   state.receipt = null;
+   render();
+ }
+
+ function selectOpt(nodeId, idx) {
+   state.selections[nodeId] = idx;
+   state.receipt = null;
+   render();
+ }
+
+ function toggleCheck(idx) {
+   state.checks[idx] = !state.checks[idx];
+   render();
+ }
+
+ function updateSun(val) {
+   state.sunAngle = Number(val);
+   render();
+ }
+
+ function stampReceipt() {
+   const cfg = DATA[state.mode];
+   const payload = [
+     state.mode,
+     cfg.nodes[0].options[state.selections.n1].id,
+     cfg.nodes[1].options[state.selections.n2].id,
+     cfg.nodes[2].options[state.selections.n3].id,
+     state.sunAngle
+   ].join("|");
+   const hash = fnv1a(payload);
+   const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+   state.receipt = `VERIFIED ${hash} • ${time}`;
+   try { localStorage.setItem("eduit_last_receipt", state.receipt); } catch (e) {}
+   render();
+ }
+
+ function renderStageSVG(cfg) {
+   const sunY = 190 - (state.sunAngle * 2.2);
+   const isNight = state.sunAngle < 10;
+   const skyTop = isNight ? "#16202A" : (state.sunAngle < 25 ? "#2B4257" : "#4E7A9C");
+   const skyBot = isNight ? "#324250" : (state.sunAngle < 25 ? "#D99B66" : "#CBE0EA");
+   const n1 = cfg.nodes[0].options[state.selections.n1].name;
+   const n3 = cfg.nodes[2].options[state.selections.n3].id;
+
+   const structure = state.mode === "arch"
+     ? (state.selections.n1 === 0
+         ? `<polygon points="220,210 560,210 560,145 260,145" fill="#2A343E" stroke="#E5C07B" stroke-width="2"/>
+            <rect x="290" y="155" width="240" height="45" fill="rgba(255,214,153,0.45)"/>
+            <line x1="290" y1="210" x2="290" y2="290" stroke="#1F2933" stroke-width="14"/>`
+         : `<polygon points="360,115 240,245 480,245" fill="#2A343E" stroke="#E5C07B" stroke-width="2"/>
+            <polygon points="360,145 290,235 430,235" fill="rgba(255,214,153,0.4)"/>`)
+     : `<ellipse cx="390" cy="242" rx="46" ry="20" fill="#B68B60"/>
+        <circle cx="436" cy="222" r="16" fill="#C9A27A"/>
+        <polygon points="428,208 434,196 440,208" fill="#B68B60"/>
+        <polygon points="438,208 444,196 450,208" fill="#B68B60"/>
+        <line x1="360" y1="256" x2="356" y2="290" stroke="#8C6745" stroke-width="8"/>
+        <line x1="418" y1="256" x2="424" y2="290" stroke="#8C6745" stroke-width="8"/>`;
+
+   const groundColor = n3 === "alpine" || n3 === "tundra" ? "#DDE5EA" : "#2D3B36";
+
+   return `
+     <svg viewBox="0 0 720 360" preserveAspectRatio="xMidYMid slice">
+       <defs>
+         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+           <stop offset="0%" stop-color="${skyTop}"/>
+           <stop offset="100%" stop-color="${skyBot}"/>
+         </linearGradient>
+       </defs>
+       <rect width="720" height="360" fill="url(#sky)"/>
+       <circle cx="160" cy="${sunY}" r="30" fill="#FDE2B8" opacity="0.9"/>
+       <path d="M0,255 Q180,195 360,230 T720,210 L720,360 L0,360 Z" fill="#1E2B2E" opacity="0.65"/>
+       <path d="M0,285 Q240,230 480,265 T720,245 L720,360 L0,360 Z" fill="${groundColor}"/>
+       ${structure}
+       <text x="18" y="340" fill="rgba(255,255,255,0.75)" font-size="11" font-family="sans-serif">${n1} • Sun ${state.sunAngle}°</text>
+     </svg>`;
+ }
+
+ function render() {
+   const cfg = DATA[state.mode];
+   document.getElementById("app-title").textContent = cfg.title;
+   document.getElementById("app-subtitle").textContent = cfg.subtitle;
+
+   const blocksEl = document.getElementById("blocks-container");
+   blocksEl.innerHTML = cfg.nodes.map(n => `
+     <div class="node-card">
+       <div class="node-tag">${n.tag}</div>
+       <div class="node-title">${n.label}</div>
+       <div class="node-visual" style="background:${n.bg}">
+         ${n.options[state.selections[n.id]].detail}
+       </div>
+       <div class="option-row">
+         ${n.options.map((o, i) => `
+           <button class="chip-btn ${state.selections[n.id] === i ? "active" : ""}"
+             onclick="selectOpt('${n.id}', ${i})">${o.name}</button>
+         `).join("")}
+       </div>
+     </div>
+   `).join("") + `
+     <div class="node-card">
+       <div class="node-tag">NODE 04: LIGHTING &amp; SUN ANGLE</div>
+       <div class="node-title">Elevation: ${state.sunAngle}°</div>
+       <div class="slider-wrap">
+         <input type="range" min="4" max="60" value="${state.sunAngle}" oninput="updateSun(this.value)" />
+       </div>
+     </div>
+   `;
+
+   const dagEl = document.getElementById("dag-container");
+   const n1 = cfg.nodes[0].options[state.selections.n1];
+   const n2 = cfg.nodes[1].options[state.selections.n2];
+   const n3 = cfg.nodes[2].options[state.selections.n3];
+   const gateOk = true;
+
+   dagEl.innerHTML = `
+     <div class="dag-node"><div class="k">Base</div><div class="v">${n1.name}</div></div>
+     <div class="connector-wire"><svg viewBox="0 0 24 30"><path d="M12 0 C12 10, 12 20, 12 30" stroke="#4E7A9C" stroke-width="2.5" fill="none"/></svg></div>
+     <div class="dag-node"><div class="k">${state.mode === "arch" ? "Material" : "Biome"}</div><div class="v">${n2.name}</div></div>
+     <div class="connector-wire"><svg viewBox="0 0 24 30"><path d="M12 0 C12 10, 12 20, 12 30" stroke="#C48A47" stroke-width="2.5" fill="none"/></svg></div>
+     <div class="dag-node"><div class="k">${state.mode === "arch" ? "Site" : "Behavior"}</div><div class="v">${n3.name}</div></div>
+     <div class="connector-wire"><svg viewBox="0 0 24 30"><path d="M12 0 C12 10, 12 20, 12 30" stroke="#4E8A7C" stroke-width="2.5" fill="none"/></svg></div>
+     <div class="dag-node gate ${gateOk ? "" : "warn"}"><div class="k">Deterministic Gate</div><div class="v">${state.mode === "arch" ? "Structural Load Gate" : "Ecosystem Gate"}</div></div>
+     <div class="connector-wire"><svg viewBox="0 0 24 30"><path d="M12 0 C12 10, 12 20, 12 30" stroke="#3D6E52" stroke-width="2.5" fill="none"/></svg></div>
+     <div class="dag-node"><div class="k">Output</div><div class="v">Live 3D View</div></div>
+   `;
+
+   document.getElementById("svg-stage").innerHTML = renderStageSVG(cfg);
+   document.getElementById("sim-badge").textContent = `${n1.name} • ${n3.name}`;
+   document.getElementById("telemetry-strip").innerHTML = `
+     <span><strong>Base:</strong> ${n1.name}</span> ·
+     <span><strong>${state.mode === "arch" ? "Material" : "Biome"}:</strong> ${n2.name}</span> ·
+     <span><strong>Sun:</strong> ${state.sunAngle}°</span> ·
+     <span><strong>Status:</strong> Balanced</span>
+   `;
+
+   document.getElementById("contract-grid").innerHTML = `
+     <div class="contract-cell"><strong>Identity</strong>${state.mode}.${n1.id} (v1.0)</div>
+     <div class="contract-cell"><strong>Behavior</strong>${n2.detail}</div>
+     <div class="contract-cell"><strong>Interaction</strong>${n3.name} + Sun ${state.sunAngle}°</div>
+     <div class="contract-cell"><strong>Influence</strong>EDUIT 4-Point Gate</div>
+   `;
+
+   const passed = state.checks.filter(Boolean).length;
+   const pill = document.getElementById("check-pill");
+   pill.textContent = `${passed} / 4 Checks Passed`;
+   pill.className = "pill " + (passed === 4 ? "status-pass" : "status-warn");
+
+   document.getElementById("check-list").innerHTML = cfg.checks.map((label, i) => `
+     <label class="check-item">
+       <input type="checkbox" ${state.checks[i] ? "checked" : ""} onchange="toggleCheck(${i})" />
+       <span>${label}</span>
+     </label>
+   `).join("");
+
+   document.getElementById("btn-verify").disabled = passed < 4;
+   document.getElementById("receipt-out").textContent = state.receipt
+     ? state.receipt
+     : "Complete all 4 checks to stamp receipt.";
+ }
+
+ render();
+</script>
+</body>
+</html>
+
