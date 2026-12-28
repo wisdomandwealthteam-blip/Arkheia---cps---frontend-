@@ -4617,20 +4617,34 @@ function focusVerifyButton() {
    render();
  }
 
- function getAudience() {
-   return document.body.getAttribute("data-audience") || "everyday";
- }
+function getAudience() {
+  return document.body.getAttribute("data-audience") || "everyday";
+}
 
- function setAudience(mode) {
-   if (mode !== "calm" && mode !== "everyday" && mode !== "pro") return;
-   document.body.setAttribute("data-audience", mode);
-   const buttons = document.querySelectorAll(".audience-btn");
-   for (let i = 0; i < buttons.length; i++) {
-     buttons[i].classList.toggle("active", buttons[i].getAttribute("data-audience-btn") === mode);
-   }
-   render();
-   scheduleWeaverWires();
- }
+function resetWeaverViewForAudience(mode) {
+  try {
+    if (typeof window.__resetWeaverView === "function") window.__resetWeaverView();
+    else {
+      const resetBtn = document.getElementById("weaver-reset");
+      if (resetBtn) resetBtn.click();
+    }
+  } catch (err) {}
+  if (mode === "calm") {
+    try { window.scrollTo(0, 0); } catch (err) {}
+  }
+}
+
+function setAudience(mode) {
+  if (mode !== "calm" && mode !== "everyday" && mode !== "pro") return;
+  document.body.setAttribute("data-audience", mode);
+  const buttons = document.querySelectorAll(".audience-btn");
+  for (let i = 0; i < buttons.length; i++) {
+    buttons[i].classList.toggle("active", buttons[i].getAttribute("data-audience-btn") === mode);
+  }
+  resetWeaverViewForAudience(mode);
+  render();
+  scheduleWeaverWires();
+}
 
  let weaverWireRaf = null;
 
@@ -5832,24 +5846,36 @@ function hexToRgb(hex) {
  }
 
  /* Offline Web Audio for the Calm playground: unlocked on the first gesture, mute-safe (never throws, never creates a context without a gesture). */
- let calmAudioCtx = null;
- let calmAudioPlays = [];
+let calmAudioCtx = null;
+let calmAudioPlays = [];
 
- function unlockCalmAudio() {
-   if (calmAudioCtx) {
-     try { if (calmAudioCtx.state === "suspended") calmAudioCtx.resume(); } catch (err) {}
-     return calmAudioCtx;
-   }
-   try {
-     const Ctor = window.AudioContext || window.webkitAudioContext || null;
-     if (!Ctor) return null;
-     calmAudioCtx = new Ctor();
-     try { if (calmAudioCtx.state === "suspended") calmAudioCtx.resume(); } catch (err) {}
-   } catch (err) {
-     calmAudioCtx = null;
-   }
-   return calmAudioCtx;
- }
+function resumeCalmAudioContext(ctx) {
+  if (!ctx) return;
+  try {
+    if (ctx.state === "closed") return;
+    if (ctx.state !== "running" && typeof ctx.resume === "function") {
+      const pending = ctx.resume();
+      if (pending && typeof pending.catch === "function") pending.catch(function () {});
+    }
+  } catch (err) {}
+}
+
+function unlockCalmAudio() {
+  if (calmAudioCtx && calmAudioCtx.state === "closed") calmAudioCtx = null;
+  if (calmAudioCtx) {
+    resumeCalmAudioContext(calmAudioCtx);
+    return calmAudioCtx;
+  }
+  try {
+    const Ctor = window.AudioContext || window.webkitAudioContext || null;
+    if (!Ctor) return null;
+    calmAudioCtx = new Ctor();
+    resumeCalmAudioContext(calmAudioCtx);
+  } catch (err) {
+    calmAudioCtx = null;
+  }
+  return calmAudioCtx;
+}
 
  function initCalmAudioUnlock() {
    if (window.__calmAudioInit) return;
@@ -5874,17 +5900,17 @@ function hexToRgb(hex) {
    };
  }
 
- function calmAudioReady() {
-   if (getAudience() !== "calm") return null;
-   const ctx = calmAudioCtx;
-   if (!ctx) return null;
-   try { if (ctx.state === "suspended") ctx.resume(); } catch (err) {}
-   return ctx;
- }
+function calmAudioReady() {
+  if (getAudience() !== "calm") return null;
+  const ctx = calmAudioCtx;
+  if (!ctx || ctx.state === "closed") return null;
+  resumeCalmAudioContext(ctx);
+  return ctx;
+}
 
- function playCalmTone(kind) {
-   const ctx = calmAudioReady();
-   if (!ctx || !ctx.createOscillator || !ctx.createGain) return false;
+function playCalmTone(kind) {
+  const ctx = calmAudioReady();
+  if (!ctx || ctx.state === "closed" || !ctx.createOscillator || !ctx.createGain) return false;
    try {
      const t0 = ctx.currentTime + 0.01;
      const master = ctx.createGain();
@@ -6055,8 +6081,14 @@ function hexToRgb(hex) {
          if (aud !== lastAudience) {
            lastAudience = aud;
            /* QA: isolate pan/zoom per audience — every setAudience() change resets the Weaver view so Calm opens centered and unclipped. */
-           const resetBtn = document.getElementById("weaver-reset");
-           if (resetBtn) { try { resetBtn.click(); } catch (err) {} }
+           try {
+             if (typeof window.__resetWeaverView === "function") window.__resetWeaverView();
+             else {
+               const resetBtn = document.getElementById("weaver-reset");
+               if (resetBtn) resetBtn.click();
+             }
+           } catch (err) {}
+           if (aud === "calm") { try { window.scrollTo(0, 0); } catch (err) {} }
            try { scheduleWeaverWires(); } catch (err) {}
            if (aud !== "calm") { followOwl = false; followOwlYieldUntil = 0; followOwlOffset = null; }
          }
@@ -6291,6 +6323,7 @@ function hexToRgb(hex) {
    s = s.replace(/Changed since stamp:\s*/g, "Something changed: ");
    s = s.replace(/\s*Re-check and stamp the gate to lock a fresh receipt\./g, " Make a new picture to lock it in.");
    s = s.replace(/Input drifted:\s*/g, "Something changed: ");
+   s = s.replace(/\bInput\s+drift(?:ed|s)?\b/gi, function (m) { return m.charAt(0) === "I" ? "Change" : "change"; });
    s = s.replace(/\s*Re-stamp to lock a fresh proof\./g, " Make a new picture to lock it in.");
    s = s.replace(/All 4 checks pass\s*—\s*tap the gate node or Verify & Record to stamp the receipt\.?/g, "All four steps are done — tap the green button to finish.");
    s = s.replace(/All clear\s*—\s*tap the gate or Verify & Record to stamp\.?/g, "All clear — tap the green button to finish.");
@@ -6307,10 +6340,18 @@ function hexToRgb(hex) {
    s = s.replace(/OFFLINE\s*·\s*HOLOTUTOR/g, "GUIDE");
    s = s.replace(/\bCheck\s+(\d+)\b/g, "Step $1");
    s = s.replace(/\bchecks?\b/gi, function (m) { return m.charAt(0) === "C" ? "Steps" : "steps"; });
+   s = s.replace(/\bProofs\b/g, "Pictures");
+   s = s.replace(/\bproofs\b/gi, "pictures");
    s = s.replace(/\bProof\b/g, "Picture");
    s = s.replace(/\bproof\b/gi, "picture");
+   s = s.replace(/\bReceipts\b/g, "Pictures");
+   s = s.replace(/\breceipts\b/gi, "pictures");
    s = s.replace(/\bReceipt\b/g, "Picture");
    s = s.replace(/\breceipt\b/gi, "picture");
+   s = s.replace(/\bGates\b/g, "Green buttons");
+   s = s.replace(/\bgates\b/gi, "green buttons");
+   s = s.replace(/\bGate\s+nodes?\b/g, "Green button");
+   s = s.replace(/\bgate\s+nodes?\b/gi, "green button");
    s = s.replace(/\bGate\b/g, "Green button");
    s = s.replace(/\bgate\b/gi, "green button");
    s = s.replace(/\bnodes?\b/gi, "button");
@@ -7242,6 +7283,7 @@ function hexToRgb(hex) {
 
 /* QA framing fix: in Pro the Contract Inspector extends the simulation card downward; push Materialize/Export clear of it. */
 let proContractResizeBound = false;
+let proContractResizeObserver = null;
 function syncProContractShift() {
   const root = document.documentElement;
   if (!root) return 0;
@@ -7303,6 +7345,15 @@ if (!proContractResizeBound) {
   proContractResizeBound = true;
   try {
     window.addEventListener("resize", function () { try { syncProContractShift(); } catch (err) {} });
+  } catch (err) {}
+  try {
+    if (window.ResizeObserver) {
+      proContractResizeObserver = new ResizeObserver(function () { try { syncProContractShift(); } catch (err) {} });
+      ["contract-panel", "card-simulation", "card-materialize", "card-export"].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) proContractResizeObserver.observe(el);
+      });
+    }
   } catch (err) {}
 }
 
@@ -11178,6 +11229,16 @@ function blocksMatchBlueprint(bp) {
    controls.zoomSpeed = 0.78;
    controls.enabled = buildState.tool === "orbit";
    controls.update();
+   try {
+     const yieldFromControls = function () {
+       if (!followOwl) return;
+       const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+       followOwlYieldUntil = now + 3500;
+       followOwlOffset = null;
+     };
+     controls.addEventListener("start", yieldFromControls);
+     controls.addEventListener("end", yieldFromControls);
+   } catch (err) {}
 
    const hemi = new THREE.HemisphereLight(0xdde8f2, 0x3a3732, 0.66);
    scene.add(hemi);
@@ -12327,6 +12388,7 @@ function triggerOrganicReaction(h) {
   const walk = extras.catWalk;
    extras.catGroup.visible = pathOn && (walk.state === "walking" || walk.state === "entering");
    if ((!wanted || !pathOn) && walk.state !== "idle") resetCatWalk(h);
+   else if (wanted && pathOn && walk.state === "idle" && !walk.entered) startCatWalk(h, 0.3);
    return extras;
  }
 
@@ -12400,26 +12462,29 @@ function updateHouseExtras(h, realDt) {
    }
  }
 
- function handleHouseExtrasTap(h, extras, obj) {
-   let child = obj;
-   while (child && child.parent && child.parent !== extras.group) child = child.parent;
-   if (child === extras.owlGroup) {
-     cueOwlSpin(h, extras.owlAnim);
-     return true;
-   }
-   if (child === extras.catGroup) {
-     if (getAudience() === "calm") playCatSound("meow");
-     return true;
-   }
-  /* Tapping the dock or the path calls the cat out for another walk home. */
-  const walk = extras.catWalk;
-  extras.pathPulse = { t: 0, dur: 0.7 };
-  if (walk.state === "idle" || walk.state === "inside") {
-    startCatWalk(h, 0.15);
+function handleHouseExtrasTap(h, extras, obj) {
+  let child = obj;
+  while (child && child.parent && child.parent !== extras.group) child = child.parent;
+  if (child === extras.owlGroup || child === extras.perch) {
+    cueOwlSpin(h, extras.owlAnim);
     return true;
   }
-   return false;
- }
+  if (child === extras.catGroup) {
+    if (getAudience() === "calm") playCatSound("meow");
+    return true;
+  }
+  const onPath = child === extras.dock || child === extras.pathGrass || child === extras.pathWood;
+  if (onPath) {
+    /* Tapping the dock or the path calls the cat out for another walk home. */
+    const walk = extras.catWalk;
+    extras.pathPulse = { t: 0, dur: 0.7 };
+    if ((walk.state === "idle" || walk.state === "inside") && getCalmPathMode() !== "off") {
+      startCatWalk(h, 0.15);
+    }
+    return true;
+  }
+  return false;
+}
 
  function getOwlFollowTarget(h) {
    if (!h) return null;
@@ -12754,16 +12819,35 @@ function updateHouseExtras(h, realDt) {
 
 function bindHeroCanvasInteraction(h) {
   const canvas = h.canvas;
+  let yieldPointerId = null;
   function yieldFollowOwl() {
     if (!followOwl) return;
     const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
     followOwlYieldUntil = now + 3500;
     followOwlOffset = null;
   }
+  function onYieldPointerDown(e) {
+    yieldPointerId = e.pointerId;
+    yieldFollowOwl();
+  }
+  function onYieldPointerMove(e) {
+    if (yieldPointerId === e.pointerId) yieldFollowOwl();
+  }
+  function onYieldPointerEnd(e) {
+    if (yieldPointerId !== e.pointerId) return;
+    yieldPointerId = null;
+    yieldFollowOwl();
+  }
   try {
-    canvas.addEventListener("pointerdown", yieldFollowOwl, { passive: true });
+    canvas.addEventListener("pointerdown", onYieldPointerDown, { passive: true });
+    canvas.addEventListener("pointermove", onYieldPointerMove, { passive: true });
+    canvas.addEventListener("pointerup", onYieldPointerEnd, { passive: true });
+    canvas.addEventListener("pointercancel", onYieldPointerEnd, { passive: true });
+    canvas.addEventListener("lostpointercapture", onYieldPointerEnd, { passive: true });
     canvas.addEventListener("wheel", yieldFollowOwl, { passive: true });
     canvas.addEventListener("touchstart", yieldFollowOwl, { passive: true });
+    window.addEventListener("pointerup", onYieldPointerEnd, true);
+    window.addEventListener("pointercancel", onYieldPointerEnd, true);
   } catch (err) {}
   function eventToPointer(e) {
      const rect = canvas.getBoundingClientRect();
@@ -13649,6 +13733,7 @@ function bindHeroCanvasInteraction(h) {
      if (resetBtn) resetBtn.addEventListener("click", resetView);
      if (zoomInBtn) zoomInBtn.addEventListener("click", () => zoomAtCenter(ZOOM_STEP));
 
+     window.__resetWeaverView = resetView;
      resetView();
    })();
  } catch (err) {
