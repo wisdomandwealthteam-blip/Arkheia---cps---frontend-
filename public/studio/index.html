@@ -3149,6 +3149,153 @@
     @media (max-width: 520px) {
       #studio-dock .dock-path .dock-path-label { font-size: 13px; }
     }
+    /* House & Yard Customizer — collapsible "Style House" drawer (Calm / Lifelike only) */
+    .house-style { display: none; }
+    body[data-audience="calm"].lifelike-view .house-style {
+      display: flex;
+      position: fixed;
+      left: 0;
+      top: 50%;
+      z-index: 96;
+      flex-direction: column;
+      width: min(304px, calc(100vw - 60px));
+      max-height: min(76vh, 560px);
+      transform: translate(-100%, -50%);
+      visibility: hidden;
+      border-radius: 0 24px 24px 0;
+      background: rgba(250,252,253,0.88);
+      border: 1px solid rgba(255,255,255,0.92);
+      border-left: 0;
+      box-shadow: 16px 22px 54px rgba(5,18,28,0.28), 2px 4px 12px rgba(5,18,28,0.12);
+      backdrop-filter: blur(24px) saturate(1.3);
+      -webkit-backdrop-filter: blur(24px) saturate(1.3);
+      font-family: var(--font-sans);
+      color: #26313B;
+      transition: transform 0.34s cubic-bezier(0.22,0.8,0.24,1), visibility 0s linear 0.34s;
+    }
+    body[data-audience="calm"].lifelike-view.house-open .house-style {
+      transform: translate(0, -50%);
+      visibility: visible;
+      transition: transform 0.34s cubic-bezier(0.22,0.8,0.24,1), visibility 0s linear 0s;
+    }
+    body[data-audience="calm"].lifelike-view.dock-hidden .house-style,
+    body.kiosk-mode .house-style { display: none !important; }
+    .house-tab {
+      position: absolute;
+      right: -51px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 50px;
+      min-width: 48px;
+      min-height: 132px;
+      padding: 12px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      appearance: none;
+      border: 1px solid rgba(255,255,255,0.92);
+      border-left: 0;
+      border-radius: 0 20px 20px 0;
+      background: rgba(250,252,253,0.92);
+      box-shadow: 10px 14px 34px rgba(5,18,28,0.26);
+      backdrop-filter: blur(20px) saturate(1.3);
+      -webkit-backdrop-filter: blur(20px) saturate(1.3);
+      color: #173A35;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 750;
+      line-height: 1;
+      cursor: pointer;
+      visibility: visible;
+      touch-action: manipulation;
+      transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease;
+    }
+    .house-tab:hover { background: #FFFFFF; }
+    .house-tab:active { transform: translateY(-50%) scale(0.96); }
+    .house-tab svg { width: 24px; height: 24px; flex: 0 0 auto; }
+    .house-tab-label { writing-mode: vertical-rl; text-orientation: mixed; letter-spacing: 0.06em; white-space: nowrap; }
+    body.house-open .house-tab { background: #173A35; color: #FFFFFF; border-color: #173A35; }
+    .house-panel {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 12px 14px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    .house-head { display: flex; align-items: center; gap: 8px; }
+    .house-title { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 800; letter-spacing: 0.01em; }
+    .house-title svg { width: 20px; height: 20px; flex: 0 0 auto; color: #173A35; }
+    .house-reset {
+      margin-left: auto;
+      min-height: 44px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1.5px solid #D5DAE2;
+      background: #FFFFFF;
+      color: #33414D;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease, opacity 0.16s ease;
+    }
+    .house-reset:active { transform: scale(0.96); }
+    .house-reset[disabled] { opacity: 0.45; cursor: default; }
+    .house-group { display: flex; flex-direction: column; gap: 6px; }
+    .house-group-label {
+      padding-left: 2px;
+      font-size: 11.5px;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #6E7C89;
+    }
+    .house-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .house-opt {
+      appearance: none;
+      min-height: 52px;
+      padding: 7px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border-radius: 14px;
+      border: 1.5px solid #DDE2E8;
+      background: #FAFBFC;
+      color: #33414D;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.15;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+    }
+    .house-opt:active { transform: scale(0.96); }
+    .house-opt.active {
+      background: #173A35;
+      border-color: #173A35;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(23,58,53,0.24);
+    }
+    @media (max-width: 520px) {
+      body[data-audience="calm"].lifelike-view .house-style { width: min(272px, calc(100vw - 62px)); }
+      .house-panel { gap: 8px; padding: 10px 10px 12px; }
+      .house-group { gap: 5px; }
+      .house-opt { font-size: 11.5px; min-height: 46px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .house-style, .house-tab, .house-reset, .house-opt { transition: none !important; }
+      .house-reset:active, .house-opt:active { transform: none !important; }
+      .house-tab:active { transform: translateY(-50%) !important; }
+    }
   </style>
 </head>
 <body data-audience="calm" class="lifelike-view">
@@ -3497,6 +3644,55 @@
     <path id="friend-arrow-line" class="friend-arrow-line" d=""/>
     <path id="friend-arrow-head" class="friend-arrow-head" d=""/>
   </svg>
+
+  <!-- House & Yard Customizer: collapsible "Style House" drawer (Calm / Lifelike) -->
+  <aside class="house-style" id="house-style" aria-label="Style House">
+    <button type="button" class="house-tab" id="house-style-toggle" aria-controls="house-style-panel" aria-expanded="false" aria-label="Open Style House" title="Style House" onclick="toggleHouseStylePanel()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 11.4 12 4.2l8.6 7.2"/><path d="M5.4 10.2V19a1 1 0 0 0 1 1h11.2a1 1 0 0 0 1-1v-8.8"/><path d="M9.8 20v-5.2h4.4V20"/></svg>
+      <span class="house-tab-label">Style House</span>
+    </button>
+    <div class="house-panel" id="house-style-panel">
+      <div class="house-head">
+        <span class="house-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 11.4 12 4.2l8.6 7.2"/><path d="M5.4 10.2V19a1 1 0 0 0 1 1h11.2a1 1 0 0 0 1-1v-8.8"/><path d="M9.8 20v-5.2h4.4V20"/></svg>
+          Style House
+        </span>
+        <button type="button" class="house-reset" id="house-style-reset" aria-label="Reset house and yard to the original look" title="Reset to original look" onclick="resetHouseStyle()">Reset</button>
+      </div>
+      <div class="house-group" role="group" aria-label="Steps">
+        <div class="house-group-label">Steps</div>
+        <div class="house-opts">
+          <button type="button" class="house-opt" data-house-part="steps" data-house-value="wood" aria-pressed="false" aria-label="Wide Wood Steps" onclick="setHouseStyle('steps','wood')">Wood Steps</button>
+          <button type="button" class="house-opt" data-house-part="steps" data-house-value="stone" aria-pressed="false" aria-label="Floating Stone Steps" onclick="setHouseStyle('steps','stone')">Stone Steps</button>
+          <button type="button" class="house-opt" data-house-part="steps" data-house-value="porch" aria-pressed="false" aria-label="Covered Porch Steps" onclick="setHouseStyle('steps','porch')">Porch Steps</button>
+        </div>
+      </div>
+      <div class="house-group" role="group" aria-label="Windows">
+        <div class="house-group-label">Windows</div>
+        <div class="house-opts">
+          <button type="button" class="house-opt" data-house-part="windows" data-house-value="glass" aria-pressed="false" aria-label="Tall Modern Glass" onclick="setHouseStyle('windows','glass')">Tall Glass</button>
+          <button type="button" class="house-opt" data-house-part="windows" data-house-value="grid" aria-pressed="false" aria-label="Framed Grid" onclick="setHouseStyle('windows','grid')">Framed Grid</button>
+          <button type="button" class="house-opt" data-house-part="windows" data-house-value="bay" aria-pressed="false" aria-label="Wide Bay" onclick="setHouseStyle('windows','bay')">Wide Bay</button>
+        </div>
+      </div>
+      <div class="house-group" role="group" aria-label="Siding">
+        <div class="house-group-label">Siding</div>
+        <div class="house-opts">
+          <button type="button" class="house-opt" data-house-part="siding" data-house-value="cedar" aria-pressed="false" aria-label="Warm Cedar" onclick="setHouseStyle('siding','cedar')">Warm Cedar</button>
+          <button type="button" class="house-opt" data-house-part="siding" data-house-value="slate" aria-pressed="false" aria-label="Dark Slate" onclick="setHouseStyle('siding','slate')">Dark Slate</button>
+          <button type="button" class="house-opt" data-house-part="siding" data-house-value="charred" aria-pressed="false" aria-label="Charred Timber" onclick="setHouseStyle('siding','charred')">Charred Timber</button>
+        </div>
+      </div>
+      <div class="house-group" role="group" aria-label="Yard">
+        <div class="house-group-label">Yard</div>
+        <div class="house-opts">
+          <button type="button" class="house-opt" data-house-part="yard" data-house-value="meadow" aria-pressed="false" aria-label="Lush Meadow" onclick="setHouseStyle('yard','meadow')">Lush Meadow</button>
+          <button type="button" class="house-opt" data-house-part="yard" data-house-value="gravel" aria-pressed="false" aria-label="River Gravel and Stepping Stones" onclick="setHouseStyle('yard','gravel')">River Gravel</button>
+          <button type="button" class="house-opt" data-house-part="yard" data-house-value="wildflowers" aria-pressed="false" aria-label="Wildflower Border" onclick="setHouseStyle('yard','wildflowers')">Wildflowers</button>
+        </div>
+      </div>
+    </div>
+  </aside>
 
   <div class="builder-strip" id="builder-strip" role="group" aria-label="Studio builder strip">
     <div class="builder-tools" role="group" aria-label="Touch tools">
@@ -4087,6 +4283,7 @@ function handleReset() {
   followOwlYieldUntil = 0;
   followOwlOffset = null;
   document.body.classList.remove("dock-hidden", "grownups-open");
+  try { resetHouseStyle(); } catch (err) {}
   try { syncCalmPlayUI(); } catch (err) {}
   clearReceiptInvalidation();
   resetAll();
@@ -6017,6 +6214,7 @@ function hexToRgb(hex) {
    if (showBtn) showBtn.setAttribute("aria-expanded", document.body.classList.contains("dock-hidden") ? "false" : "true");
    const gb = document.getElementById("btn-grownups");
    if (gb) gb.setAttribute("aria-expanded", document.body.classList.contains("grownups-open") ? "true" : "false");
+   try { syncHouseStyleUI(); } catch (err) {}
    if (typeof hero3D !== "undefined" && hero3D && hero3D.fish && hero3D.fish.group) {
      hero3D.fish.group.visible = !!fishLeapEnabled;
    }
@@ -6262,6 +6460,15 @@ function playCalmTone(kind) {
    if (document.body.classList.contains("dock-hidden")) document.body.classList.remove("dock-hidden");
    try { initCalmAudioUnlock(); } catch (err) {}
    syncCalmPlayUI();
+   try { syncHouseStyleUI(); } catch (err) {}
+   /* House & Yard Customizer: tapping the 3D scene folds the drawer away so it never blocks play. */
+   document.addEventListener("pointerdown", function (e) {
+     if (!document.body.classList.contains("house-open")) return;
+     const t = e.target;
+     if (!t || !t.closest) return;
+     if (t.closest(".house-style")) return;
+     if (t.closest("#hero-3d-canvas")) toggleHouseStylePanel(false);
+   }, true);
    function closeGrownups() {
      if (!document.body.classList.contains("grownups-open")) return;
      document.body.classList.remove("grownups-open");
@@ -8304,6 +8511,7 @@ function renderMaterialSwatches() {
    document.body.classList.toggle("build-mode", !buildState.materialize);
    try { syncBuilderStrip(); } catch (err) {}
    try { syncFriendUI(); } catch (err) {}
+   try { syncHouseStyleUI(); } catch (err) {}
    syncStudioDock();
    try { syncTutorStage(); } catch (err) {}
    try { positionTutorPanel(); } catch (err) {}
@@ -10952,6 +11160,731 @@ function createWaterfrontEnvironment(THREE, scene, opts) {
   return env;
 }
 
+/* =====================================================================
+   House & Yard Customizer (Calm / Lifelike)
+   - one small deterministic config object, kept separate from DATA
+   - structural exterior swaps: steps, windows, siding + yard accent zone
+   - every swap disposes the replaced part (geometries, materials, glow)
+   ===================================================================== */
+const HOUSE_STYLE_DEFAULTS = { steps: "stone", windows: "glass", siding: "cedar", yard: "meadow" };
+const HOUSE_CONFIG = {
+  steps: HOUSE_STYLE_DEFAULTS.steps,
+  windows: HOUSE_STYLE_DEFAULTS.windows,
+  siding: HOUSE_STYLE_DEFAULTS.siding,
+  yard: HOUSE_STYLE_DEFAULTS.yard
+};
+const HOUSE_STYLE_OPTIONS = {
+  steps: [
+    { id: "wood", label: "Wood Steps", aria: "Wide Wood Steps" },
+    { id: "stone", label: "Stone Steps", aria: "Floating Stone Steps" },
+    { id: "porch", label: "Porch Steps", aria: "Covered Porch Steps" }
+  ],
+  windows: [
+    { id: "glass", label: "Tall Glass", aria: "Tall Modern Glass" },
+    { id: "grid", label: "Framed Grid", aria: "Framed Grid" },
+    { id: "bay", label: "Wide Bay", aria: "Wide Bay" }
+  ],
+  siding: [
+    { id: "cedar", label: "Warm Cedar", aria: "Warm Cedar" },
+    { id: "slate", label: "Dark Slate", aria: "Dark Slate" },
+    { id: "charred", label: "Charred Timber", aria: "Charred Timber" }
+  ],
+  yard: [
+    { id: "meadow", label: "Lush Meadow", aria: "Lush Meadow" },
+    { id: "gravel", label: "River Gravel", aria: "River Gravel and Stepping Stones" },
+    { id: "wildflowers", label: "Wildflowers", aria: "Wildflower Border" }
+  ]
+};
+/* Same six-step descent as the original waterfront stairs, anchored on the door/path line (x = -0.15)
+   so the cat, the Grass/Wood path and the Picture-to-Creature slots keep their exact heights. */
+const HOUSE_STEP_PROFILE = [
+  { z: 3.68, top: 0.24, h: 0.22, d: 0.46 },
+  { z: 4.12, top: 0.12, h: 0.22, d: 0.46 },
+  { z: 4.56, top: 0.01, h: 0.22, d: 0.46 },
+  { z: 5.28, top: -0.02, h: 0.24, d: 0.52 },
+  { z: 5.68, top: -0.2, h: 0.24, d: 0.5 },
+  { z: 6.02, top: -0.33, h: 0.22, d: 0.46 }
+];
+/* Front-right lawn accent bed: clear of the path (x <= 0.57), steps (x <= 1.7), duck and frog slots. */
+const HOUSE_YARD_ZONE = { cx: 2.4, cz: 3.86, w: 1.3, d: 0.74 };
+const HOUSE_SIDING_KINDS = ["cedar", "shingle"];
+const HOUSE_SIDING_STYLES = {
+  cedar: null,
+  slate: {
+    cedar: { tex: "limestone", color: 0x46525C, roughness: 0.62, bump: 0.035 },
+    shingle: { tex: "shingle", color: 0x3A4650, roughness: 0.64, bump: 0.055 }
+  },
+  charred: {
+    cedar: { tex: "cedar", color: 0x33281F, roughness: 0.8, bump: 0.085 },
+    shingle: { tex: "shingle", color: 0x241D18, roughness: 0.82, bump: 0.075 }
+  }
+};
+
+/* Compact PBR kit for one swappable part: every material it makes is tracked for clean disposal.
+   Textures come from the home's own canvas-texture cache, so nothing extra is uploaded. */
+function createHouseStyleKit(THREE, home) {
+  const kit = { materials: [], textures: [], glowMats: [] };
+  const getTex = home && home.userData && typeof home.userData.getTex === "function" ? home.userData.getTex : null;
+  kit.tex = function (kind) {
+    if (getTex) return getTex(kind);
+    const set = createArchCanvasTexture(THREE, kind);
+    if (set.map) kit.textures.push(set.map);
+    if (set.bump) kit.textures.push(set.bump);
+    if (set.rough) kit.textures.push(set.rough);
+    return set;
+  };
+  kit.std = function (color, roughness, metalness, extra) {
+    const m = new THREE.MeshStandardMaterial(Object.assign({
+      color: new THREE.Color(color),
+      roughness: roughness !== undefined ? roughness : 0.8,
+      metalness: metalness || 0
+    }, extra || {}));
+    m.userData.baseOpacity = m.opacity;
+    kit.materials.push(m);
+    return m;
+  };
+  kit.texMat = function (set, color, roughness, bumpScale, metalness) {
+    const m = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(color),
+      map: set.map || null,
+      bumpMap: set.bump || null,
+      bumpScale: bumpScale !== undefined ? bumpScale : 0.03,
+      roughnessMap: set.rough || null,
+      roughness: roughness !== undefined ? roughness : 0.85,
+      metalness: metalness || 0
+    });
+    m.envMapIntensity = 1.0;
+    m.userData.baseOpacity = 1;
+    kit.materials.push(m);
+    return m;
+  };
+  kit.glow = function (color, emissive, dayI, nightI) {
+    const m = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(color),
+      emissive: new THREE.Color(emissive),
+      emissiveIntensity: dayI,
+      roughness: 0.55,
+      metalness: 0
+    });
+    m.userData.baseOpacity = 1;
+    m.userData.dayGlow = dayI;
+    m.userData.nightGlow = nightI;
+    kit.materials.push(m);
+    kit.glowMats.push(m);
+    return m;
+  };
+  kit.glass = function (tint, opacity) {
+    const m = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(tint || 0xBFDCE4),
+      roughness: 0.04,
+      metalness: 0.12,
+      transparent: true,
+      opacity: opacity !== undefined ? opacity : 0.26,
+      clearcoat: 1,
+      clearcoatRoughness: 0.02,
+      envMapIntensity: 1.65,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+    m.userData.baseOpacity = m.opacity;
+    m.userData.alwaysTransparent = true;
+    kit.materials.push(m);
+    return m;
+  };
+  return kit;
+}
+
+function houseStyleMesh(THREE, parent, geo, mat, x, y, z, opts) {
+  opts = opts || {};
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(x, y, z);
+  if (opts.rot) mesh.rotation.set(opts.rot[0], opts.rot[1], opts.rot[2]);
+  mesh.castShadow = opts.castShadow !== false;
+  mesh.receiveShadow = opts.receiveShadow !== false;
+  parent.add(mesh);
+  return mesh;
+}
+
+function houseStyleBox(THREE, parent, w, h, d, mat, x, y, z, opts) {
+  return houseStyleMesh(THREE, parent, new THREE.BoxGeometry(w, h, d), mat, x, y, z, opts);
+}
+
+function houseStyleCyl(THREE, parent, rTop, rBot, h, seg, mat, x, y, z, opts) {
+  return houseStyleMesh(THREE, parent, new THREE.CylinderGeometry(rTop, rBot, h, seg || 14), mat, x, y, z, opts);
+}
+
+/* Steps: all three styles keep the door coordinate (x = -0.15) and the exact step-top profile. */
+function buildHouseSteps(THREE, styleId, kit) {
+  const style = styleId === "wood" || styleId === "porch" ? styleId : "stone";
+  const g = new THREE.Group();
+  g.name = "HouseSteps-" + style;
+  const limestone = kit.texMat(kit.tex("limestone"), 0xFFFFFF, 0.72, 0.04);
+  const limestoneDark = kit.std(0xBCB29F, 0.84, 0);
+  if (style === "wood") {
+    const tread = kit.texMat(kit.tex("cedar"), 0xE7C39A, 0.6, 0.055);
+    const riser = kit.std(0x7E5334, 0.78, 0);
+    for (let i = 0; i < HOUSE_STEP_PROFILE.length; i++) {
+      const s = HOUSE_STEP_PROFILE[i];
+      houseStyleBox(THREE, g, 3.4, 0.085, s.d + 0.06, tread, -0.15, s.top - 0.0425, s.z);
+      const below = s.h - 0.085;
+      if (below > 0.02) {
+        houseStyleBox(THREE, g, 3.12, below, s.d - 0.08, riser, -0.15, s.top - 0.085 - below / 2, s.z - 0.02);
+      }
+    }
+    houseStyleBox(THREE, g, 0.1, 0.16, 1.1, riser, -1.8, 0.12, 4.2, { rot: [0.36, 0, 0] });
+    houseStyleBox(THREE, g, 0.1, 0.16, 1.1, riser, 1.5, 0.12, 4.2, { rot: [0.36, 0, 0] });
+  } else if (style === "porch") {
+    for (let i = 0; i < HOUSE_STEP_PROFILE.length; i++) {
+      const s = HOUSE_STEP_PROFILE[i];
+      houseStyleBox(THREE, g, 3.3, s.h, s.d, i > 2 ? limestoneDark : limestone, -0.15, s.top - s.h / 2, s.z);
+    }
+    const cedar = kit.texMat(kit.tex("cedar"), 0xFFFFFF, 0.52, 0.06);
+    const cedarDark = kit.std(0x7C4A2C, 0.74, 0);
+    const shingle = kit.texMat(kit.tex("shingle"), 0xFFFFFF, 0.58, 0.065);
+    const bronze = kit.std(0x2C2A27, 0.42, 0.55);
+    const lanternGlow = kit.glow(0xFFF0D8, 0xFFC27A, 0.35, 2.4);
+    const postXs = [-1.93, 1.63];
+    for (let p = 0; p < postXs.length; p++) {
+      const px = postXs[p];
+      houseStyleBox(THREE, g, 0.15, 2.66, 0.15, cedar, px, 1.33, 4.62);
+      houseStyleBox(THREE, g, 0.22, 0.12, 0.22, limestoneDark, px, 0.06, 4.62);
+      houseStyleBox(THREE, g, 0.08, 0.42, 0.08, cedarDark, px, 2.46, 4.52, { rot: [-0.54, 0, 0] });
+      const lx = px + (px < -0.15 ? 0.15 : -0.15);
+      houseStyleBox(THREE, g, 0.11, 0.18, 0.11, lanternGlow, lx, 2.02, 4.56, { castShadow: false });
+      houseStyleBox(THREE, g, 0.16, 0.045, 0.16, bronze, lx, 2.135, 4.56, { castShadow: false });
+      houseStyleBox(THREE, g, 0.16, 0.035, 0.16, bronze, lx, 1.915, 4.56, { castShadow: false });
+    }
+    houseStyleBox(THREE, g, 3.98, 0.12, 2.26, cedar, -0.15, 2.72, 3.75);
+    houseStyleBox(THREE, g, 4.02, 0.05, 2.3, shingle, -0.15, 2.805, 3.75);
+    houseStyleBox(THREE, g, 4.02, 0.16, 0.1, cedarDark, -0.15, 2.68, 4.86);
+  } else {
+    for (let i = 0; i < HOUSE_STEP_PROFILE.length; i++) {
+      const s = HOUSE_STEP_PROFILE[i];
+      houseStyleBox(THREE, g, 2.95, s.h, s.d, i > 2 ? limestoneDark : limestone, -0.15, s.top - s.h / 2, s.z);
+    }
+  }
+  g.userData.housePart = "steps";
+  return g;
+}
+
+/* Windows: recessed frames + warm interior glow on the upper front ribbon and east side window. */
+function buildHouseWindows(THREE, styleId, kit) {
+  const style = styleId === "grid" || styleId === "bay" ? styleId : "glass";
+  const g = new THREE.Group();
+  g.name = "HouseWindows-" + style;
+  const glow = kit.glow(0xFFDFB2, 0xFFB862, 0.3, 2.2);
+  const glass = kit.glass(0xBFDCE4, 0.26);
+  const bronze = kit.std(0x2C2A27, 0.42, 0.55);
+  const cedar = kit.texMat(kit.tex("cedar"), 0xFFFFFF, 0.52, 0.06);
+  if (style === "grid") {
+    // Upper front: framed 4 x 2 grid set into the cedar volume
+    houseStyleBox(THREE, g, 2.95, 0.56, 0.04, glow, -1.0, 3.62, 1.862, { castShadow: false });
+    houseStyleBox(THREE, g, 2.95, 0.56, 0.03, glass, -1.0, 3.62, 1.888, { castShadow: false });
+    houseStyleBox(THREE, g, 3.25, 0.1, 0.12, cedar, -1.0, 3.965, 1.9);
+    houseStyleBox(THREE, g, 3.25, 0.1, 0.12, cedar, -1.0, 3.275, 1.9);
+    houseStyleBox(THREE, g, 0.12, 0.79, 0.12, cedar, -2.565, 3.62, 1.9);
+    houseStyleBox(THREE, g, 0.12, 0.79, 0.12, cedar, 0.565, 3.62, 1.9);
+    houseStyleBox(THREE, g, 3.36, 0.07, 0.2, cedar, -1.0, 3.2, 1.92);
+    const mullXs = [-1.75, -1.0, -0.25];
+    for (let i = 0; i < mullXs.length; i++) {
+      houseStyleBox(THREE, g, 0.055, 0.66, 0.08, bronze, mullXs[i], 3.62, 1.9, { castShadow: false });
+    }
+    houseStyleBox(THREE, g, 3.02, 0.055, 0.08, bronze, -1.0, 3.62, 1.9, { castShadow: false });
+    // East side: framed 2 x 2 grid
+    houseStyleBox(THREE, g, 0.04, 0.5, 0.92, glow, 1.286, 3.62, -0.35, { castShadow: false });
+    houseStyleBox(THREE, g, 0.03, 0.5, 0.92, glass, 1.314, 3.62, -0.35, { castShadow: false });
+    houseStyleBox(THREE, g, 0.12, 0.09, 1.1, cedar, 1.33, 3.9, -0.35);
+    houseStyleBox(THREE, g, 0.12, 0.09, 1.1, cedar, 1.33, 3.34, -0.35);
+    houseStyleBox(THREE, g, 0.12, 0.65, 0.1, cedar, 1.33, 3.62, -0.86);
+    houseStyleBox(THREE, g, 0.12, 0.65, 0.1, cedar, 1.33, 3.62, 0.16);
+    houseStyleBox(THREE, g, 0.08, 0.52, 0.055, bronze, 1.33, 3.62, -0.35, { castShadow: false });
+    houseStyleBox(THREE, g, 0.08, 0.055, 0.98, bronze, 1.33, 3.62, -0.35, { castShadow: false });
+  } else if (style === "bay") {
+    // Projecting bay on the upper front
+    houseStyleBox(THREE, g, 2.8, 0.8, 0.34, glow, -1.0, 3.6, 2.02, { castShadow: false });
+    houseStyleBox(THREE, g, 2.84, 0.8, 0.03, glass, -1.0, 3.6, 2.245, { castShadow: false });
+    houseStyleBox(THREE, g, 0.03, 0.8, 0.38, glass, -2.435, 3.6, 2.06, { castShadow: false });
+    houseStyleBox(THREE, g, 0.03, 0.8, 0.38, glass, 0.435, 3.6, 2.06, { castShadow: false });
+    houseStyleBox(THREE, g, 3.06, 0.1, 0.56, cedar, -1.0, 3.15, 2.03);
+    houseStyleBox(THREE, g, 3.06, 0.1, 0.56, cedar, -1.0, 4.05, 2.03);
+    houseStyleBox(THREE, g, 0.12, 0.92, 0.12, cedar, -2.46, 3.6, 2.25);
+    houseStyleBox(THREE, g, 0.12, 0.92, 0.12, cedar, 0.46, 3.6, 2.25);
+    houseStyleBox(THREE, g, 0.05, 0.8, 0.07, bronze, -1.68, 3.6, 2.265, { castShadow: false });
+    houseStyleBox(THREE, g, 0.05, 0.8, 0.07, bronze, -1.0, 3.6, 2.265, { castShadow: false });
+    houseStyleBox(THREE, g, 0.05, 0.8, 0.07, bronze, -0.32, 3.6, 2.265, { castShadow: false });
+    houseStyleBox(THREE, g, 2.8, 0.05, 0.07, bronze, -1.0, 3.6, 2.265, { castShadow: false });
+    // Projecting bay on the east side
+    houseStyleBox(THREE, g, 0.3, 0.68, 1.08, glow, 1.42, 3.6, -0.35, { castShadow: false });
+    houseStyleBox(THREE, g, 0.03, 0.68, 1.12, glass, 1.62, 3.6, -0.35, { castShadow: false });
+    houseStyleBox(THREE, g, 0.34, 0.68, 0.03, glass, 1.44, 3.6, -0.945, { castShadow: false });
+    houseStyleBox(THREE, g, 0.34, 0.68, 0.03, glass, 1.44, 3.6, 0.245, { castShadow: false });
+    houseStyleBox(THREE, g, 0.52, 0.09, 1.34, cedar, 1.43, 3.215, -0.35);
+    houseStyleBox(THREE, g, 0.52, 0.09, 1.34, cedar, 1.43, 3.985, -0.35);
+    houseStyleBox(THREE, g, 0.11, 0.86, 0.11, cedar, 1.63, 3.6, -0.95);
+    houseStyleBox(THREE, g, 0.11, 0.86, 0.11, cedar, 1.63, 3.6, 0.25);
+    houseStyleBox(THREE, g, 0.07, 0.68, 0.05, bronze, 1.645, 3.6, -0.35, { castShadow: false });
+    houseStyleBox(THREE, g, 0.07, 0.05, 1.02, bronze, 1.645, 3.6, -0.35, { castShadow: false });
+  } else {
+    // Tall modern glass: the original floor-to-roof ribbon + east side window
+    houseStyleBox(THREE, g, 3.05, 0.62, 0.05, glow, -1.0, 3.62, 1.855, { castShadow: false });
+    houseStyleBox(THREE, g, 3.05, 0.62, 0.04, glass, -1.0, 3.62, 1.9, { castShadow: false });
+    houseStyleBox(THREE, g, 3.2, 0.07, 0.09, bronze, -1.0, 3.96, 1.88, { castShadow: false });
+    houseStyleBox(THREE, g, 3.2, 0.07, 0.09, bronze, -1.0, 3.28, 1.88, { castShadow: false });
+    const uMullX = [-2.55, -1.8, -1.05, -0.3, 0.55];
+    for (let m = 0; m < uMullX.length; m++) {
+      houseStyleBox(THREE, g, 0.06, 0.68, 0.09, bronze, uMullX[m], 3.62, 1.885, { castShadow: false });
+    }
+    houseStyleBox(THREE, g, 3.3, 0.1, 0.1, cedar, -1.0, 3.99, 1.92);
+    houseStyleBox(THREE, g, 3.3, 0.1, 0.1, cedar, -1.0, 3.25, 1.92);
+    houseStyleBox(THREE, g, 0.1, 0.84, 0.1, cedar, -2.62, 3.62, 1.92);
+    houseStyleBox(THREE, g, 0.1, 0.84, 0.1, cedar, 0.62, 3.62, 1.92);
+    houseStyleBox(THREE, g, 0.05, 0.58, 1.0, glow, 1.28, 3.62, -0.35, { castShadow: false });
+    houseStyleBox(THREE, g, 0.04, 0.58, 1.0, glass, 1.315, 3.62, -0.35, { castShadow: false });
+    houseStyleBox(THREE, g, 0.09, 0.06, 1.1, bronze, 1.3, 3.92, -0.35, { castShadow: false });
+    houseStyleBox(THREE, g, 0.09, 0.06, 1.1, bronze, 1.3, 3.32, -0.35, { castShadow: false });
+  }
+  g.userData.housePart = "windows";
+  return g;
+}
+
+/* Yard accent bed on the front-right lawn: deterministic scatter via heroRand, low mesh count (instanced). */
+function buildHouseYard(THREE, styleId, kit) {
+  const style = styleId === "gravel" || styleId === "wildflowers" ? styleId : "meadow";
+  const g = new THREE.Group();
+  g.name = "HouseYard-" + style;
+  const cx = HOUSE_YARD_ZONE.cx;
+  const cz = HOUSE_YARD_ZONE.cz;
+  const w = HOUSE_YARD_ZONE.w;
+  const d = HOUSE_YARD_ZONE.d;
+  const topY = 0.045;
+  if (style === "gravel") {
+    const bed = kit.texMat(kit.tex("plaster"), 0xC9C3B6, 0.96, 0.035);
+    houseStyleBox(THREE, g, w, 0.09, d, bed, cx, 0.0, cz, { castShadow: false });
+    const stone = kit.texMat(kit.tex("limestone"), 0xEFEAE0, 0.78, 0.035);
+    const rnd = heroRand(5077);
+    const spots = [[2.0, 3.72], [2.32, 3.98], [2.62, 3.74], [2.86, 4.02], [2.5, 3.62], [2.12, 4.06]];
+    for (let i = 0; i < spots.length; i++) {
+      const r = 0.115 + rnd() * 0.045;
+      const st = houseStyleCyl(THREE, g, r, r * 1.06, 0.075, 16, stone, spots[i][0], topY + 0.02, spots[i][1]);
+      st.rotation.y = rnd() * Math.PI;
+      st.scale.z = 0.82 + rnd() * 0.2;
+    }
+    const pebbleMat = kit.std(0x8F8A80, 0.92, 0);
+    const pebbleGeo = new THREE.SphereGeometry(0.045, 5, 4);
+    const pebbles = new THREE.InstancedMesh(pebbleGeo, pebbleMat, 14);
+    const dummy = new THREE.Object3D();
+    for (let p = 0; p < 14; p++) {
+      const px = cx - w / 2 + 0.08 + rnd() * (w - 0.16);
+      const pz = cz - d / 2 + 0.08 + rnd() * (d - 0.16);
+      dummy.position.set(px, topY + 0.015, pz);
+      dummy.rotation.set(rnd() * 0.6, rnd() * 6.28, rnd() * 0.4);
+      const sc = 0.55 + rnd() * 0.75;
+      dummy.scale.set(sc, sc * 0.55, sc);
+      dummy.updateMatrix();
+      pebbles.setMatrixAt(p, dummy.matrix);
+    }
+    pebbles.instanceMatrix.needsUpdate = true;
+    pebbles.castShadow = false;
+    pebbles.receiveShadow = false;
+    g.add(pebbles);
+  } else if (style === "wildflowers") {
+    const soil = kit.std(0x5E4634, 0.96, 0);
+    houseStyleBox(THREE, g, w, 0.085, d, soil, cx, 0.0, cz, { castShadow: false });
+    const rnd = heroRand(8123);
+    const stemMat = kit.std(0x5C8A43, 0.9, 0);
+    const stemGeo = new THREE.CylinderGeometry(0.011, 0.014, 1, 5);
+    const stems = new THREE.InstancedMesh(stemGeo, stemMat, 22);
+    const bloomMat = kit.std(0xFFFFFF, 0.72, 0);
+    const bloomGeo = new THREE.SphereGeometry(0.052, 6, 4);
+    const blooms = new THREE.InstancedMesh(bloomGeo, bloomMat, 22);
+    const palette = [0xFFF3D6, 0xF7D36A, 0xF2A6B8, 0xC9B2E8, 0xF6B37A, 0xFFFFFF];
+    const dummy = new THREE.Object3D();
+    const col = new THREE.Color();
+    for (let f = 0; f < 22; f++) {
+      const fx = cx - w / 2 + 0.09 + rnd() * (w - 0.18);
+      const fz = cz - d / 2 + 0.08 + rnd() * (d - 0.16);
+      const h = 0.16 + rnd() * 0.16;
+      dummy.position.set(fx, topY + h / 2, fz);
+      dummy.rotation.set((rnd() - 0.5) * 0.22, 0, (rnd() - 0.5) * 0.22);
+      dummy.scale.set(1, h, 1);
+      dummy.updateMatrix();
+      stems.setMatrixAt(f, dummy.matrix);
+      dummy.position.set(fx + (rnd() - 0.5) * 0.03, topY + h + 0.02, fz + (rnd() - 0.5) * 0.03);
+      dummy.rotation.set(rnd() * 3, rnd() * 3, 0);
+      const bs = 0.75 + rnd() * 0.6;
+      dummy.scale.set(bs, bs * 0.8, bs);
+      dummy.updateMatrix();
+      blooms.setMatrixAt(f, dummy.matrix);
+      col.setHex(palette[Math.floor(rnd() * palette.length) % palette.length]);
+      blooms.setColorAt(f, col);
+    }
+    stems.instanceMatrix.needsUpdate = true;
+    blooms.instanceMatrix.needsUpdate = true;
+    if (blooms.instanceColor) blooms.instanceColor.needsUpdate = true;
+    stems.castShadow = false;
+    stems.receiveShadow = false;
+    blooms.castShadow = false;
+    blooms.receiveShadow = false;
+    g.add(stems, blooms);
+  } else {
+    const grassMat = kit.texMat(kit.tex("grass"), 0xC8E0A4, 0.94, 0.05);
+    houseStyleBox(THREE, g, w, 0.085, d, grassMat, cx, 0.0, cz, { castShadow: false });
+    const rnd = heroRand(2718);
+    const tuftGeo = new THREE.ConeGeometry(0.042, 0.19, 4);
+    tuftGeo.translate(0, 0.095, 0);
+    const tuftMat = kit.std(0xFFFFFF, 0.92, 0);
+    const tufts = new THREE.InstancedMesh(tuftGeo, tuftMat, 40);
+    const dummy = new THREE.Object3D();
+    const col = new THREE.Color();
+    for (let t = 0; t < 40; t++) {
+      const tx = cx - w / 2 + 0.07 + rnd() * (w - 0.14);
+      const tz = cz - d / 2 + 0.07 + rnd() * (d - 0.14);
+      dummy.position.set(tx, topY - 0.01, tz);
+      dummy.rotation.set((rnd() - 0.5) * 0.3, rnd() * 6.28, (rnd() - 0.5) * 0.3);
+      const sc = 0.7 + rnd() * 0.75;
+      dummy.scale.set(sc, sc * (0.8 + rnd() * 0.5), sc);
+      dummy.updateMatrix();
+      tufts.setMatrixAt(t, dummy.matrix);
+      col.setHex(rnd() > 0.5 ? 0x7FAE58 : 0x639147);
+      tufts.setColorAt(t, col);
+    }
+    tufts.instanceMatrix.needsUpdate = true;
+    if (tufts.instanceColor) tufts.instanceColor.needsUpdate = true;
+    tufts.castShadow = false;
+    tufts.receiveShadow = false;
+    g.add(tufts);
+    const cloverMat = kit.std(0xF6F1DC, 0.85, 0);
+    const cloverGeo = new THREE.SphereGeometry(0.026, 6, 4);
+    const clovers = new THREE.InstancedMesh(cloverGeo, cloverMat, 12);
+    for (let c = 0; c < 12; c++) {
+      const kx = cx - w / 2 + 0.08 + rnd() * (w - 0.16);
+      const kz = cz - d / 2 + 0.08 + rnd() * (d - 0.16);
+      dummy.position.set(kx, topY + 0.02, kz);
+      dummy.rotation.set(0, rnd() * 6.28, 0);
+      dummy.scale.set(1, 0.55, 1);
+      dummy.updateMatrix();
+      clovers.setMatrixAt(c, dummy.matrix);
+    }
+    clovers.instanceMatrix.needsUpdate = true;
+    clovers.castShadow = false;
+    clovers.receiveShadow = false;
+    g.add(clovers);
+  }
+  g.userData.housePart = "yard";
+  return g;
+}
+
+/* After the waterfront home is assembled: register its swappable parts, collect the cedar/shingle
+   meshes that follow the siding finish, and apply any non-default siding right away. */
+function finalizeHouseStyle(THREE, group) {
+  const ud = group.userData;
+  ud.THREE = THREE;
+  const parts = { steps: null, windows: null, yard: null };
+  const kids = group.children;
+  for (let i = 0; i < kids.length; i++) {
+    const c = kids[i];
+    if (c && c.userData && c.userData.housePart) parts[c.userData.housePart] = c;
+  }
+  ud.styleParts = parts;
+  const baseCedar = ud.baseCedarMat;
+  const baseShingle = ud.baseShingleMat;
+  const siding = [];
+  group.traverse(function (obj) {
+    if (!obj.isMesh || !obj.material) return;
+    if (obj.material === baseCedar) {
+      obj.userData.sidingBase = baseCedar;
+      obj.userData.sidingKind = "cedar";
+      siding.push(obj);
+    } else if (obj.material === baseShingle) {
+      obj.userData.sidingBase = baseShingle;
+      obj.userData.sidingKind = "shingle";
+      siding.push(obj);
+    }
+  });
+  ud.sidingMeshes = siding;
+  ud.styleBuilt = {
+    steps: HOUSE_CONFIG.steps,
+    windows: HOUSE_CONFIG.windows,
+    siding: "cedar",
+    yard: HOUSE_CONFIG.yard
+  };
+  if (HOUSE_CONFIG.siding !== "cedar") {
+    applyHouseSiding(group, HOUSE_CONFIG.siding);
+    ud.styleBuilt.siding = HOUSE_CONFIG.siding;
+  }
+}
+
+function findHouseStyleHome(h) {
+  if (!h || !h.archGroup) return null;
+  const kids = h.archGroup.children;
+  for (let i = 0; i < kids.length; i++) {
+    const c = kids[i];
+    if (c && c.userData && c.userData.variant === "waterfront" && c.userData.styleParts) return c;
+  }
+  return null;
+}
+
+/* Track a freshly built part's materials so the home-level fade, glow and rebuild disposal all see them. */
+function registerHouseStyleKit(home, kit) {
+  const ud = home.userData;
+  if (!ud.materials) ud.materials = [];
+  if (!ud.textures) ud.textures = [];
+  if (!ud.glowMats) ud.glowMats = [];
+  for (let i = 0; i < kit.materials.length; i++) ud.materials.push(kit.materials[i]);
+  for (let j = 0; j < kit.textures.length; j++) ud.textures.push(kit.textures[j]);
+  for (let k = 0; k < kit.glowMats.length; k++) ud.glowMats.push(kit.glowMats[k]);
+}
+
+/* Clean swap: remove the old part, dispose every geometry/instanced buffer, dispose its materials and
+   unlink them from the home's tracked arrays (no orphan meshes, no orphan GPU resources). */
+function disposeHouseStylePart(home, part) {
+  if (!home || !part) return;
+  const ud = home.userData;
+  if (part.parent) part.parent.remove(part);
+  part.traverse(function (obj) {
+    if (obj && obj.isInstancedMesh && typeof obj.dispose === "function") {
+      try { obj.dispose(); } catch (err) {}
+    }
+  });
+  disposeHeroGroupChildren(part);
+  const mats = part.userData.materials || [];
+  for (let i = 0; i < mats.length; i++) {
+    try { mats[i].dispose(); } catch (err) {}
+    const idx = ud.materials ? ud.materials.indexOf(mats[i]) : -1;
+    if (idx >= 0) ud.materials.splice(idx, 1);
+    const gIdx = ud.glowMats ? ud.glowMats.indexOf(mats[i]) : -1;
+    if (gIdx >= 0) ud.glowMats.splice(gIdx, 1);
+  }
+  const texs = part.userData.textures || [];
+  for (let j = 0; j < texs.length; j++) {
+    try { texs[j].dispose(); } catch (err) {}
+    const tIdx = ud.textures ? ud.textures.indexOf(texs[j]) : -1;
+    if (tIdx >= 0) ud.textures.splice(tIdx, 1);
+  }
+  part.userData.materials = [];
+  part.userData.textures = [];
+  part.userData.glowMats = [];
+}
+
+/* Siding / trim finish: swap the material on the home's cedar + shingle meshes (no mesh churn),
+   disposing the previous override pair first. */
+function applyHouseSiding(home, styleId) {
+  const ud = home.userData;
+  const meshes = ud.sidingMeshes || [];
+  const prev = ud.sidingOverrides || [];
+  for (let i = 0; i < prev.length; i++) {
+    try { prev[i].dispose(); } catch (err) {}
+    const idx = ud.materials ? ud.materials.indexOf(prev[i]) : -1;
+    if (idx >= 0) ud.materials.splice(idx, 1);
+  }
+  ud.sidingOverrides = [];
+  const def = HOUSE_SIDING_STYLES[styleId] || null;
+  if (!def) {
+    for (let m = 0; m < meshes.length; m++) {
+      if (meshes[m].userData.sidingBase) meshes[m].material = meshes[m].userData.sidingBase;
+    }
+    return;
+  }
+  const THREE = ud.THREE;
+  const getTex = ud.getTex;
+  if (!THREE) return;
+  const ov = {};
+  for (let k = 0; k < HOUSE_SIDING_KINDS.length; k++) {
+    const kind = HOUSE_SIDING_KINDS[k];
+    const spec = def[kind];
+    if (!spec) continue;
+    let set = getTex ? getTex(spec.tex) : null;
+    if (!set) {
+      set = createArchCanvasTexture(THREE, spec.tex);
+      if (ud.textures) {
+        if (set.map) ud.textures.push(set.map);
+        if (set.bump) ud.textures.push(set.bump);
+        if (set.rough) ud.textures.push(set.rough);
+      }
+    }
+    const mat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(spec.color),
+      map: set.map || null,
+      bumpMap: set.bump || null,
+      bumpScale: spec.bump !== undefined ? spec.bump : 0.04,
+      roughnessMap: set.rough || null,
+      roughness: spec.roughness !== undefined ? spec.roughness : 0.7,
+      metalness: 0
+    });
+    mat.envMapIntensity = 1.0;
+    mat.userData.baseOpacity = 1;
+    if (ud.materials) ud.materials.push(mat);
+    ud.sidingOverrides.push(mat);
+    ov[kind] = mat;
+  }
+  for (let m2 = 0; m2 < meshes.length; m2++) {
+    const kind2 = meshes[m2].userData.sidingKind || "cedar";
+    if (ov[kind2]) meshes[m2].material = ov[kind2];
+  }
+}
+
+/* Rebuild only the parts whose style differs from what the current home was built with. */
+function applyHouseStyle(h) {
+  h = h || (typeof hero3D !== "undefined" ? hero3D : null);
+  if (!h || !h.archGroup) return false;
+  const home = findHouseStyleHome(h);
+  if (!home) return false;
+  const THREE = h.THREE || home.userData.THREE;
+  if (!THREE) return false;
+  const ud = home.userData;
+  const built = ud.styleBuilt || (ud.styleBuilt = { steps: "", windows: "", siding: "", yard: "" });
+  const parts = ud.styleParts || (ud.styleParts = { steps: null, windows: null, yard: null });
+  const builders = { steps: buildHouseSteps, windows: buildHouseWindows, yard: buildHouseYard };
+  let changed = false;
+  const partIds = ["steps", "windows", "yard"];
+  for (let i = 0; i < partIds.length; i++) {
+    const partId = partIds[i];
+    if (built[partId] === HOUSE_CONFIG[partId]) continue;
+    disposeHouseStylePart(home, parts[partId]);
+    parts[partId] = null;
+    const kit = createHouseStyleKit(THREE, home);
+    const next = builders[partId](THREE, HOUSE_CONFIG[partId], kit);
+    next.userData.housePart = partId;
+    next.userData.materials = kit.materials;
+    next.userData.textures = kit.textures;
+    next.userData.glowMats = kit.glowMats;
+    home.add(next);
+    parts[partId] = next;
+    registerHouseStyleKit(home, kit);
+    built[partId] = HOUSE_CONFIG[partId];
+    changed = true;
+  }
+  if (built.siding !== HOUSE_CONFIG.siding) {
+    applyHouseSiding(home, HOUSE_CONFIG.siding);
+    built.siding = HOUSE_CONFIG.siding;
+    changed = true;
+  }
+  if (changed && h.scene && typeof h.scene.updateMatrixWorld === "function") h.scene.updateMatrixWorld(true);
+  return changed;
+}
+
+function houseStyleInfo() {
+  const h = typeof hero3D !== "undefined" ? hero3D : null;
+  const home = h ? findHouseStyleHome(h) : null;
+  const ud = home ? home.userData : null;
+  const parts = ud && ud.styleParts ? ud.styleParts : {};
+  function countPart(g) {
+    if (!g) return { meshes: 0, tris: 0 };
+    let meshes = 0;
+    let tris = 0;
+    g.traverse(function (o) {
+      if (!o.isMesh || !o.geometry) return;
+      meshes++;
+      const geo = o.geometry;
+      const idx = geo.index ? geo.index.count : 0;
+      const pos = geo.attributes && geo.attributes.position ? geo.attributes.position.count : 0;
+      const per = idx ? idx / 3 : pos / 3;
+      tris += per * (o.isInstancedMesh ? o.count : 1);
+    });
+    return { meshes: meshes, tris: Math.round(tris) };
+  }
+  return {
+    config: { steps: HOUSE_CONFIG.steps, windows: HOUSE_CONFIG.windows, siding: HOUSE_CONFIG.siding, yard: HOUSE_CONFIG.yard },
+    built: ud && ud.styleBuilt ? { steps: ud.styleBuilt.steps, windows: ud.styleBuilt.windows, siding: ud.styleBuilt.siding, yard: ud.styleBuilt.yard } : null,
+    hasHome: !!home,
+    parts: { steps: countPart(parts.steps), windows: countPart(parts.windows), yard: countPart(parts.yard) },
+    materialCount: ud && ud.materials ? ud.materials.length : 0,
+    textureCount: ud && ud.textures ? ud.textures.length : 0,
+    glowCount: ud && ud.glowMats ? ud.glowMats.length : 0,
+    sidingMeshes: ud && ud.sidingMeshes ? ud.sidingMeshes.length : 0,
+    sidingOverrides: ud && ud.sidingOverrides ? ud.sidingOverrides.length : 0,
+    open: document.body.classList.contains("house-open")
+  };
+}
+
+function syncHouseStyleUI() {
+  const root = document.getElementById("house-style");
+  if (!root) return false;
+  const opts = root.querySelectorAll(".house-opt[data-house-part]");
+  for (let i = 0; i < opts.length; i++) {
+    const b = opts[i];
+    const part = b.getAttribute("data-house-part");
+    const val = b.getAttribute("data-house-value");
+    const on = HOUSE_CONFIG[part] === val;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  const resetBtn = document.getElementById("house-style-reset");
+  if (resetBtn) {
+    const isDefault = HOUSE_CONFIG.steps === HOUSE_STYLE_DEFAULTS.steps &&
+      HOUSE_CONFIG.windows === HOUSE_STYLE_DEFAULTS.windows &&
+      HOUSE_CONFIG.siding === HOUSE_STYLE_DEFAULTS.siding &&
+      HOUSE_CONFIG.yard === HOUSE_STYLE_DEFAULTS.yard;
+    resetBtn.disabled = isDefault;
+    resetBtn.setAttribute("aria-disabled", isDefault ? "true" : "false");
+  }
+  if ((getAudience() !== "calm" || !buildState.materialize) && document.body.classList.contains("house-open")) {
+    document.body.classList.remove("house-open");
+  }
+  const tab = document.getElementById("house-style-toggle");
+  if (tab) {
+    const open = document.body.classList.contains("house-open");
+    tab.setAttribute("aria-expanded", open ? "true" : "false");
+    tab.setAttribute("aria-label", open ? "Close Style House" : "Open Style House");
+  }
+  return true;
+}
+
+function toggleHouseStylePanel(force) {
+  if (getAudience() !== "calm" || !buildState.materialize) {
+    document.body.classList.remove("house-open");
+    syncHouseStyleUI();
+    return false;
+  }
+  const open = typeof force === "boolean" ? force : !document.body.classList.contains("house-open");
+  document.body.classList.toggle("house-open", open);
+  syncHouseStyleUI();
+  if (open) {
+    const panel = document.getElementById("house-style-panel");
+    if (panel) { try { panel.scrollTop = 0; } catch (err) {} }
+  }
+  return open;
+}
+
+function setHouseStyle(part, value) {
+  const opts = HOUSE_STYLE_OPTIONS[part];
+  if (!opts) return false;
+  let ok = false;
+  for (let i = 0; i < opts.length; i++) {
+    if (opts[i].id === value) { ok = true; break; }
+  }
+  if (!ok) return false;
+  if (HOUSE_CONFIG[part] === value) {
+    syncHouseStyleUI();
+    return false;
+  }
+  HOUSE_CONFIG[part] = value;
+  try { applyHouseStyle(typeof hero3D !== "undefined" ? hero3D : null); } catch (err) {}
+  syncHouseStyleUI();
+  return true;
+}
+
+function resetHouseStyle() {
+  HOUSE_CONFIG.steps = HOUSE_STYLE_DEFAULTS.steps;
+  HOUSE_CONFIG.windows = HOUSE_STYLE_DEFAULTS.windows;
+  HOUSE_CONFIG.siding = HOUSE_STYLE_DEFAULTS.siding;
+  HOUSE_CONFIG.yard = HOUSE_STYLE_DEFAULTS.yard;
+  try { applyHouseStyle(typeof hero3D !== "undefined" ? hero3D : null); } catch (err) {}
+  syncHouseStyleUI();
+  return true;
+}
+
+window.__eduitHouse = {
+  config: HOUSE_CONFIG,
+  defaults: HOUSE_STYLE_DEFAULTS,
+  options: HOUSE_STYLE_OPTIONS,
+  set: setHouseStyle,
+  reset: resetHouseStyle,
+  apply: function () { return applyHouseStyle(typeof hero3D !== "undefined" ? hero3D : null); },
+  toggle: toggleHouseStylePanel,
+  info: houseStyleInfo
+};
+
 function createArchitecturalHome(THREE, variant) {
   const group = new THREE.Group();
   group.name = "ArchHome-" + (variant || "waterfront");
@@ -11117,6 +12050,13 @@ function createArchitecturalHome(THREE, variant) {
   const artMatB = std(0x9FB3A2, 0.85, 0);
   const deckMat = std(0xA97B52, 0.78, 0);
 
+  /* House & Yard Customizer: swappable parts reuse the home's canvas-texture cache (no duplicate uploads)
+     and the cedar/shingle materials are remembered so the siding finish can swap them cleanly. */
+  group.userData.getTex = getTex;
+  group.userData.texCache = texCache;
+  group.userData.baseCedarMat = cedarMat;
+  group.userData.baseShingleMat = shingleMat;
+
   function addSofa(parent, cx, cz, width, facing) {
     const y0 = 0.3;
     addBox(parent, width, 0.3, 0.85, sofaMat, cx, y0 + 0.26, cz);
@@ -11271,17 +12211,16 @@ function createArchitecturalHome(THREE, variant) {
     // Terrace slab
     addBox(group, 6.75, 0.24, 6.05, limestoneMat, 0, 0.12, 0.45);
     addBox(group, 6.79, 0.06, 0.2, limestoneDarkMat, 0, 0.255, 3.4);
-    const wSteps = [
-      { z: 3.68, top: 0.24, h: 0.22, d: 0.46 },
-      { z: 4.12, top: 0.12, h: 0.22, d: 0.46 },
-      { z: 4.56, top: 0.01, h: 0.22, d: 0.46 },
-      { z: 5.28, top: -0.02, h: 0.24, d: 0.52 },
-      { z: 5.68, top: -0.2, h: 0.24, d: 0.5 },
-      { z: 6.02, top: -0.33, h: 0.22, d: 0.46 }
-    ];
-    for (let s = 0; s < wSteps.length; s++) {
-      addBox(group, 2.95, wSteps[s].h, wSteps[s].d, s > 2 ? limestoneDarkMat : limestoneMat, -0.15, wSteps[s].top - wSteps[s].h / 2, wSteps[s].z);
-    }
+    // House & Yard Customizer: swappable steps, anchored on the door/path line (x = -0.15)
+    const stepsKit = createHouseStyleKit(THREE, group);
+    const stepsPart = buildHouseSteps(THREE, HOUSE_CONFIG.steps, stepsKit);
+    stepsPart.userData.materials = stepsKit.materials;
+    stepsPart.userData.textures = stepsKit.textures;
+    stepsPart.userData.glowMats = stepsKit.glowMats;
+    group.add(stepsPart);
+    for (let sm = 0; sm < stepsKit.materials.length; sm++) materials.push(stepsKit.materials[sm]);
+    for (let sg = 0; sg < stepsKit.glowMats.length; sg++) glowMats.push(stepsKit.glowMats[sg]);
+    for (let st = 0; st < stepsKit.textures.length; st++) textures.push(stepsKit.textures[st]);
     // Interior floor
     addBox(group, 5.7, 0.06, 4.4, oakMat, 0, 0.3, 0, { castShadow: false });
     const floorTop = 0.3;
@@ -11326,25 +12265,16 @@ function createArchitecturalHome(THREE, variant) {
     }
     // Upper cantilevered cedar volume
     addBox(group, 4.3, 1.12, 4.2, cedarMat, -0.88, 3.02 + 0.56, -0.25);
-    // Ribbon window + warm interior on upper front
-    addBox(group, 3.05, 0.62, 0.05, windowGlowMat, -1.0, 3.62, 1.855, { castShadow: false });
-    addBox(group, 3.05, 0.62, 0.04, glassMatBig, -1.0, 3.62, 1.9, { castShadow: false });
-    addBox(group, 3.2, 0.07, 0.09, bronzeMat, -1.0, 3.96, 1.88, { castShadow: false });
-    addBox(group, 3.2, 0.07, 0.09, bronzeMat, -1.0, 3.28, 1.88, { castShadow: false });
-    const uMullX = [-2.55, -1.8, -1.05, -0.3, 0.55];
-    for (let m = 0; m < uMullX.length; m++) {
-      addBox(group, 0.06, 0.68, 0.09, bronzeMat, uMullX[m], 3.62, 1.885, { castShadow: false });
-    }
-    // Recessed cedar trim framing the upper ribbon window
-    addBox(group, 3.3, 0.1, 0.1, cedarMat, -1.0, 3.99, 1.92);
-    addBox(group, 3.3, 0.1, 0.1, cedarMat, -1.0, 3.25, 1.92);
-    addBox(group, 0.1, 0.84, 0.1, cedarMat, -2.62, 3.62, 1.92);
-    addBox(group, 0.1, 0.84, 0.1, cedarMat, 0.62, 3.62, 1.92);
-    // Upper side window (east face)
-    addBox(group, 0.05, 0.58, 1.0, windowGlowMat, 1.28, 3.62, -0.35, { castShadow: false });
-    addBox(group, 0.04, 0.58, 1.0, glassMatBig, 1.315, 3.62, -0.35, { castShadow: false });
-    addBox(group, 0.09, 0.06, 1.1, bronzeMat, 1.3, 3.92, -0.35, { castShadow: false });
-    addBox(group, 0.09, 0.06, 1.1, bronzeMat, 1.3, 3.32, -0.35, { castShadow: false });
+    // House & Yard Customizer: swappable upper windows (recessed frames + warm interior glow)
+    const windowsKit = createHouseStyleKit(THREE, group);
+    const windowsPart = buildHouseWindows(THREE, HOUSE_CONFIG.windows, windowsKit);
+    windowsPart.userData.materials = windowsKit.materials;
+    windowsPart.userData.textures = windowsKit.textures;
+    windowsPart.userData.glowMats = windowsKit.glowMats;
+    group.add(windowsPart);
+    for (let wm = 0; wm < windowsKit.materials.length; wm++) materials.push(windowsKit.materials[wm]);
+    for (let wg = 0; wg < windowsKit.glowMats.length; wg++) glowMats.push(windowsKit.glowMats[wg]);
+    for (let wt = 0; wt < windowsKit.textures.length; wt++) textures.push(windowsKit.textures[wt]);
     // Upper roof (thin overhanging cedar)
     addBox(group, 5.05, 0.13, 4.9, cedarMat, -0.88, 4.2, -0.25);
     addBox(group, 5.09, 0.035, 4.94, darkMat, -0.88, 4.125, -0.25);
@@ -11396,6 +12326,16 @@ function createArchitecturalHome(THREE, variant) {
     addBox(group, 0.16, 0.04, 0.12, bronzeMat, 0.62, 2.64, 2.34, { castShadow: false });
     addHalo(group, 0.62, 2.52, 2.34, 1.5, 0xFFC27A);
     addWarmLight(-0.15, 2.1, 2.75, 2.4, 30, 0xFFC27A, 5.5);
+    // House & Yard Customizer: swappable lawn accent bed (front-right, clear of path and animal slots)
+    const yardKit = createHouseStyleKit(THREE, group);
+    const yardPart = buildHouseYard(THREE, HOUSE_CONFIG.yard, yardKit);
+    yardPart.userData.materials = yardKit.materials;
+    yardPart.userData.textures = yardKit.textures;
+    yardPart.userData.glowMats = yardKit.glowMats;
+    group.add(yardPart);
+    for (let ym = 0; ym < yardKit.materials.length; ym++) materials.push(yardKit.materials[ym]);
+    for (let yg = 0; yg < yardKit.glowMats.length; yg++) glowMats.push(yardKit.glowMats[yg]);
+    for (let yt = 0; yt < yardKit.textures.length; yt++) textures.push(yardKit.textures[yt]);
   }
 
   group.userData.materials = materials;
@@ -11404,6 +12344,7 @@ function createArchitecturalHome(THREE, variant) {
   group.userData.lights = lights;
   group.userData.halos = halos;
   group.userData.variant = variant || "waterfront";
+  if ((variant || "waterfront") !== "villa") finalizeHouseStyle(THREE, group);
   return group;
 }
 
