@@ -2941,6 +2941,23 @@
       .dock-sun input[type="range"] { width: 84px; }
       .dock-sun-label { min-width: 80px; font-size: 13px; }
     }
+    /* QA framing fix: the Calm dock gained two pills (Follow Owl + Path); compact it on laptop widths so all 11 pills stay on a single row. */
+    @media (min-width: 901px) and (max-width: 1440px) {
+      #studio-dock { gap: 5px; padding: 8px 9px; }
+      #studio-dock .dock-pill { font-size: 15px; padding: 8px 11px; min-height: 48px; }
+      #studio-dock .dock-mode .dock-pill { font-size: 14px; padding: 8px 11px; }
+      #studio-dock .dock-sun { gap: 6px; padding: 5px 9px; }
+      #studio-dock .dock-sun input[type="range"] { width: 84px; }
+      #studio-dock .dock-sun-label { display: none; }
+    }
+    @media (min-width: 901px) and (max-width: 1200px) {
+      #studio-dock { gap: 3px; }
+      #studio-dock .dock-scenes .dock-pill { font-size: 14px; padding: 8px 8px; }
+      #studio-dock .dock-mode .dock-pill { padding: 8px 9px; }
+      #studio-dock .dock-path { padding: 10px 10px; }
+      #studio-dock .dock-save { padding: 8px 10px; }
+      #studio-dock .dock-sun input[type="range"] { width: 72px; }
+    }
 
     @media (max-width: 900px) {
       header { padding: 10px 12px; }
@@ -2957,6 +2974,46 @@
       .tutor-panel, .tutor-card, .tutor-tab, .tutor-confirm, .ch-chip, .dock-kiosk, .dock-fish, .dock-hide, .dock-show, .grownups-btn, .dock-pill, #btn-kiosk { transition: none !important; }
       .ch-chip:active, .tutor-card:active, .tutor-confirm:active, .dock-pill:active { transform: none !important; }
       .tutor-avatar .tutor-eye, .tutor-avatar .tutor-spark { animation: none !important; }
+    }
+    /* QA framing fix: compact the verification card on short desktop viewports (Everyday/Pro) so Verify & Record stays reachable at 1363x936. */
+    @media (min-width: 900px) and (max-height: 1000px) {
+      body:not([data-audience="calm"]) #card-verification .card-label { display: none !important; }
+      body:not([data-audience="calm"]) #card-verification .card-shell { padding: 10px; }
+      body:not([data-audience="calm"]) #card-verification .verification-head { margin-bottom: 0; }
+      body:not([data-audience="calm"]) #card-verification #dag-container { margin-bottom: 2px; }
+      body:not([data-audience="calm"]) #card-verification .gate-node-host .weave-node { padding: 6px 10px 7px; }
+      body:not([data-audience="calm"]) #card-verification .gate-node-host .weave-node-foot { display: none; }
+      body:not([data-audience="calm"]) #card-verification .verify-box { padding-top: 2px; }
+      body:not([data-audience="calm"]) #card-verification .preset-hint { display: none; }
+      body:not([data-audience="calm"]) #card-verification .preset-bar { margin-bottom: 2px; }
+      body:not([data-audience="calm"]) #card-verification .check-list { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 2px; }
+      body:not([data-audience="calm"]) #card-verification .check-item { padding: 4px 6px; font-size: 9.5px; line-height: 1.15; min-height: 44px; gap: 5px; }
+      body:not([data-audience="calm"]) #card-verification .check-item input { width: 15px; height: 15px; flex: 0 0 auto; }
+      body:not([data-audience="calm"]) #card-verification .proof-grid { grid-template-columns: 1.4fr 1.15fr 0.85fr 0.55fr; gap: 4px; }
+      body:not([data-audience="calm"]) #card-verification .proof-cell { padding: 4px 5px; }
+      body:not([data-audience="calm"]) #card-verification .proof-cell dt { font-size: 6.5px; letter-spacing: 0.05em; white-space: nowrap; }
+      body:not([data-audience="calm"]) #card-verification .proof-cell dd { font-size: 9px; }
+      body:not([data-audience="calm"]) #card-verification .proof-cell dd.proof-hash { letter-spacing: 0; }
+      body:not([data-audience="calm"]) #card-verification .receipt-actions { gap: 4px; flex-wrap: nowrap; }
+      body:not([data-audience="calm"]) #card-verification .receipt-actions .btn { font-size: 9px; padding: 6px 6px; white-space: nowrap; }
+      body:not([data-audience="calm"]) #card-verification #btn-copy-calm-link { min-height: 32px; min-width: 44px; padding: 6px 8px; }
+    }
+    /* QA framing fix: in Pro the Contract Inspector shifts Materialize/Export down by --pro-contract-shift (computed in JS). */
+    body[data-audience="pro"] #card-materialize,
+    body[data-audience="pro"] #card-export { top: calc(var(--card-y, 0px) + var(--pro-contract-shift, 0px)); }
+    /* QA framing fix: grow the canvas frame in Pro when the shifted Materialize/Export cards would otherwise be clipped at the base 960px bottom. */
+    body[data-audience="pro"] #weaver-canvas { min-height: calc(960px + var(--pro-canvas-grow, 0px)); }
+    /* Calm play: Follow Owl + Path pills (>=44px targets) */
+    #studio-dock .dock-owl { display: inline-flex; align-items: center; justify-content: center; width: 48px; min-width: 48px; padding: 10px; }
+    .dock-owl svg { width: 22px; height: 22px; flex: 0 0 auto; }
+    #studio-dock .dock-owl.active { background: #173A35; color: #FFFFFF; border-color: #173A35; box-shadow: 0 4px 14px rgba(23,58,53,0.28); }
+    .dock-owl[aria-pressed="false"] { opacity: 0.5; }
+    #studio-dock .dock-path { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 10px 13px; }
+    .dock-path svg { width: 20px; height: 20px; flex: 0 0 auto; }
+    #studio-dock .dock-path.active { background: #2E5E57; color: #FFFFFF; border-color: #2E5E57; }
+    #studio-dock .dock-path .dock-path-label { font-size: 14px; font-weight: 650; white-space: nowrap; }
+    @media (max-width: 520px) {
+      #studio-dock .dock-path .dock-path-label { font-size: 13px; }
     }
   </style>
 </head>
@@ -3302,6 +3359,13 @@
     </div>
     <button type="button" class="dock-pill dock-fish active" id="dock-fish" aria-pressed="true" aria-label="Fish Leap: on" title="Fish Leap: on" onclick="toggleFishLeap()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.9 12.6c2.8-4 7.8-4.8 11.5-2.2 1.2.9 2.1 1.9 2.8 2.2-.7.3-1.6 1.3-2.8 2.2-3.7 2.6-8.7 1.8-11.5-2.2Z"/><path d="M17.2 12.6 21.3 9.4v6.4Z"/><circle cx="7.1" cy="11.7" r=".9" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button type="button" class="dock-pill dock-owl" id="dock-owl" aria-pressed="false" aria-label="Follow Owl" title="Follow Owl" onclick="toggleFollowOwl()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.1 8.6 4.2 4.4l3.9 2.1a8.4 8.4 0 0 1 7.8 0l3.9-2.1-.9 4.2a7.2 7.2 0 0 1 1.2 4c0 4.1-3.6 6.9-8.1 6.9s-8.1-2.8-8.1-6.9a7.2 7.2 0 0 1 1.2-4Z"/><circle cx="9.1" cy="11.6" r="1.7"/><circle cx="14.9" cy="11.6" r="1.7"/><path d="M12 13.4v1.7M10.4 16.2c.5.5 1 .7 1.6.7s1.1-.2 1.6-.7"/></svg>
+    </button>
+    <button type="button" class="dock-pill dock-path" id="dock-path" aria-pressed="false" aria-label="Path: off" title="Path: off" onclick="cycleCalmPath()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 19.5c3.6-.6 4.2-4.2 7.6-5.4 2.6-.9 3.4-2.6 4-4.3"/><path d="M16.8 5.2c1.2 0 2.2 1 2.2 2.2s-1 2.2-2.2 2.2-2.2-1-2.2-2.2 1-2.2 2.2-2.2Z"/><path d="M4.4 15.2h1.2M9.6 15.6h1.2M13.2 12.8h1.2"/></svg>
+      <span class="dock-path-label" id="dock-path-label">Path</span>
     </button>
     <div class="dock-sun">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
@@ -3835,16 +3899,20 @@
    render();
  }
 
- function handleReset() {
-   activePreset = null;
-   activeChallenge = null;
-   challengeSig = "";
-   fishLeapEnabled = true;
-   document.body.classList.remove("dock-hidden", "grownups-open");
-   try { syncCalmPlayUI(); } catch (err) {}
-   clearReceiptInvalidation();
-   resetAll();
- }
+function handleReset() {
+  activePreset = null;
+  activeChallenge = null;
+  challengeSig = "";
+  fishLeapEnabled = true;
+  calmPathIndex = 0;
+  followOwl = false;
+  followOwlYieldUntil = 0;
+  followOwlOffset = null;
+  document.body.classList.remove("dock-hidden", "grownups-open");
+  try { syncCalmPlayUI(); } catch (err) {}
+  clearReceiptInvalidation();
+  resetAll();
+}
 
  function dismissGuide() {
    const strip = document.getElementById("guide-strip");
@@ -5712,7 +5780,31 @@ function hexToRgb(hex) {
    return kioskMode;
  }
 
- /* Free-tier Calm: Fish Leap toggle, Hide Dock and the subtle For Grown-Ups gate for the audience switcher. */
+ /* Free-tier Calm: Fish Leap toggle, Hide Dock, Follow Owl, Path to House, cat audio and the subtle For Grown-Ups gate for the audience switcher. */
+ let calmPathIndex = 0;
+ const CALM_PATH_MODES = ["off", "grass", "wood"];
+ let followOwl = false;
+ let followOwlYieldUntil = 0;
+ let followOwlOffset = null;
+
+ function getCalmPathMode() {
+   return CALM_PATH_MODES[calmPathIndex] || "off";
+ }
+
+ function syncCalmPathButton() {
+   const btn = document.getElementById("dock-path");
+   const label = document.getElementById("dock-path-label");
+   const mode = getCalmPathMode();
+   if (label) label.textContent = mode === "grass" ? "Grass Path" : mode === "wood" ? "Wood Path" : "Path";
+   if (btn) {
+     const text = mode === "grass" ? "Path: grass" : mode === "wood" ? "Path: wood" : "Path: off";
+     btn.setAttribute("aria-pressed", mode !== "off" ? "true" : "false");
+     btn.classList.toggle("active", mode !== "off");
+     btn.setAttribute("aria-label", text);
+     btn.title = text;
+   }
+ }
+
  function syncCalmPlayUI() {
    const fishBtn = document.getElementById("dock-fish");
    if (fishBtn) {
@@ -5721,6 +5813,14 @@ function hexToRgb(hex) {
      fishBtn.setAttribute("aria-label", fishLeapEnabled ? "Fish Leap: on" : "Fish Leap: off");
      fishBtn.title = fishLeapEnabled ? "Fish Leap: on" : "Fish Leap: off";
    }
+   const owlBtn = document.getElementById("dock-owl");
+   if (owlBtn) {
+     owlBtn.setAttribute("aria-pressed", followOwl ? "true" : "false");
+     owlBtn.classList.toggle("active", !!followOwl);
+     owlBtn.setAttribute("aria-label", followOwl ? "Follow Owl: on" : "Follow Owl");
+     owlBtn.title = followOwl ? "Follow Owl: on" : "Follow Owl";
+   }
+   syncCalmPathButton();
    const showBtn = document.getElementById("dock-show");
    if (showBtn) showBtn.setAttribute("aria-expanded", document.body.classList.contains("dock-hidden") ? "false" : "true");
    const gb = document.getElementById("btn-grownups");
@@ -5729,6 +5829,162 @@ function hexToRgb(hex) {
      hero3D.fish.group.visible = !!fishLeapEnabled;
    }
    return true;
+ }
+
+ /* Offline Web Audio for the Calm playground: unlocked on the first gesture, mute-safe (never throws, never creates a context without a gesture). */
+ let calmAudioCtx = null;
+ let calmAudioPlays = [];
+
+ function unlockCalmAudio() {
+   if (calmAudioCtx) {
+     try { if (calmAudioCtx.state === "suspended") calmAudioCtx.resume(); } catch (err) {}
+     return calmAudioCtx;
+   }
+   try {
+     const Ctor = window.AudioContext || window.webkitAudioContext || null;
+     if (!Ctor) return null;
+     calmAudioCtx = new Ctor();
+     try { if (calmAudioCtx.state === "suspended") calmAudioCtx.resume(); } catch (err) {}
+   } catch (err) {
+     calmAudioCtx = null;
+   }
+   return calmAudioCtx;
+ }
+
+ function initCalmAudioUnlock() {
+   if (window.__calmAudioInit) return;
+   window.__calmAudioInit = true;
+   const onFirstGesture = function () { unlockCalmAudio(); };
+   try {
+     document.addEventListener("pointerdown", onFirstGesture, { capture: true, passive: true });
+     document.addEventListener("touchstart", onFirstGesture, { capture: true, passive: true });
+     document.addEventListener("keydown", onFirstGesture, { capture: true, passive: true });
+   } catch (err) {}
+   window.__calmAudio = {
+     plays: calmAudioPlays,
+     unlock: function () { return !!unlockCalmAudio(); },
+     getState: function () {
+       return {
+         unlocked: !!calmAudioCtx,
+         state: calmAudioCtx ? calmAudioCtx.state : "none",
+         plays: calmAudioPlays.slice(),
+         last: calmAudioPlays.length ? calmAudioPlays[calmAudioPlays.length - 1] : ""
+       };
+     }
+   };
+ }
+
+ function calmAudioReady() {
+   if (getAudience() !== "calm") return null;
+   const ctx = calmAudioCtx;
+   if (!ctx) return null;
+   try { if (ctx.state === "suspended") ctx.resume(); } catch (err) {}
+   return ctx;
+ }
+
+ function playCalmTone(kind) {
+   const ctx = calmAudioReady();
+   if (!ctx || !ctx.createOscillator || !ctx.createGain) return false;
+   try {
+     const t0 = ctx.currentTime + 0.01;
+     const master = ctx.createGain();
+     master.gain.value = 0.0001;
+     master.connect(ctx.destination);
+     function voice(type, f0, f1, tStart, dur, peak) {
+       const osc = ctx.createOscillator();
+       const gain = ctx.createGain();
+       osc.type = type;
+       osc.frequency.setValueAtTime(f0, tStart);
+       if (f1 && f1 !== f0) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), tStart + dur);
+       gain.gain.setValueAtTime(0.0001, tStart);
+       gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), tStart + Math.min(0.08, dur * 0.3));
+       gain.gain.exponentialRampToValueAtTime(0.0001, tStart + dur);
+       osc.connect(gain);
+       gain.connect(master);
+       osc.start(tStart);
+       osc.stop(tStart + dur + 0.03);
+     }
+     if (kind === "meow") {
+       master.gain.setValueAtTime(0.5, t0);
+       voice("triangle", 520, 780, t0, 0.18, 0.22);
+       voice("triangle", 780, 430, t0 + 0.16, 0.3, 0.2);
+       voice("sine", 1040, 760, t0 + 0.02, 0.2, 0.05);
+     } else if (kind === "chirp") {
+       master.gain.setValueAtTime(0.45, t0);
+       voice("sine", 1250, 1750, t0, 0.09, 0.18);
+       voice("sine", 1350, 1900, t0 + 0.13, 0.08, 0.16);
+       voice("sine", 1500, 1650, t0 + 0.24, 0.1, 0.13);
+     } else if (kind === "purr") {
+       master.gain.setValueAtTime(0.55, t0);
+       const osc = ctx.createOscillator();
+       const gain = ctx.createGain();
+       const lfo = ctx.createOscillator();
+       const lfoGain = ctx.createGain();
+       osc.type = "sawtooth";
+       osc.frequency.setValueAtTime(58, t0);
+       gain.gain.setValueAtTime(0.0001, t0);
+       gain.gain.exponentialRampToValueAtTime(0.16, t0 + 0.08);
+       gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.85);
+       lfo.type = "sine";
+       lfo.frequency.setValueAtTime(26, t0);
+       lfoGain.gain.setValueAtTime(0.11, t0);
+       lfo.connect(lfoGain);
+       lfoGain.connect(gain.gain);
+       osc.connect(gain);
+       gain.connect(master);
+       osc.start(t0);
+       osc.stop(t0 + 0.9);
+       lfo.start(t0);
+       lfo.stop(t0 + 0.9);
+     } else if (kind === "hoot") {
+       master.gain.setValueAtTime(0.5, t0);
+       voice("sine", 390, 330, t0, 0.28, 0.2);
+       voice("sine", 372, 300, t0 + 0.34, 0.34, 0.17);
+     }
+     calmAudioPlays.push(kind);
+     if (calmAudioPlays.length > 40) calmAudioPlays.shift();
+     return true;
+   } catch (err) {
+     return false;
+   }
+ }
+
+ function playCatSound(kind) {
+   return playCalmTone(kind || "meow");
+ }
+
+ function cycleCalmPath(force) {
+   let next = (calmPathIndex + 1) % CALM_PATH_MODES.length;
+   if (typeof force === "string") {
+     const idx = CALM_PATH_MODES.indexOf(force);
+     if (idx >= 0) next = idx;
+   } else if (typeof force === "number") {
+     next = ((force % CALM_PATH_MODES.length) + CALM_PATH_MODES.length) % CALM_PATH_MODES.length;
+   }
+   calmPathIndex = next;
+   syncCalmPlayUI();
+   if (typeof hero3D !== "undefined" && hero3D) {
+     try { syncHouseExtras(hero3D); } catch (err) {}
+     try { if (getCalmPathMode() !== "off") startCatWalk(hero3D, 0.25); } catch (err) {}
+   }
+   refreshTutorBridge();
+   return getCalmPathMode();
+ }
+
+ function toggleFollowOwl(force) {
+   const next = typeof force === "boolean" ? force : !followOwl;
+   followOwl = next;
+   followOwlYieldUntil = 0;
+   followOwlOffset = null;
+   if (next && typeof hero3D !== "undefined" && hero3D) {
+     try {
+       if (!getOwlFollowTarget(hero3D)) loadBlueprint("owl", { initial: false });
+       else cueOwlSpin(hero3D);
+     } catch (err) {}
+   }
+   syncCalmPlayUI();
+   refreshTutorBridge();
+   return followOwl;
  }
 
  function refreshTutorBridge() {
@@ -5776,6 +6032,7 @@ function hexToRgb(hex) {
 
  function initCalmPlayUI() {
    if (document.body.classList.contains("dock-hidden")) document.body.classList.remove("dock-hidden");
+   try { initCalmAudioUnlock(); } catch (err) {}
    syncCalmPlayUI();
    function closeGrownups() {
      if (!document.body.classList.contains("grownups-open")) return;
@@ -5789,10 +6046,20 @@ function hexToRgb(hex) {
      if (t.closest("#btn-grownups")) return;
      closeGrownups();
    });
+   let lastAudience = getAudience();
    if (window.MutationObserver) {
      try {
        const mo = new MutationObserver(function () {
-         if (document.body.classList.contains("grownups-open") && document.body.getAttribute("data-audience") !== "calm") closeGrownups();
+         const aud = document.body.getAttribute("data-audience") || "";
+         if (aud !== lastAudience) {
+           lastAudience = aud;
+           /* QA: isolate pan/zoom per audience — every setAudience() change resets the Weaver view so Calm opens centered and unclipped. */
+           const resetBtn = document.getElementById("weaver-reset");
+           if (resetBtn) { try { resetBtn.click(); } catch (err) {} }
+           try { scheduleWeaverWires(); } catch (err) {}
+           if (aud !== "calm") { followOwl = false; followOwlYieldUntil = 0; followOwlOffset = null; }
+         }
+         if (document.body.classList.contains("grownups-open") && aud !== "calm") closeGrownups();
          syncCalmPlayUI();
        });
        mo.observe(document.body, { attributes: true, attributeFilter: ["data-audience"] });
@@ -5859,11 +6126,14 @@ function hexToRgb(hex) {
      activeCard: activeCard ? activeCard.id : null,
      activeCheck: tutorState.activeCheck,
      challenge: activeCh ? { id: activeCh.id, label: activeCh.label, goal: activeCh.goal, cleared: proof.status === "verified" } : null,
-     kiosk: !!kioskMode,
-     fishLeap: !!fishLeapEnabled,
-     dockHidden: document.body.classList.contains("dock-hidden"),
-     updatedAt: new Date().toISOString()
-   };
+    kiosk: !!kioskMode,
+    fishLeap: !!fishLeapEnabled,
+    dockHidden: document.body.classList.contains("dock-hidden"),
+    followOwl: !!followOwl,
+    pathMode: getCalmPathMode(),
+    pathOn: getCalmPathMode() !== "off",
+    updatedAt: new Date().toISOString()
+  };
    const existing = Object.keys(bridge);
    for (let i = 0; i < existing.length; i++) {
      if (!Object.prototype.hasOwnProperty.call(next, existing[i])) {
@@ -6010,7 +6280,63 @@ function hexToRgb(hex) {
    window.addEventListener("orientationchange", function () { setTimeout(positionTutorPanel, 120); });
  }
 
+ /* QA: scrub technical vocabulary ("gate", "receipt", "input drift", "proof", hashes…) from Calm guide copy. */
+ function calmTierCopy(text) {
+   let s = String(text == null ? "" : text);
+   if (!s) return s;
+   s = s.replace(/Receipt stamped\s*—\s*[0-9A-F]{8}\.\s*/g, "Scene finished! ");
+   s = s.replace(/Proof locked\s*—\s*hash\s*[0-9A-F]{8}\.\s*/g, "All locked in! ");
+   s = s.replace(/Proof locked\s*—\s*receipt stamped\./g, "All locked in!");
+   s = s.replace(/Changed since stamp:\s*/g, "Something changed: ");
+   s = s.replace(/\s*Re-check and stamp the gate to lock a fresh receipt\./g, " Make a new picture to lock it in.");
+   s = s.replace(/Input drifted:\s*/g, "Something changed: ");
+   s = s.replace(/\s*Re-stamp to lock a fresh proof\./g, " Make a new picture to lock it in.");
+   s = s.replace(/All 4 checks pass\s*—\s*tap the gate node or Verify & Record to stamp the receipt\.?/g, "All four steps are done — tap the green button to finish.");
+   s = s.replace(/All clear\s*—\s*tap the gate or Verify & Record to stamp\.?/g, "All clear — tap the green button to finish.");
+   s = s.replace(/tap the gate node or Verify & Record to stamp the receipt/g, "tap the green button to finish");
+   s = s.replace(/tap the gate or Verify & Record to stamp/g, "tap the green button to finish");
+   s = s.replace(/Verify & Record/g, "the green button");
+   s = s.replace(/VERIFIED\s*·\s*[0-9A-F]{8}/g, "DONE");
+   s = s.replace(/RECEIPT STAMPED/g, "SCENE SAVED");
+   s = s.replace(/RECEIPT CHANGED/g, "SCENE CHANGED");
+   s = s.replace(/4\s*\/\s*4\s*READY/g, "ALL SET");
+   s = s.replace(/CHECK\s*(\d+)\s*·\s*DONE/g, "STEP $1 · DONE");
+   s = s.replace(/CHECK\s*(\d+)\s*·\s*FOCUS/g, "STEP $1 · NEXT");
+   s = s.replace(/CHECK\s*(\d+)\s*NEEDED/g, "STEP $1 · NEXT");
+   s = s.replace(/OFFLINE\s*·\s*HOLOTUTOR/g, "GUIDE");
+   s = s.replace(/\bCheck\s+(\d+)\b/g, "Step $1");
+   s = s.replace(/\bchecks?\b/gi, function (m) { return m.charAt(0) === "C" ? "Steps" : "steps"; });
+   s = s.replace(/\bProof\b/g, "Picture");
+   s = s.replace(/\bproof\b/gi, "picture");
+   s = s.replace(/\bReceipt\b/g, "Picture");
+   s = s.replace(/\breceipt\b/gi, "picture");
+   s = s.replace(/\bGate\b/g, "Green button");
+   s = s.replace(/\bgate\b/gi, "green button");
+   s = s.replace(/\bnodes?\b/gi, "button");
+   s = s.replace(/\bInput drifted\b/gi, "Something changed");
+   s = s.replace(/\bdrift(?:ed|s)?\b/gi, "change");
+   s = s.replace(/\bhash(?:es)?\b/gi, "code");
+   s = s.replace(/\bstamp(?:ed|ing)?\b/gi, "finish");
+   s = s.replace(/\btutor\b/gi, "guide");
+   s = s.replace(/\bFNV-1a\b/g, "");
+   s = s.replace(/\b[0-9A-F]{8}\b/g, "");
+   s = s.replace(/\s{2,}/g, " ");
+   s = s.replace(/\s+([.,!?])/g, "$1");
+   return s.trim();
+ }
+
  function computeTutorCaption(mod) {
+   const cap = computeTutorCaptionRaw(mod);
+   if (!cap) return cap;
+   if (getAudience() === "calm") {
+     cap.text = calmTierCopy(cap.text);
+     cap.coach = calmTierCopy(cap.coach);
+     cap.badge = calmTierCopy(cap.badge);
+   }
+   return cap;
+ }
+
+ function computeTutorCaptionRaw(mod) {
    const cfg = DATA[state.mode] || {};
    const labels = getActiveCheckLabels(cfg);
    const passed = state.checks.filter(Boolean).length;
@@ -6487,13 +6813,14 @@ function hexToRgb(hex) {
        copyStatusTimer = null;
      }
    }
-   try { renderTutor(); } catch (err) {}
-   try { syncBuildUI(); } catch (err) {}
-   try { syncHero3D(); } catch (err) {}
-   renderWeaverWires();
- }
+  try { renderTutor(); } catch (err) {}
+  try { syncBuildUI(); } catch (err) {}
+  try { syncHero3D(); } catch (err) {}
+  try { syncProContractShift(); } catch (err) {}
+  renderWeaverWires();
+}
 
- /* Slice 8: Three.js 3D build lot, solar study, materialize mode and blueprint sharing */
+/* Slice 8: Three.js 3D build lot, solar study, materialize mode and blueprint sharing */
  const ARCH_3D_CHECKS = [
    "1. South-Facing Glazing Exposure",
    "2. Overhang Solar Shading",
@@ -6904,15 +7231,81 @@ function hexToRgb(hex) {
        simCard.setAttribute("data-default-y", String(simPos.y));
      }
    }
-   if (hero3D && hero3D.resize) {
-     requestAnimationFrame(function () {
-       try { hero3D.resize(); } catch (err) {}
-       scheduleWeaverWires();
-     });
-   }
- }
+  if (hero3D && hero3D.resize) {
+    requestAnimationFrame(function () {
+      try { hero3D.resize(); } catch (err) {}
+      scheduleWeaverWires();
+    });
+  }
+}
 
- function renderMaterialSwatches() {
+/* QA framing fix: in Pro the Contract Inspector extends the simulation card downward; push Materialize/Export clear of it. */
+let proContractResizeBound = false;
+function syncProContractShift() {
+  const root = document.documentElement;
+  if (!root) return 0;
+  if (getAudience() !== "pro") {
+    if (root.style.getPropertyValue("--pro-contract-shift")) root.style.removeProperty("--pro-contract-shift");
+    if (root.style.getPropertyValue("--pro-canvas-grow")) root.style.removeProperty("--pro-canvas-grow");
+    return 0;
+  }
+  const stage = document.getElementById("weaver-surface");
+  const panel = document.getElementById("contract-panel");
+  const sim = document.getElementById("card-simulation");
+  const mat = document.getElementById("card-materialize");
+  const exp = document.getElementById("card-export");
+  if (!stage || !panel || !sim || !mat || !exp) {
+    root.style.removeProperty("--pro-contract-shift");
+    root.style.removeProperty("--pro-canvas-grow");
+    return 0;
+  }
+  const panelRect = panel.getBoundingClientRect();
+  const simRect = sim.getBoundingClientRect();
+  if (panelRect.height < 2 || simRect.height < 2) {
+    root.style.removeProperty("--pro-contract-shift");
+    root.style.removeProperty("--pro-canvas-grow");
+    return 0;
+  }
+  const stageRect = stage.getBoundingClientRect();
+  const scale = stage.offsetWidth ? (stageRect.width / stage.offsetWidth) || 1 : 1;
+  const toLocal = function (px) { return (px - stageRect.top) / scale; };
+  const contractBottom = toLocal(panelRect.bottom);
+  const simBottom = toLocal(simRect.bottom);
+  const cards = [mat, exp];
+  let need = 0;
+  for (let i = 0; i < cards.length; i++) {
+    const baseTop = parseFloat(getComputedStyle(cards[i]).getPropertyValue("--card-y")) || cards[i].offsetTop || 0;
+    need = Math.max(need, contractBottom + 10 - baseTop, simBottom + 8 - baseTop);
+  }
+  const shift = Math.max(0, Math.ceil(need));
+  if (shift > 0) root.style.setProperty("--pro-contract-shift", shift + "px");
+  else root.style.removeProperty("--pro-contract-shift");
+  // Grow the clipped canvas frame (base min-height 960px) when the shifted cards would run past its bottom edge.
+  const canvas = document.getElementById("weaver-canvas");
+  if (canvas && shift > 0) {
+    const padTop = parseFloat(getComputedStyle(canvas).paddingTop) || 0;
+    let maxBottom = 0;
+    for (let j = 0; j < cards.length; j++) {
+      let baseTop = parseFloat(getComputedStyle(cards[j]).getPropertyValue("--card-y"));
+      if (!isFinite(baseTop)) baseTop = Math.max(0, (cards[j].offsetTop || 0) - shift);
+      maxBottom = Math.max(maxBottom, baseTop + (cards[j].offsetHeight || 0) + shift);
+    }
+    const grow = Math.max(0, Math.ceil(maxBottom + 14 - (960 - padTop)));
+    if (grow > 0) root.style.setProperty("--pro-canvas-grow", grow + "px");
+    else root.style.removeProperty("--pro-canvas-grow");
+  } else {
+    root.style.removeProperty("--pro-canvas-grow");
+  }
+  return shift;
+}
+if (!proContractResizeBound) {
+  proContractResizeBound = true;
+  try {
+    window.addEventListener("resize", function () { try { syncProContractShift(); } catch (err) {} });
+  } catch (err) {}
+}
+
+function renderMaterialSwatches() {
    const host = document.getElementById("material-swatches");
    if (!host) return;
    if (!host.children.length) {
@@ -7013,6 +7406,15 @@ function hexToRgb(hex) {
    if (state.mode === "arch" && !activePreset) refreshArchVerification({ render: false });
    syncBuildUI();
    if (hero3D) syncHero3D();
+   try {
+     if (id === "cat" && getAudience() === "calm") playCatSound("chirp");
+     if (id === "owl" && hero3D) cueOwlSpin(hero3D);
+     if (hero3D) {
+       if (id === "modern-home" && getCalmPathMode() !== "off") startCatWalk(hero3D, 0.45);
+       else if (id !== "modern-home") resetCatWalk(hero3D);
+       syncHouseExtras(hero3D);
+     }
+   } catch (err) {}
    if (!opts.noRender) {
      render();
      scheduleWeaverWires();
@@ -9683,33 +10085,57 @@ function createArchitecturalHome(THREE, variant) {
        anim.root.scale.set(1 + 0.045 * env, 1 + Math.sin(time * 1.5) * 0.008 - 0.07 * env, 1 + 0.045 * env);
      }
    } else if (anim.type === "owl") {
-     if (reactP >= 0) {
-       const env = Math.sin(Math.PI * Math.min(1, reactP));
-       anim.head.rotation.y = anim.baseY + 0.95 * Math.sin(reactP * Math.PI * 2) * env;
-       anim.head.rotation.x = Math.sin(time * 0.4 + 1.1) * 0.05 + 0.07 * env;
-       if (anim.eyes) {
-         const pulse = function (c) { return Math.exp(-Math.pow((reactP - c) / 0.045, 2)); };
-         const blink = Math.min(1, pulse(0.18) + pulse(0.52) + pulse(0.86));
-         for (let e = 0; e < anim.eyes.length; e++) {
-           const eye = anim.eyes[e];
-           eye.mesh.scale.y = eye.baseY * (1 - 0.92 * blink);
-         }
-       }
-     } else {
-       anim.head.rotation.y = anim.baseY + Math.sin(time * 0.55) * 0.42 + Math.sin(time * 0.21) * 0.16;
-       anim.head.rotation.x = Math.sin(time * 0.4 + 1.1) * 0.05;
-       if (anim.eyes) {
-         for (let e = 0; e < anim.eyes.length; e++) {
-           const eye = anim.eyes[e];
-           eye.mesh.scale.y = eye.baseY;
-         }
-       }
-     }
-     if (anim.owl) anim.owl.scale.setScalar(anim.baseScale * (1 + Math.sin(time * 1.5) * 0.012));
+     animateOwlRig(anim, time, step);
    }
  }
 
- function blocksMatchBlueprint(bp) {
+ /* Shared owl rig: idle look-around, blink, reaction and a full 360° head spin (tap or cue). */
+ function animateOwlRig(anim, time, step) {
+   if (!anim || anim.type !== "owl" || !anim.head) return;
+   const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+   let reactP = -1;
+   if (anim.react) {
+     anim.react.t += step;
+     reactP = Math.min(1, anim.react.t / anim.react.dur);
+     if (reactP >= 1) { anim.react = null; reactP = -1; }
+   }
+   if (reactP >= 0) {
+     const env = Math.sin(Math.PI * Math.min(1, reactP));
+     anim.head.rotation.y = anim.baseY + 0.95 * Math.sin(reactP * Math.PI * 2) * env;
+     anim.head.rotation.x = Math.sin(time * 0.4 + 1.1) * 0.05 + 0.07 * env;
+     if (anim.eyes) {
+       const pulse = function (c) { return Math.exp(-Math.pow((reactP - c) / 0.045, 2)); };
+       const blink = Math.min(1, pulse(0.18) + pulse(0.52) + pulse(0.86));
+       for (let e = 0; e < anim.eyes.length; e++) {
+         const eye = anim.eyes[e];
+         eye.mesh.scale.y = eye.baseY * (1 - 0.92 * blink);
+       }
+     }
+   } else {
+     anim.head.rotation.y = anim.baseY + Math.sin(time * 0.55) * 0.42 + Math.sin(time * 0.21) * 0.16;
+     anim.head.rotation.x = Math.sin(time * 0.4 + 1.1) * 0.05;
+     if (anim.eyes) {
+       for (let e = 0; e < anim.eyes.length; e++) {
+         const eye = anim.eyes[e];
+         eye.mesh.scale.y = eye.baseY;
+       }
+     }
+   }
+   if (anim.spin) {
+     const elapsed = (now - anim.spin.start) / 1000;
+     const q = Math.max(0, Math.min(1, elapsed / anim.spin.dur));
+     const e2 = q * q * (3 - 2 * q);
+     anim.head.rotation.y = anim.baseY + Math.PI * 2 * e2;
+     anim.head.rotation.x = Math.sin(time * 0.4 + 1.1) * 0.05;
+     if (q >= 1) {
+       anim.head.rotation.y = anim.baseY;
+       anim.spin = null;
+     }
+   }
+   if (anim.owl) anim.owl.scale.setScalar(anim.baseScale * (1 + Math.sin(time * 1.5) * 0.012));
+ }
+
+function blocksMatchBlueprint(bp) {
    if (!bp || !bp.blocks) return false;
    if (bp.blocks.length !== buildState.blocks.size) return false;
    for (let i = 0; i < bp.blocks.length; i++) {
@@ -11045,7 +11471,453 @@ function createArchitecturalHome(THREE, variant) {
    if (!anim) return false;
    const dur = anim.type === "butterfly" ? 6.0 : anim.type === "cat" ? 3.0 : 3.4;
    anim.react = { t: 0, dur: dur };
+   if (anim.type === "owl") {
+     /* Calm/Lifelike: full 360° head spin on tap (with a soft hoot in Calm). */
+     cueOwlSpin(h, anim);
+   } else if (anim.type === "cat") {
+     if (getAudience() === "calm") {
+       playCatSound("meow");
+       setTimeout(function () { try { playCatSound("purr"); } catch (err) {} }, 520);
+     }
+   } else if (anim.type === "butterfly") {
+     if (getAudience() === "calm") playCatSound("chirp");
+   }
    return true;
+ }
+
+ function cueOwlSpin(h, anim) {
+   let target = anim || null;
+   if (!target && h) {
+     const oa = h.organicGroup && h.organicGroup.userData ? h.organicGroup.userData.anim : null;
+     if (oa && oa.type === "owl") target = oa;
+     else if (h.houseExtras && h.houseExtras.owlAnim) target = h.houseExtras.owlAnim;
+   }
+   if (!target || target.type !== "owl") return false;
+   const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+   target.spin = { start: now, dur: 1.5 };
+   if (getAudience() === "calm") playCalmTone("hoot");
+   return true;
+ }
+
+ /* ===== Calm / Lifelike: path from the dock to the house door, cat walk-in, perched house owl and Follow Owl camera ===== */
+ const HOUSE_PATH_PROFILE = [
+   { z0: 2.30, z1: 3.45, y: 0.252 },
+   { z0: 3.45, z1: 3.90, y: 0.252 },
+   { z0: 3.90, z1: 4.34, y: 0.132 },
+   { z0: 4.34, z1: 4.86, y: 0.022 },
+   { z0: 4.86, z1: 5.52, y: -0.008 },
+   { z0: 5.52, z1: 5.92, y: -0.188 },
+   { z0: 5.92, z1: 6.26, y: -0.318 }
+ ];
+ const HOUSE_PATH_X = -0.15;
+ const HOUSE_DOCK_Z = 6.15;
+ const HOUSE_DOOR_Z = 2.42;
+
+ function housePathHeightAt(z) {
+   for (let i = 0; i < HOUSE_PATH_PROFILE.length; i++) {
+     const seg = HOUSE_PATH_PROFILE[i];
+     if (z <= seg.z1 || i === HOUSE_PATH_PROFILE.length - 1) return seg.y;
+   }
+   return -0.318;
+ }
+
+ function buildHouseDock(THREE, cedarSet) {
+   const g = new THREE.Group();
+   g.name = "CalmDock";
+   const mats = [];
+   let matA = null;
+   let matB = null;
+   if (cedarSet && cedarSet.map) {
+     cedarSet.map.wrapS = THREE.RepeatWrapping;
+     cedarSet.map.wrapT = THREE.RepeatWrapping;
+     cedarSet.map.repeat.set(1.5, 1);
+     matA = new THREE.MeshStandardMaterial({ map: cedarSet.map, color: 0xE9C59C, roughness: 0.84, metalness: 0 });
+     matB = new THREE.MeshStandardMaterial({ map: cedarSet.map, color: 0xC99B6B, roughness: 0.88, metalness: 0 });
+   } else {
+     matA = new THREE.MeshStandardMaterial({ color: 0xC99B6B, roughness: 0.86, metalness: 0 });
+     matB = new THREE.MeshStandardMaterial({ color: 0xA87C50, roughness: 0.9, metalness: 0 });
+   }
+   mats.push(matA, matB);
+   const deckTop = -0.33;
+   const deckLen = 1.2;
+   const deckW = 1.9;
+   const planks = 6;
+   for (let i = 0; i < planks; i++) {
+     const pw = deckLen / planks;
+     const plank = new THREE.Mesh(new THREE.BoxGeometry(deckW, 0.05, pw - 0.02), i % 2 ? matB : matA);
+     plank.position.set(HOUSE_PATH_X, deckTop - 0.025, 6.24 + pw * (i + 0.5));
+     plank.castShadow = true;
+     plank.receiveShadow = true;
+     g.add(plank);
+   }
+   const postMat = new THREE.MeshStandardMaterial({ color: 0x6B4A32, roughness: 0.92, metalness: 0 });
+   mats.push(postMat);
+   const postGeo = new THREE.CylinderGeometry(0.075, 0.085, 1.0, 10);
+   const postPos = [[-0.95, 6.34], [0.65, 6.34], [-0.95, 7.34], [0.65, 7.34]];
+   for (let p = 0; p < postPos.length; p++) {
+     const post = new THREE.Mesh(postGeo, postMat);
+     post.position.set(postPos[p][0], deckTop - 0.5, postPos[p][1]);
+     post.castShadow = true;
+     g.add(post);
+   }
+   g.userData.materials = mats;
+   return g;
+ }
+
+ function buildHousePathMeshes(THREE, mode, cedarSet, grassSet) {
+   const group = new THREE.Group();
+   group.name = "CalmPath-" + mode;
+   const mats = [];
+   const halfW = 0.72;
+   if (mode === "wood") {
+     let matA = null;
+     let matB = null;
+     if (cedarSet && cedarSet.map) {
+       cedarSet.map.wrapS = THREE.RepeatWrapping;
+       cedarSet.map.wrapT = THREE.RepeatWrapping;
+       cedarSet.map.repeat.set(1.5, 1);
+       matA = new THREE.MeshStandardMaterial({ map: cedarSet.map, color: 0xE4BC8E, roughness: 0.84, metalness: 0 });
+       matB = new THREE.MeshStandardMaterial({ map: cedarSet.map, color: 0xC4935F, roughness: 0.88, metalness: 0 });
+     } else {
+       matA = new THREE.MeshStandardMaterial({ color: 0xD9AE7E, roughness: 0.86, metalness: 0 });
+       matB = new THREE.MeshStandardMaterial({ color: 0xB98856, roughness: 0.9, metalness: 0 });
+     }
+     mats.push(matA, matB);
+     for (let t = 0; t < HOUSE_PATH_PROFILE.length; t++) {
+       const seg = HOUSE_PATH_PROFILE[t];
+       const len = seg.z1 - seg.z0;
+       const n = Math.max(1, Math.round(len / 0.23));
+       const pw = len / n;
+       for (let i = 0; i < n; i++) {
+         const plank = new THREE.Mesh(new THREE.BoxGeometry(halfW * 2, 0.045, pw - 0.022), (i + t) % 2 ? matB : matA);
+         plank.position.set(HOUSE_PATH_X + ((i % 3) - 1) * 0.018, seg.y + 0.026, seg.z0 + pw * (i + 0.5));
+         plank.castShadow = true;
+         plank.receiveShadow = true;
+         group.add(plank);
+       }
+     }
+   } else {
+     let mossMat = null;
+     if (grassSet && grassSet.map) {
+       grassSet.map.wrapS = THREE.RepeatWrapping;
+       grassSet.map.wrapT = THREE.RepeatWrapping;
+       grassSet.map.repeat.set(2, 2);
+       mossMat = new THREE.MeshStandardMaterial({ map: grassSet.map, color: 0xA6CC72, roughness: 0.95, metalness: 0 });
+     } else {
+       mossMat = new THREE.MeshStandardMaterial({ color: 0x7FA958, roughness: 0.95, metalness: 0 });
+     }
+     const stoneMat = new THREE.MeshStandardMaterial({ color: 0xDCD3C0, roughness: 0.82, metalness: 0 });
+     const flowerA = new THREE.MeshStandardMaterial({ color: 0xF6C6D8, roughness: 0.7, metalness: 0 });
+     const flowerB = new THREE.MeshStandardMaterial({ color: 0xF7DE8A, roughness: 0.7, metalness: 0 });
+     mats.push(mossMat, stoneMat, flowerA, flowerB);
+     for (let t = 0; t < HOUSE_PATH_PROFILE.length; t++) {
+       const seg = HOUSE_PATH_PROFILE[t];
+       const len = seg.z1 - seg.z0;
+       const strip = new THREE.Mesh(new THREE.BoxGeometry(halfW * 2, 0.035, len + 0.012), mossMat);
+       strip.position.set(HOUSE_PATH_X, seg.y + 0.018, (seg.z0 + seg.z1) / 2);
+       strip.receiveShadow = true;
+       group.add(strip);
+       const stones = Math.max(1, Math.round(len / 0.62));
+       for (let i = 0; i < stones; i++) {
+         const sz = seg.z0 + (i + 0.5) * (len / stones);
+         const stone = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.05, 16), stoneMat);
+         stone.position.set(HOUSE_PATH_X + Math.sin((sz + t) * 2.1) * 0.26, seg.y + 0.05, sz);
+         stone.rotation.y = (i * 0.7) % 1;
+         stone.castShadow = true;
+         stone.receiveShadow = true;
+         group.add(stone);
+         if (i % 2 === 0) {
+           const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), i % 4 === 0 ? flowerA : flowerB);
+           bloom.position.set(HOUSE_PATH_X + (i % 2 ? -1 : 1) * (0.5 + (i % 3) * 0.04), seg.y + 0.085, sz + 0.1);
+           bloom.castShadow = false;
+           group.add(bloom);
+         }
+       }
+     }
+   }
+   group.userData.materials = mats;
+   return group;
+ }
+
+ function buildHouseOwlPerch(THREE) {
+   const g = new THREE.Group();
+   g.name = "HouseOwlPerch";
+   const barkMat = new THREE.MeshStandardMaterial({ color: 0x6B4A32, roughness: 0.92, metalness: 0 });
+   const leafMat = new THREE.MeshStandardMaterial({ color: 0x567247, roughness: 0.92, metalness: 0 });
+   /* A sturdy branch growing out of the front-left corner of the house, with twigs and leaves. */
+   const branchPts = [[-2.9, 2.2, 2.16], [-3.2, 2.18, 2.34], [-3.5, 2.22, 2.5], [-3.78, 2.3, 2.62]];
+   const curve = new THREE.CatmullRomCurve3(branchPts.map(function (p) { return new THREE.Vector3(p[0], p[1], p[2]); }));
+   const branch = new THREE.Mesh(makeTaperedTubeGeometry(THREE, curve, 20, 0.105, 0.04, 8), barkMat);
+   branch.castShadow = true;
+   branch.receiveShadow = true;
+   g.add(branch);
+   const twigA = new THREE.Mesh(makeTaperedTubeGeometry(THREE, new THREE.CatmullRomCurve3([
+     new THREE.Vector3(-3.42, 2.22, 2.46), new THREE.Vector3(-3.56, 2.46, 2.42), new THREE.Vector3(-3.62, 2.68, 2.36)
+   ]), 12, 0.045, 0.014, 6), barkMat);
+   twigA.castShadow = true;
+   g.add(twigA);
+   const twigB = new THREE.Mesh(makeTaperedTubeGeometry(THREE, new THREE.CatmullRomCurve3([
+     new THREE.Vector3(-3.7, 2.28, 2.58), new THREE.Vector3(-3.92, 2.46, 2.66), new THREE.Vector3(-4.04, 2.62, 2.72)
+   ]), 12, 0.04, 0.012, 6), barkMat);
+   twigB.castShadow = true;
+   g.add(twigB);
+   const leafGeo = new THREE.SphereGeometry(0.2, 12, 9);
+   const leafPos = [[-3.64, 2.74, 2.34, 1.2, 0.4, 0.8], [-4.06, 2.66, 2.74, 1.1, 0.38, 0.75], [-3.28, 2.3, 2.36, 1.0, 0.34, 0.7]];
+   for (let l = 0; l < leafPos.length; l++) {
+     const leaf = new THREE.Mesh(leafGeo, leafMat);
+     leaf.position.set(leafPos[l][0], leafPos[l][1], leafPos[l][2]);
+     leaf.scale.set(leafPos[l][3], leafPos[l][4], leafPos[l][5]);
+     leaf.castShadow = true;
+     g.add(leaf);
+   }
+   /* The sculpted great horned owl perched on the front branch (its own branch joins the house branch). */
+   const owl = createSculptedOrganicGroup(THREE, "owl", "fur");
+   owl.scale.setScalar(0.4);
+   owl.position.set(-3.5, 2.06, 2.56);
+   owl.rotation.y = 0.85;
+   g.add(owl);
+   g.userData.owl = owl;
+   g.userData.owlAnim = owl.userData.anim || null;
+   g.userData.materials = [barkMat, leafMat];
+   return g;
+ }
+
+ function ensureHouseExtras(h) {
+   if (!h) return null;
+   if (h.houseExtras) return h.houseExtras;
+   try {
+     const THREE = h.THREE;
+     const cedarSet = createArchCanvasTexture(THREE, "cedar");
+     const grassSet = createArchCanvasTexture(THREE, "grass");
+     const group = new THREE.Group();
+     group.name = "CalmHouseExtras";
+     const dock = buildHouseDock(THREE, cedarSet);
+     const pathGrass = buildHousePathMeshes(THREE, "grass", cedarSet, grassSet);
+     const pathWood = buildHousePathMeshes(THREE, "wood", cedarSet, grassSet);
+     const perch = buildHouseOwlPerch(THREE);
+     const owl = perch.userData.owl;
+     const owlAnim = perch.userData.owlAnim;
+     const cat = createSculptedOrganicGroup(THREE, "cat", "fur");
+     cat.scale.setScalar(0.4);
+     cat.rotation.y = Math.PI;
+     cat.position.set(HOUSE_PATH_X, housePathHeightAt(HOUSE_DOCK_Z) + 0.02, HOUSE_DOCK_Z);
+     cat.visible = false;
+     const catMats = cat.userData.materials || [];
+     for (let i = 0; i < catMats.length; i++) {
+       catMats[i].transparent = true;
+       if (catMats[i].userData.baseOpacity === undefined) catMats[i].userData.baseOpacity = catMats[i].opacity;
+     }
+     group.add(dock, pathGrass, pathWood, perch, cat);
+     group.visible = false;
+     h.lotGroup.add(group);
+     h.houseExtras = {
+       group: group,
+       dock: dock,
+       pathGrass: pathGrass,
+       pathWood: pathWood,
+       perch: perch,
+       owlGroup: owl,
+       owlAnim: owlAnim,
+       catGroup: cat,
+       catAnim: cat.userData.anim || null,
+       catMats: catMats,
+       catWalk: { state: "idle", start: 0, delay: 0, dur: 5.0, enterDur: 0.9, entered: false, z: HOUSE_DOCK_Z }
+     };
+     return h.houseExtras;
+   } catch (err) {
+     return null;
+   }
+ }
+
+ function houseExtrasWanted(h) {
+   if (!h) return false;
+   if (getAudience() !== "calm") return false;
+   if (!buildState.materialize) return false;
+   if (buildState.blueprintId !== "modern-home") return false;
+   if (!h.archGroup || !h.archGroup.children.length) return false;
+   return true;
+ }
+
+ function setCatFade(extras, k) {
+   const mats = extras && extras.catMats ? extras.catMats : [];
+   const f = Math.max(0, Math.min(1, k));
+   for (let i = 0; i < mats.length; i++) {
+     const base = mats[i].userData && mats[i].userData.baseOpacity !== undefined ? mats[i].userData.baseOpacity : 1;
+     mats[i].opacity = base * f;
+     mats[i].transparent = true;
+   }
+ }
+
+ function resetCatWalk(h) {
+   const extras = h && h.houseExtras ? h.houseExtras : null;
+   if (!extras) return;
+   const walk = extras.catWalk;
+   walk.state = "idle";
+   walk.entered = false;
+   walk.z = HOUSE_DOCK_Z;
+   walk.start = 0;
+   walk.delay = 0;
+   extras.catGroup.visible = false;
+   extras.catGroup.scale.setScalar(0.4);
+   extras.catGroup.position.set(HOUSE_PATH_X, housePathHeightAt(HOUSE_DOCK_Z) + 0.02, HOUSE_DOCK_Z);
+   extras.catGroup.rotation.y = Math.PI;
+   extras.catGroup.rotation.z = 0;
+   setCatFade(extras, 1);
+ }
+
+ function startCatWalk(h, delay) {
+   const extras = ensureHouseExtras(h);
+   if (!extras) return false;
+   if (!houseExtrasWanted(h) || getCalmPathMode() === "off") { resetCatWalk(h); return false; }
+   const walk = extras.catWalk;
+   const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+   const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+   walk.state = "walking";
+   walk.entered = false;
+   walk.z = HOUSE_DOCK_Z;
+   walk.start = now;
+   walk.delay = Math.max(0, Number(delay) || 0) * 1000;
+   walk.dur = reduce ? 1.2 : 5.0;
+   walk.enterDur = reduce ? 0.35 : 0.9;
+   extras.catGroup.visible = true;
+   extras.catGroup.scale.setScalar(0.4);
+   extras.catGroup.position.set(HOUSE_PATH_X, housePathHeightAt(HOUSE_DOCK_Z) + 0.02, HOUSE_DOCK_Z);
+   extras.catGroup.rotation.y = Math.PI;
+   extras.catGroup.rotation.z = 0;
+   setCatFade(extras, 1);
+   if (getAudience() === "calm") {
+     setTimeout(function () { try { if (walk.state === "walking") playCatSound("chirp"); } catch (err) {} }, 120);
+   }
+   return true;
+ }
+
+ function syncHouseExtras(h) {
+   const extras = ensureHouseExtras(h);
+   if (!extras) return null;
+   const wanted = houseExtrasWanted(h);
+   const mode = getCalmPathMode();
+   const pathOn = wanted && mode !== "off";
+   extras.group.visible = wanted;
+   extras.dock.visible = pathOn;
+   extras.pathGrass.visible = pathOn && mode === "grass";
+   extras.pathWood.visible = pathOn && mode === "wood";
+   extras.owlGroup.visible = wanted;
+   const walk = extras.catWalk;
+   extras.catGroup.visible = pathOn && (walk.state === "walking" || walk.state === "entering");
+   if ((!wanted || !pathOn) && walk.state !== "idle") resetCatWalk(h);
+   return extras;
+ }
+
+ function updateHouseExtras(h, realDt) {
+   const extras = h && h.houseExtras ? h.houseExtras : null;
+   if (!extras || !extras.group.visible) return;
+   if (extras.owlAnim) animateOwlRig(extras.owlAnim, h.animTime, realDt || 0.016);
+   const walk = extras.catWalk;
+   if (walk.state !== "walking" && walk.state !== "entering") return;
+   const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+   const t = (now - walk.start - walk.delay) / 1000;
+   if (t < 0) return;
+   const cat = extras.catGroup;
+   if (walk.state === "walking") {
+     const p = Math.min(1, t / Math.max(0.1, walk.dur));
+     const e = p * p * (3 - 2 * p);
+     const z = HOUSE_DOCK_Z + (HOUSE_DOOR_Z - HOUSE_DOCK_Z) * e;
+     const x = HOUSE_PATH_X + Math.sin((z - HOUSE_DOOR_Z) * 1.1) * 0.2 * (1 - e);
+     const y = housePathHeightAt(z) + 0.02 + Math.abs(Math.sin(t * 9)) * 0.035;
+     cat.position.set(x, y, z);
+     cat.rotation.y = Math.PI + Math.sin(t * 4.5) * 0.06;
+     cat.rotation.z = Math.sin(t * 9) * 0.035;
+     if (extras.catAnim && extras.catAnim.tail) {
+       extras.catAnim.tail.rotation.z = Math.sin(t * 6) * 0.3;
+       extras.catAnim.tail.rotation.x = Math.sin(t * 3 + 0.5) * 0.12;
+     }
+     walk.z = z;
+     if (p >= 1) {
+       walk.state = "entering";
+       walk.start = now;
+       walk.delay = 0;
+       if (getAudience() === "calm") { try { playCatSound("purr"); } catch (err) {} }
+     }
+   } else {
+     const p = Math.min(1, t / Math.max(0.1, walk.enterDur));
+     const z = HOUSE_DOOR_Z - 0.95 * p;
+     cat.position.set(HOUSE_PATH_X, housePathHeightAt(2.3) + 0.02, z);
+     cat.rotation.y = Math.PI;
+     cat.rotation.z = 0;
+     cat.scale.setScalar(0.4 * (1 - 0.4 * p));
+     setCatFade(extras, Math.max(0, 1 - p / 0.6));
+     walk.z = z;
+     if (p >= 1) {
+       walk.state = "inside";
+       walk.entered = true;
+       cat.visible = false;
+     }
+   }
+ }
+
+ function handleHouseExtrasTap(h, extras, obj) {
+   let child = obj;
+   while (child && child.parent && child.parent !== extras.group) child = child.parent;
+   if (child === extras.owlGroup) {
+     cueOwlSpin(h, extras.owlAnim);
+     return true;
+   }
+   if (child === extras.catGroup) {
+     if (getAudience() === "calm") playCatSound("meow");
+     return true;
+   }
+   /* Tapping the dock or the path calls the cat out for another walk home. */
+   const walk = extras.catWalk;
+   if (walk.state === "idle" || walk.state === "inside") {
+     startCatWalk(h, 0.15);
+     return true;
+   }
+   return false;
+ }
+
+ function getOwlFollowTarget(h) {
+   if (!h) return null;
+   const oa = h.organicGroup && h.organicGroup.userData ? h.organicGroup.userData.anim : null;
+   if (oa && oa.type === "owl" && oa.head && h.organicGroup.visible) return { anim: oa, node: oa.head };
+   if (h.houseExtras && h.houseExtras.group && h.houseExtras.group.visible && h.houseExtras.owlGroup && h.houseExtras.owlGroup.visible && h.houseExtras.owlAnim) {
+     return { anim: h.houseExtras.owlAnim, node: h.houseExtras.owlAnim.head };
+   }
+   return null;
+ }
+
+ function updateFollowOwl(h, realDt) {
+   if (!followOwl) return;
+   const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+   if (now < followOwlYieldUntil) return;
+   const target = getOwlFollowTarget(h);
+   if (!target || !target.node) return;
+   const THREE = h.THREE;
+   const headPos = new THREE.Vector3();
+   target.node.getWorldPosition(headPos);
+   headPos.y += 0.12;
+   if (h.cameraTween) h.cameraTween = null;
+   const cam = h.camera.position;
+   const ctrl = h.controls.target;
+   if (!followOwlOffset) {
+     const dx = cam.x - headPos.x;
+     const dy = cam.y - headPos.y;
+     const dz = cam.z - headPos.z;
+     const horiz = Math.hypot(dx, dz) || 1;
+     const dist = Math.max(3.4, Math.min(8.0, Math.hypot(dx, dy, dz)));
+     followOwlOffset = {
+       x: (dx / horiz) * dist * 0.74,
+       y: Math.max(0.9, Math.min(2.6, dy * 0.6 + 0.3)),
+       z: (dz / horiz) * dist * 0.74
+     };
+   }
+   const k = 1 - Math.exp(-Math.max(0.001, realDt) * 2.4);
+   ctrl.x += (headPos.x - ctrl.x) * k;
+   ctrl.y += (headPos.y - ctrl.y) * k;
+   ctrl.z += (headPos.z - ctrl.z) * k;
+   cam.x += (headPos.x + followOwlOffset.x - cam.x) * k;
+   cam.y += (headPos.y + followOwlOffset.y - cam.y) * k;
+   cam.z += (headPos.z + followOwlOffset.z - cam.z) * k;
+   if (h.controls && h.controls.update) { try { h.controls.update(); } catch (err) {} }
  }
 
  function toggleHomeLightAt(h, point) {
@@ -11089,6 +11961,8 @@ function createArchitecturalHome(THREE, variant) {
    const groups = [];
    if (h.organicGroup.children.length) groups.push(h.organicGroup);
    if (h.archGroup.children.length) groups.push(h.archGroup);
+   const extras = h.houseExtras && h.houseExtras.group && h.houseExtras.group.visible ? h.houseExtras : null;
+   if (extras) groups.push(extras.group);
    if (h.env && h.env.island) groups.push(h.env.island);
    if (waterMesh) groups.push(waterMesh);
    if (!groups.length) return false;
@@ -11103,13 +11977,16 @@ function createArchitecturalHome(THREE, variant) {
    }
    if (!first) return false;
    let node = first.object;
-   while (node && node !== h.organicGroup && node !== h.archGroup && node !== (h.env && h.env.island) && node !== waterMesh) {
+   while (node && node !== h.organicGroup && node !== h.archGroup && node !== (extras ? extras.group : null) && node !== (h.env && h.env.island) && node !== waterMesh) {
      node = node.parent;
    }
    if (!node) return false;
    if (node === waterMesh) {
      spawnWaterRipple(h, first.point);
      return true;
+   }
+   if (extras && node === extras.group) {
+     return handleHouseExtrasTap(h, extras, first.object);
    }
    if (node === h.organicGroup) {
      return triggerOrganicReaction(h);
@@ -11316,11 +12193,23 @@ function createArchitecturalHome(THREE, variant) {
      scheduleSkyEnvironment(h, 150);
    }
    applyMaterializeVisuals(h.matProgress);
+   try { syncHouseExtras(h); } catch (err) {}
  }
 
- function bindHeroCanvasInteraction(h) {
-   const canvas = h.canvas;
-   function eventToPointer(e) {
+function bindHeroCanvasInteraction(h) {
+  const canvas = h.canvas;
+  function yieldFollowOwl() {
+    if (!followOwl) return;
+    const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+    followOwlYieldUntil = now + 3500;
+    followOwlOffset = null;
+  }
+  try {
+    canvas.addEventListener("pointerdown", yieldFollowOwl, { passive: true });
+    canvas.addEventListener("wheel", yieldFollowOwl, { passive: true });
+    canvas.addEventListener("touchstart", yieldFollowOwl, { passive: true });
+  } catch (err) {}
+  function eventToPointer(e) {
      const rect = canvas.getBoundingClientRect();
      h.pointer.x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
      h.pointer.y = -((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
@@ -11562,7 +12451,8 @@ function createArchitecturalHome(THREE, variant) {
    function frame(now) {
      if (!hero3D) return;
      h.frameId = requestAnimationFrame(frame);
-     const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+     const rawDt = Math.max(0.001, (now - last) / 1000);
+     const dt = Math.min(0.05, rawDt);
      last = now;
      const target = buildState.materialize ? 1 : 0;
      h.matTarget = target;
@@ -11608,6 +12498,8 @@ function createArchitecturalHome(THREE, variant) {
      updateWaterRipples(h, dt);
      updateHeroFish(h, dt, reduceMotion);
      animateSculptedOrganic(h, h.animTime, dt);
+     try { updateHouseExtras(h, Math.min(0.5, rawDt)); } catch (err) {}
+     try { updateFollowOwl(h, Math.min(0.5, rawDt)); } catch (err) {}
      updateTutorStage(h, h.animTime, dt);
 
      if (h.cameraTween) {
@@ -11708,22 +12600,77 @@ function createArchitecturalHome(THREE, variant) {
    }
  }
 
+ function dataUrlToPngBlob(dataUrl) {
+   try {
+     const str = String(dataUrl || "");
+     const comma = str.indexOf(",");
+     if (comma < 0) return null;
+     const meta = str.slice(0, comma);
+     const mime = (meta.match(/data:([^;]+);/) || [])[1] || "image/png";
+     const bin = atob(str.slice(comma + 1));
+     const len = bin.length;
+     const bytes = new Uint8Array(len);
+     for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+     return new Blob([bytes], { type: mime });
+   } catch (err) {
+     return null;
+   }
+ }
+
+ function triggerPngDownload(dataUrl, filename) {
+   const a = document.createElement("a");
+   let blobUrl = "";
+   const blob = dataUrlToPngBlob(dataUrl);
+   if (blob && window.URL && window.URL.createObjectURL) {
+     try { blobUrl = window.URL.createObjectURL(blob); } catch (err) { blobUrl = ""; }
+   }
+   a.href = blobUrl || dataUrl;
+   a.download = filename;
+   a.rel = "noopener";
+   a.style.display = "none";
+   document.body.appendChild(a);
+   try { a.click(); } catch (err) {}
+   setTimeout(function () {
+     try { a.remove(); } catch (err) {}
+     if (blobUrl) { try { window.URL.revokeObjectURL(blobUrl); } catch (err) {} }
+   }, 1500);
+   return { blob: !!blobUrl, size: blob ? blob.size : 0, filename: filename };
+ }
+
  function saveHeroPNG() {
    const h = hero3D;
    if (!h || !buildState.ready) {
      setExportStatus("3D preview is still loading — try again in a moment.", false);
      return false;
    }
+   const w = Math.max(1, h.root.clientWidth || h.stage.clientWidth || 466);
+   const ht = Math.max(1, h.root.clientHeight || h.stage.clientHeight || 380);
+   const aspect = w / ht;
+   const exportW = Math.max(1600, Math.round(w * 2));
+   const exportH = Math.max(1, Math.round(exportW / aspect));
+   const prevDpr = h.renderer.getPixelRatio();
+   const prevSize = new h.THREE.Vector2();
+   h.renderer.getSize(prevSize);
+   const prevAspect = h.camera.aspect;
+   let restored = false;
+   function restoreViewport() {
+     if (restored) return;
+     restored = true;
+     try {
+       h.renderer.setPixelRatio(prevDpr);
+       h.renderer.setSize(prevSize.x, prevSize.y, false);
+       h.camera.aspect = prevAspect;
+       h.camera.updateProjectionMatrix();
+       if (h.composer) {
+         h.composer.setPixelRatio(prevDpr);
+         h.composer.setSize(prevSize.x, prevSize.y);
+         h.composer.render();
+       } else {
+         h.renderer.render(h.scene, h.camera);
+       }
+     } catch (err) {}
+   }
    try {
-     const w = Math.max(1, h.root.clientWidth || h.stage.clientWidth || 466);
-     const ht = Math.max(1, h.root.clientHeight || h.stage.clientHeight || 380);
-     const aspect = w / ht;
-     const exportW = Math.max(1600, Math.round(w * 2));
-     const exportH = Math.max(1, Math.round(exportW / aspect));
-     const prevDpr = h.renderer.getPixelRatio();
-     const prevSize = new h.THREE.Vector2();
-     h.renderer.getSize(prevSize);
-     const prevAspect = h.camera.aspect;
      h.renderer.setPixelRatio(1);
      h.renderer.setSize(exportW, exportH, false);
      h.camera.aspect = exportW / exportH;
@@ -11749,28 +12696,15 @@ function createArchitecturalHome(THREE, variant) {
      outCtx.drawImage(h.renderer.domElement, 0, 0, exportW, exportH);
      const dataUrl = outCanvas.toDataURL("image/png");
      window.__lastHeroPNGDataUrl = dataUrl;
-     window.__lastHeroPNGInfo = { width: exportW, height: exportH };
-     h.renderer.setPixelRatio(prevDpr);
-     h.renderer.setSize(prevSize.x, prevSize.y, false);
-     h.camera.aspect = prevAspect;
-     h.camera.updateProjectionMatrix();
-     if (h.composer) {
-       h.composer.setPixelRatio(prevDpr);
-       h.composer.setSize(prevSize.x, prevSize.y);
-       h.composer.render();
-     } else {
-       h.renderer.render(h.scene, h.camera);
-     }
-     const a = document.createElement("a");
-     a.href = dataUrl;
-     a.download = "eduit-3d-snapshot.png";
-     a.style.display = "none";
-     document.body.appendChild(a);
-     a.click();
-     setTimeout(function () { try { a.remove(); } catch (err) {} }, 800);
+     window.__lastHeroPNGInfo = { width: exportW, height: exportH, filename: "eduit-3d-snapshot.png" };
+     restoreViewport();
+     const dl = triggerPngDownload(dataUrl, "eduit-3d-snapshot.png");
+     window.__lastHeroPNGInfo.blob = dl.blob;
+     window.__lastHeroPNGInfo.bytes = dl.size;
      setExportStatus("Saved PNG snapshot (" + exportW + " × " + exportH + ")", true);
      return true;
    } catch (err) {
+     restoreViewport();
      setExportStatus("Could not save PNG: " + (err && err.message ? err.message : "error"), false);
      return false;
    }
