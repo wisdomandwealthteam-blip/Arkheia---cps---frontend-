@@ -2387,6 +2387,138 @@
     .lifelike-hint.show { opacity: 1; transform: translate(-50%, 0); }
     body:not([data-audience="calm"]) .lifelike-hint { display: none; }
 
+    /* Slice 14: Picture-to-Creature — "Build a Friend" Goal Card + guide arrow (Calm / Lifelike only) */
+    body:not([data-audience="calm"]) .friend-card,
+    body:not([data-audience="calm"]) .friend-arrow { display: none !important; }
+    .friend-card [hidden] { display: none !important; }
+    .friend-card {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 7;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px 12px 12px;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.86);
+      border: 1px solid rgba(255,255,255,0.9);
+      box-shadow: 0 12px 30px rgba(5,18,28,0.24);
+      backdrop-filter: blur(18px) saturate(1.25);
+      -webkit-backdrop-filter: blur(18px) saturate(1.25);
+      font-family: var(--font-sans);
+      color: #26313B;
+      touch-action: manipulation;
+    }
+    .friend-card-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+    }
+    .friend-card-title {
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .friend-progress {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 2px;
+    }
+    .friend-progress i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #D7DCE3;
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+    .friend-progress i.on { background: #2E8F6F; transform: scale(1.15); }
+    .friend-reset {
+      margin-left: auto;
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      border: 1.5px solid #D5DAE2;
+      background: #FFFFFF;
+      color: #33414D;
+      cursor: pointer;
+      padding: 0;
+    }
+    .friend-reset svg { width: 22px; height: 22px; }
+    .friend-reset:active { transform: scale(0.94); }
+    .friend-goals { display: flex; gap: 8px; }
+    .friend-goal {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 2px;
+      min-width: 84px;
+      min-height: 92px;
+      padding: 6px 10px 8px;
+      border-radius: 18px;
+      border: 2px solid #E1E4EA;
+      background: #FAFBFC;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      color: #33414D;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .friend-goal svg { width: 56px; height: 56px; display: block; }
+    .friend-goal:active { transform: scale(0.96); }
+    .friend-goal.active {
+      border-color: #2E5E57;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(46,143,111,0.22);
+    }
+    .friend-goal.built {
+      border-color: #E9C85A;
+      background: #FFF9E8;
+    }
+    .friend-goal.built::after {
+      content: "★";
+      position: absolute;
+      top: 4px;
+      right: 7px;
+      font-size: 13px;
+      line-height: 1;
+      color: #E0A81E;
+    }
+    .friend-arrow {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 96;
+      pointer-events: none;
+      display: none;
+      overflow: visible;
+    }
+    .friend-arrow.show { display: block; }
+    .friend-arrow-line {
+      fill: none;
+      stroke: #FFF3C4;
+      stroke-width: 6;
+      stroke-linecap: round;
+      filter: drop-shadow(0 2px 5px rgba(10,24,34,0.55));
+    }
+    .friend-arrow-head {
+      fill: #FFF3C4;
+      stroke: none;
+      filter: drop-shadow(0 2px 5px rgba(10,24,34,0.55));
+    }
+    body[data-audience="calm"].friend-build .builder-strip { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+
     /* HoloTutor Visual Guide Panel — collapsible frosted glass on the right edge */
     .tutor-panel {
       position: fixed;
@@ -3255,6 +3387,45 @@
                   <canvas id="hero-3d-canvas" class="hero-3d-canvas"></canvas>
                   <div id="hero-3d-loading" class="hero-3d-loading">Loading 3D build lot…</div>
                   <div class="lifelike-hint" id="lifelike-hint" role="status" aria-live="polite">Tap the water, an animal, or the house to play</div>
+                  <div class="friend-card" id="friend-card" role="group" aria-label="Build a Friend">
+                    <div class="friend-card-head">
+                      <span class="friend-card-title">Build a Friend</span>
+                      <span class="friend-progress" id="friend-progress" hidden aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                      <button type="button" class="friend-reset" id="friend-reset" aria-label="Start over" title="Start over" hidden onclick="resetFriendBuild()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.5 4.5v4h4"/></svg>
+                      </button>
+                    </div>
+                    <div class="friend-goals">
+                      <button type="button" class="friend-goal" data-friend="duck" aria-pressed="false" aria-label="Build a Pond Duck" onclick="selectFriendGoal('duck')">
+                        <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                          <path d="M5 53c6 3.2 12 3.2 18 0s12-3.2 18 0 12 3.2 18 0" fill="none" stroke="#6EC5E0" stroke-width="3.6" stroke-linecap="round"/>
+                          <path d="M12 33 4 26l5 12z" fill="#EFC257"/>
+                          <ellipse cx="30" cy="37" rx="20" ry="13" fill="#F7D36A"/>
+                          <ellipse cx="27" cy="37" rx="11" ry="6.5" fill="#E3C489"/>
+                          <circle cx="44" cy="23" r="10.5" fill="#2E8F6F"/>
+                          <rect x="52" y="21.5" width="11" height="5.6" rx="2.8" fill="#F09A2E"/>
+                          <circle cx="46.4" cy="20" r="2.1" fill="#1B2026"/>
+                        </svg>
+                        <span>Duck</span>
+                      </button>
+                      <button type="button" class="friend-goal" data-friend="frog" aria-pressed="false" aria-label="Build a Garden Frog" onclick="selectFriendGoal('frog')">
+                        <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                          <ellipse cx="16" cy="51" rx="7" ry="4" fill="#5E9640"/>
+                          <ellipse cx="48" cy="51" rx="7" ry="4" fill="#5E9640"/>
+                          <ellipse cx="32" cy="39" rx="19" ry="14" fill="#6FA84B"/>
+                          <ellipse cx="32" cy="43" rx="11" ry="8" fill="#DDEBB5"/>
+                          <circle cx="22" cy="24" r="8" fill="#5E9640"/>
+                          <circle cx="42" cy="24" r="8" fill="#5E9640"/>
+                          <circle cx="22" cy="23" r="5" fill="#F7FBEF"/>
+                          <circle cx="42" cy="23" r="5" fill="#F7FBEF"/>
+                          <circle cx="22.6" cy="23.6" r="2.5" fill="#1B2026"/>
+                          <circle cx="42.6" cy="23.6" r="2.5" fill="#1B2026"/>
+                          <path d="M24 41c4.5 4.6 11.5 4.6 16 0" fill="none" stroke="#3E6B2C" stroke-width="2.4" stroke-linecap="round"/>
+                        </svg>
+                        <span>Frog</span>
+                      </button>
+                    </div>
+                  </div>
                   <div class="hero-blueprint-bar" id="blueprint-bar" role="group" aria-label="Starter blueprints">
                     <button type="button" class="bp-btn active" data-blueprint="modern-home">Modern Cantilever Home</button>
                     <button type="button" class="bp-btn" data-blueprint="modern-villa">Modern Villa</button>
@@ -3321,6 +3492,11 @@
       </div>
     </div>
   </main>
+
+  <svg class="friend-arrow" id="friend-arrow" aria-hidden="true" focusable="false">
+    <path id="friend-arrow-line" class="friend-arrow-line" d=""/>
+    <path id="friend-arrow-head" class="friend-arrow-head" d=""/>
+  </svg>
 
   <div class="builder-strip" id="builder-strip" role="group" aria-label="Studio builder strip">
     <div class="builder-tools" role="group" aria-label="Touch tools">
@@ -5968,6 +6144,29 @@ function playCalmTone(kind) {
        master.gain.setValueAtTime(0.5, t0);
        voice("sine", 390, 330, t0, 0.28, 0.2);
        voice("sine", 372, 300, t0 + 0.34, 0.34, 0.17);
+     } else if (kind === "chime") {
+       master.gain.setValueAtTime(0.42, t0);
+       voice("sine", 1046.5, 1046.5, t0, 0.34, 0.14);
+       voice("sine", 1568, 1568, t0 + 0.05, 0.3, 0.09);
+       voice("sine", 2093, 2093, t0 + 0.1, 0.26, 0.05);
+     } else if (kind === "pop") {
+       master.gain.setValueAtTime(0.42, t0);
+       voice("sine", 520, 1040, t0, 0.16, 0.15);
+       voice("sine", 1320, 1760, t0 + 0.12, 0.16, 0.11);
+       voice("triangle", 2093, 2637, t0 + 0.24, 0.22, 0.08);
+     } else if (kind === "quack") {
+       master.gain.setValueAtTime(0.46, t0);
+       voice("sawtooth", 420, 250, t0, 0.14, 0.13);
+       voice("triangle", 470, 280, t0, 0.14, 0.1);
+       voice("sawtooth", 400, 240, t0 + 0.15, 0.15, 0.11);
+       voice("triangle", 450, 270, t0 + 0.15, 0.15, 0.08);
+     } else if (kind === "ribbit") {
+       master.gain.setValueAtTime(0.46, t0);
+       voice("square", 190, 150, t0, 0.1, 0.07);
+       voice("triangle", 190, 150, t0, 0.1, 0.14);
+       voice("square", 165, 130, t0 + 0.12, 0.1, 0.06);
+       voice("triangle", 165, 130, t0 + 0.12, 0.1, 0.12);
+       voice("sine", 900, 1200, t0 + 0.26, 0.1, 0.07);
      }
      calmAudioPlays.push(kind);
      if (calmAudioPlays.length > 40) calmAudioPlays.shift();
@@ -6101,6 +6300,681 @@ function playCalmTone(kind) {
      } catch (err) {}
    }
  }
+
+/* Slice 14: Picture-to-Creature — zero-reading "Build a Friend" block loop for Calm / Lifelike.
+   A Goal Card previews two finished yard friends; tapping one shows a glowing ghost blueprint in the yard,
+   a gentle arrow points from the Builder Strip blocks to the next glowing slot, tapping a slot (or placing
+   a block near it) locks the block in with a fill pulse + soft chime, and the final snap pops the blocks
+   into the living, animated Pond Duck (water bob + quack) or Garden Frog (breathing hop + ribbit). */
+const FRIEND_BLOCK_SIZE = 0.6;
+const FRIEND_LOCK_PULSE = 0.55;
+const FRIEND_SNAP_RADIUS = 1.6;
+const FRIEND_GOALS = {
+  duck: {
+    id: "duck",
+    label: "Duck",
+    name: "Pond Duck",
+    cam: { pos: [8.0, 2.6, 10.2], target: [3.0, 0.25, 4.45] },
+    anchor: { x: 3.4, y: -0.28, z: 4.5, rotY: 0.656 },
+    home: { x: 3.72, y: -0.42, z: 4.95, rotY: -0.62 },
+    slots: [
+      { u: -0.32, v: 0.30, color: 0xF7D36A },
+      { u: 0.32, v: 0.30, color: 0xF7D36A },
+      { u: 0.32, v: 0.94, color: 0x3FA184 },
+      { u: -0.32, v: 0.94, color: 0xEFC257 }
+    ]
+  },
+  frog: {
+    id: "frog",
+    label: "Frog",
+    name: "Garden Frog",
+    cam: { pos: [4.9, 2.3, 10.1], target: [0.35, 0.25, 4.35] },
+    anchor: { x: 0.3, y: 0.0, z: 4.35, rotY: 0.656 },
+    home: { x: 0.3, y: 0.0, z: 4.35, rotY: 0.82 },
+    slots: [
+      { u: -0.32, v: 0.30, color: 0x7DB35A },
+      { u: 0.32, v: 0.30, color: 0x7DB35A },
+      { u: -0.32, v: 0.94, color: 0x8FC468 },
+      { u: 0.32, v: 0.94, color: 0x8FC468 }
+    ]
+  }
+};
+const friendState = { goalId: null, filled: [], built: false, camPending: false };
+
+function friendGoal() {
+  return friendState.goalId && FRIEND_GOALS[friendState.goalId] ? FRIEND_GOALS[friendState.goalId] : null;
+}
+
+function friendSlotPosition(goal, slot) {
+  const c = Math.cos(goal.anchor.rotY);
+  const s = Math.sin(goal.anchor.rotY);
+  return { x: goal.anchor.x + slot.u * c, y: goal.anchor.y + slot.v, z: goal.anchor.z - slot.u * s };
+}
+
+function easeOutBack(p) {
+  const c1 = 1.70158;
+  const c3 = c1 + 1;
+  const q = p - 1;
+  return 1 + c3 * q * q * q + c1 * q * q;
+}
+
+function setFriendArrowVisible(show) {
+  const svg = document.getElementById("friend-arrow");
+  if (svg) svg.classList.toggle("show", !!show);
+}
+
+function syncFriendUI() {
+  const calm = getAudience() === "calm";
+  const goal = friendGoal();
+  const built = !!friendState.built;
+  document.body.classList.toggle("friend-build", !!(calm && goal && !built));
+  const btns = document.querySelectorAll(".friend-goal");
+  for (let i = 0; i < btns.length; i++) {
+    const on = !!goal && goal.id === btns[i].getAttribute("data-friend");
+    btns[i].classList.toggle("active", on && !built);
+    btns[i].classList.toggle("built", on && built);
+    btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  const dots = document.querySelectorAll("#friend-progress i");
+  let count = 0;
+  if (goal) {
+    for (let j = 0; j < friendState.filled.length; j++) if (friendState.filled[j]) count++;
+    if (built) count = dots.length;
+  }
+  for (let k = 0; k < dots.length; k++) dots[k].classList.toggle("on", k < count);
+  const prog = document.getElementById("friend-progress");
+  if (prog) prog.hidden = !goal;
+  const reset = document.getElementById("friend-reset");
+  if (reset) reset.hidden = !goal;
+  if (!calm || !goal || built) setFriendArrowVisible(false);
+  if (hero3D && goal && !hero3D.friend && calm) {
+    try { buildFriendScene(hero3D); } catch (err) {}
+    if (friendState.camPending && !built) {
+      friendState.camPending = false;
+      try { frameFriendCamera(hero3D, goal); } catch (err) {}
+    }
+  }
+  return true;
+}
+
+function disposeFriendScene(h) {
+  const f = h && h.friend ? h.friend : null;
+  if (!f) return;
+  if (f.sparkles) {
+    try { f.sparkles.geo.dispose(); f.sparkles.mat.dispose(); } catch (err) {}
+  }
+  const root = f.root;
+  if (root) {
+    if (root.parent) root.parent.remove(root);
+    const geos = [];
+    const mats = [];
+    root.traverse(function (o) {
+      if (o.geometry && geos.indexOf(o.geometry) < 0) geos.push(o.geometry);
+      if (o.material) {
+        const list = Array.isArray(o.material) ? o.material : [o.material];
+        for (let i = 0; i < list.length; i++) if (mats.indexOf(list[i]) < 0) mats.push(list[i]);
+      }
+    });
+    for (let g = 0; g < geos.length; g++) { try { geos[g].dispose(); } catch (err) {} }
+    for (let m = 0; m < mats.length; m++) { try { mats[m].dispose(); } catch (err) {} }
+  }
+  h.friend = null;
+}
+
+function buildFriendScene(h) {
+  const goal = friendGoal();
+  if (!h || !goal || !h.THREE || !h.lotGroup) return null;
+  disposeFriendScene(h);
+  const THREE = h.THREE;
+  const root = new THREE.Group();
+  root.name = "FriendBuild-" + goal.id;
+  const size = FRIEND_BLOCK_SIZE;
+  const blockGeo = new THREE.BoxGeometry(size, size, size);
+  const ghostGeo = new THREE.BoxGeometry(size * 0.96, size * 0.96, size * 0.96);
+  const edgeGeo = new THREE.EdgesGeometry(ghostGeo);
+  const hitGeo = new THREE.BoxGeometry(size * 1.5, size * 1.5, size * 1.5);
+  const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+  const slots = [];
+  const picks = [];
+  for (let i = 0; i < goal.slots.length; i++) {
+    const def = goal.slots[i];
+    const p = friendSlotPosition(goal, def);
+    const ghostMat = new THREE.MeshBasicMaterial({ color: def.color, transparent: true, opacity: 0.34, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+    const ghost = new THREE.Mesh(ghostGeo, ghostMat);
+    ghost.position.set(p.x, p.y, p.z);
+    ghost.renderOrder = 5;
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xFFF6D8, transparent: true, opacity: 0.9, fog: false });
+    const edges = new THREE.LineSegments(edgeGeo, edgeMat);
+    edges.position.set(p.x, p.y, p.z);
+    edges.renderOrder = 6;
+    const hit = new THREE.Mesh(hitGeo, hitMat);
+    hit.position.set(p.x, p.y, p.z);
+    hit.userData.friend = { kind: "slot", index: i };
+    const blockMat = new THREE.MeshStandardMaterial({ color: def.color, roughness: 0.5, metalness: 0.04, emissive: def.color, emissiveIntensity: 0.0 });
+    const block = new THREE.Mesh(blockGeo, blockMat);
+    block.position.set(p.x, p.y, p.z);
+    block.visible = false;
+    block.castShadow = true;
+    block.receiveShadow = true;
+    root.add(ghost, edges, hit, block);
+    picks.push(hit);
+    slots.push({ def: def, pos: { x: p.x, y: p.y, z: p.z }, ghost: ghost, ghostMat: ghostMat, edges: edges, edgeMat: edgeMat, hit: hit, block: block, blockMat: blockMat, filled: false, pulse: 0 });
+  }
+  h.lotGroup.add(root);
+  h.friend = { goalId: goal.id, root: root, slots: slots, picks: picks, creature: null, sparkles: null, transforming: null, tmp: new THREE.Vector3() };
+  return h.friend;
+}
+
+function snapFriendSlot(h, index) {
+  const f = h && h.friend ? h.friend : null;
+  if (!f || !f.slots || !f.slots[index]) return false;
+  const slot = f.slots[index];
+  if (slot.filled || f.transforming || friendState.built) return false;
+  slot.filled = true;
+  slot.pulse = FRIEND_LOCK_PULSE;
+  slot.ghost.visible = false;
+  slot.edges.visible = false;
+  slot.block.visible = true;
+  slot.block.scale.setScalar(1.32);
+  slot.blockMat.emissiveIntensity = 1.15;
+  if (friendState.filled.length !== f.slots.length) friendState.filled = f.slots.map(function () { return false; });
+  friendState.filled[index] = true;
+  try { playCalmTone("chime"); } catch (err) {}
+  let open = 0;
+  for (let i = 0; i < f.slots.length; i++) if (!f.slots[i].filled) open++;
+  if (open === 0) startFriendTransform(h);
+  else syncFriendUI();
+  return true;
+}
+
+function startFriendTransform(h) {
+  const f = h && h.friend ? h.friend : null;
+  const goal = friendGoal();
+  if (!f || !goal) return false;
+  f.transforming = { t: 0, dur: 0.95 };
+  try {
+    const center = new h.THREE.Vector3(goal.anchor.x, goal.anchor.y + 0.62, goal.anchor.z);
+    spawnFriendSparkles(h, center);
+  } catch (err) {}
+  try { playCalmTone("pop"); } catch (err) {}
+  setFriendArrowVisible(false);
+  syncFriendUI();
+  return true;
+}
+
+function finishFriendTransform(h) {
+  const f = h && h.friend ? h.friend : null;
+  if (!f) return;
+  f.transforming = null;
+  for (let i = 0; i < f.slots.length; i++) {
+    const s = f.slots[i];
+    s.block.visible = false;
+    s.ghost.visible = false;
+    s.edges.visible = false;
+    s.hit.visible = false;
+  }
+  friendState.built = true;
+  spawnFriendCreature(h);
+  try { playCalmTone("chime"); } catch (err) {}
+  syncFriendUI();
+}
+
+function spawnFriendSparkles(h, center) {
+  const f = h && h.friend ? h.friend : null;
+  if (!f) return null;
+  const THREE = h.THREE;
+  if (f.sparkles) {
+    try { f.root.remove(f.sparkles.points); f.sparkles.geo.dispose(); f.sparkles.mat.dispose(); } catch (err) {}
+    f.sparkles = null;
+  }
+  const count = 16;
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(count * 3);
+  const vel = [];
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * Math.PI * 2 + 0.4;
+    const sp = 0.7 + (i % 4) * 0.32;
+    vel.push(new THREE.Vector3(Math.cos(a) * sp * 0.9, 1.15 + (i % 3) * 0.55, Math.sin(a) * sp * 0.9));
+  }
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({
+    size: 0.36,
+    map: h.sunSprite && h.sunSprite.material ? h.sunSprite.material.map : null,
+    color: 0xFFF0B8,
+    transparent: true,
+    opacity: 1,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    sizeAttenuation: true
+  });
+  const points = new THREE.Points(geo, mat);
+  points.position.copy(center);
+  points.frustumCulled = false;
+  points.renderOrder = 7;
+  f.root.add(points);
+  f.sparkles = { points: points, geo: geo, mat: mat, vel: vel, t: 0, dur: 1.0 };
+  return f.sparkles;
+}
+
+function updateFriendSparkles(f, dt) {
+  const sp = f && f.sparkles ? f.sparkles : null;
+  if (!sp) return;
+  sp.t += dt;
+  const p = sp.t / sp.dur;
+  if (p >= 1) {
+    try { f.root.remove(sp.points); sp.geo.dispose(); sp.mat.dispose(); } catch (err) {}
+    f.sparkles = null;
+    return;
+  }
+  const arr = sp.geo.attributes.position.array;
+  for (let i = 0; i < sp.vel.length; i++) {
+    const v = sp.vel[i];
+    arr[i * 3] = v.x * p * 0.85;
+    arr[i * 3 + 1] = v.y * p - 0.7 * p * p;
+    arr[i * 3 + 2] = v.z * p * 0.85;
+  }
+  sp.geo.attributes.position.needsUpdate = true;
+  sp.mat.opacity = Math.max(0, 1 - p * p);
+  sp.mat.size = 0.36 * (1 - 0.35 * p);
+}
+
+function createFriendCreature(h, kind) {
+  const THREE = h.THREE;
+  const group = new THREE.Group();
+  group.name = "FriendCreature-" + kind;
+  const sphere = new THREE.SphereGeometry(1, 16, 12);
+  const cone = new THREE.ConeGeometry(1, 1, 10);
+  const mats = [];
+  const parts = {};
+  function mat(hex, rough) {
+    const m = new THREE.MeshStandardMaterial({ color: hex, roughness: rough === undefined ? 0.68 : rough, metalness: 0.02 });
+    mats.push(m);
+    return m;
+  }
+  function add(geo, material, x, y, z, sx, sy, sz, rx, ry, rz) {
+    const mesh = new THREE.Mesh(geo, material);
+    mesh.position.set(x, y, z);
+    mesh.scale.set(sx, sy === undefined ? sx : sy, sz === undefined ? sx : sz);
+    if (rx) mesh.rotation.x = rx;
+    if (ry) mesh.rotation.y = ry;
+    if (rz) mesh.rotation.z = rz;
+    mesh.castShadow = true;
+    group.add(mesh);
+    return mesh;
+  }
+  if (kind === "duck") {
+    const body = mat(0xF7E4B2, 0.74);
+    const head = mat(0x2E8F6F, 0.5);
+    const bill = mat(0xF09A2E, 0.55);
+    const eye = mat(0x1B2026, 0.3);
+    const wing = mat(0xE3C489, 0.72);
+    add(sphere, body, 0.0, 0.12, 0, 0.46, 0.3, 0.33);
+    add(sphere, body, -0.36, 0.28, 0, 0.15, 0.13, 0.15);
+    add(cone, body, -0.52, 0.38, 0, 0.13, 0.32, 0.1, 0, 0, 1.05);
+    add(sphere, body, 0.24, 0.33, 0, 0.15, 0.22, 0.15);
+    add(sphere, head, 0.34, 0.53, 0, 0.19, 0.19, 0.18);
+    add(sphere, bill, 0.52, 0.5, 0, 0.14, 0.045, 0.09);
+    add(sphere, eye, 0.42, 0.59, 0.125, 0.03);
+    add(sphere, eye, 0.42, 0.59, -0.125, 0.03);
+    parts.wings = [
+      add(sphere, wing, -0.06, 0.24, 0.27, 0.27, 0.1, 0.07),
+      add(sphere, wing, -0.06, 0.24, -0.27, 0.27, 0.1, 0.07)
+    ];
+  } else {
+    const body = mat(0x6FA84B, 0.68);
+    const belly = mat(0xDDEBB5, 0.75);
+    const bump = mat(0x5E9640, 0.68);
+    const white = mat(0xF7FBEF, 0.4);
+    const dark = mat(0x1B2026, 0.3);
+    add(sphere, body, 0, 0.19, 0, 0.27, 0.19, 0.31);
+    add(sphere, belly, 0, 0.13, 0.13, 0.19, 0.11, 0.17);
+    add(sphere, bump, -0.13, 0.33, 0.08, 0.085);
+    add(sphere, bump, 0.13, 0.33, 0.08, 0.085);
+    add(sphere, white, -0.13, 0.35, 0.14, 0.055, 0.055, 0.05);
+    add(sphere, white, 0.13, 0.35, 0.14, 0.055, 0.055, 0.05);
+    add(sphere, dark, -0.13, 0.355, 0.185, 0.026, 0.03, 0.02);
+    add(sphere, dark, 0.13, 0.355, 0.185, 0.026, 0.03, 0.02);
+    add(sphere, bump, -0.24, 0.09, -0.1, 0.1, 0.09, 0.15);
+    add(sphere, bump, 0.24, 0.09, -0.1, 0.1, 0.09, 0.15);
+    add(sphere, bump, -0.19, 0.045, 0.15, 0.075, 0.045, 0.1);
+    add(sphere, bump, 0.19, 0.045, 0.15, 0.075, 0.045, 0.1);
+  }
+  const meshes = [];
+  group.traverse(function (o) { if (o.isMesh) meshes.push(o); });
+  return { kind: kind, group: group, meshes: meshes, mats: mats, parts: parts };
+}
+
+function spawnFriendCreature(h) {
+  const f = h && h.friend ? h.friend : null;
+  const goal = friendGoal();
+  if (!f || !goal) return null;
+  const c = createFriendCreature(h, goal.id);
+  c.base = { x: goal.home.x, y: goal.home.y, z: goal.home.z, rotY: goal.home.rotY };
+  c.baseScale = goal.id === "frog" ? 1.2 : 1.0;
+  c.pop = 0;
+  c.react = 0;
+  c.hopT = 0;
+  c.hopTimer = 2.4;
+  c.rippleTimer = 1.4;
+  c.group.position.set(goal.home.x, goal.home.y, goal.home.z);
+  c.group.rotation.y = goal.home.rotY;
+  c.group.scale.setScalar(0.001);
+  f.root.add(c.group);
+  f.creature = c;
+  for (let i = 0; i < c.meshes.length; i++) {
+    c.meshes[i].userData.friend = { kind: "creature" };
+    f.picks.push(c.meshes[i]);
+  }
+  if (goal.id === "duck") {
+    try {
+      const wp = new h.THREE.Vector3(goal.home.x, 0, goal.home.z);
+      h.lotGroup.localToWorld(wp);
+      spawnWaterRipple(h, wp, 0.7);
+    } catch (err) {}
+  }
+  return c;
+}
+
+function pokeFriendCreature(h, point) {
+  const f = h && h.friend ? h.friend : null;
+  if (!f || !f.creature) return false;
+  const c = f.creature;
+  c.react = 0.9;
+  try { playCalmTone(c.kind === "duck" ? "quack" : "ribbit"); } catch (err) {}
+  if (c.kind === "duck" && point) { try { spawnWaterRipple(h, point, 0.55); } catch (err) {} }
+  return true;
+}
+
+function updateFriendCreature(h, c, time, dt, reduceMotion) {
+  if (!c || !c.group) return;
+  const m = reduceMotion ? 0.28 : 1;
+  const base = c.base;
+  if (c.pop < 1) c.pop = Math.min(1, c.pop + dt / 0.5);
+  const popS = c.pop >= 1 ? 1 : easeOutBack(c.pop);
+  c.react = Math.max(0, (c.react || 0) - dt);
+  if (c.kind === "duck") {
+    const rp = c.react > 0 ? 1 - c.react / 0.9 : 0;
+    const rk = rp > 0 ? Math.sin(rp * Math.PI) : 0;
+    c.group.position.x = base.x + Math.sin(time * 0.21 + 0.4) * 0.15 * m;
+    c.group.position.z = base.z + Math.cos(time * 0.17 + 0.2) * 0.09 * m;
+    c.group.position.y = base.y + 0.015 + Math.sin(time * 1.7) * 0.026 * m + rk * 0.07;
+    c.group.rotation.y = base.rotY + Math.sin(time * 0.33) * 0.26 * m;
+    c.group.rotation.z = Math.sin(time * 1.35) * 0.055 * m + rk * Math.sin(time * 24) * 0.16;
+    c.group.rotation.x = Math.sin(time * 1.05) * 0.03 * m;
+    c.group.scale.setScalar((c.baseScale || 1) * popS);
+    if (c.parts && c.parts.wings) {
+      const flap = rk * Math.sin(time * 28) * 0.55;
+      c.parts.wings[0].rotation.x = -0.12 - flap;
+      c.parts.wings[1].rotation.x = 0.12 + flap;
+    }
+    if (!reduceMotion) {
+      c.rippleTimer -= dt;
+      if (c.rippleTimer <= 0) {
+        c.rippleTimer = 4.8 + 1.4 * (0.5 + 0.5 * Math.sin(time * 0.47));
+        try {
+          const wp = new h.THREE.Vector3(c.group.position.x, 0, c.group.position.z);
+          h.lotGroup.localToWorld(wp);
+          spawnWaterRipple(h, wp, 0.34);
+        } catch (err) {}
+      }
+    }
+  } else {
+    if (c.react > 0 && c.hopT <= 0) { c.hopT = 0.0001; c.hopDur = 0.55; }
+    if (!reduceMotion && c.hopT <= 0) {
+      c.hopTimer -= dt;
+      if (c.hopTimer <= 0) {
+        c.hopT = 0.0001;
+        c.hopDur = 0.62;
+        c.hopTimer = 4.2 + 1.6 * (0.5 + 0.5 * Math.sin(time * 0.37 + 1.2));
+      }
+    }
+    let hopY = 0;
+    let squash = 0;
+    let hopTilt = 0;
+    if (c.hopT > 0) {
+      c.hopT += dt;
+      const p = c.hopT / c.hopDur;
+      if (p >= 1) {
+        c.hopT = 0;
+      } else {
+        hopY = Math.sin(p * Math.PI) * 0.3 * m;
+        squash = Math.sin(p * Math.PI * 2) * 0.08 * m;
+        hopTilt = Math.sin(p * Math.PI) * 0.12 * m;
+      }
+    }
+    const br = Math.sin(time * 2.0) * 0.03 * m;
+    const sy = 1 + br + squash;
+    const sxz = 1 - (br + squash) * 0.5;
+    c.group.position.set(base.x, base.y + hopY, base.z);
+    c.group.rotation.y = base.rotY + Math.sin(time * 0.4) * 0.12 * m;
+    c.group.rotation.x = -hopTilt;
+    c.group.scale.set((c.baseScale || 1) * popS * sxz, (c.baseScale || 1) * popS * sy, (c.baseScale || 1) * popS * sxz);
+  }
+}
+
+function handleFriendTap(h) {
+  const f = h && h.friend ? h.friend : null;
+  if (!f || !f.root || !f.root.visible || !f.picks || !f.picks.length) return false;
+  if (getAudience() !== "calm") return false;
+  const hits = h.raycaster.intersectObjects(f.picks, false);
+  let hit = null;
+  for (let i = 0; i < hits.length; i++) {
+    const o = hits[i].object;
+    if (o.visible && o.parent && o.parent.visible) { hit = hits[i]; break; }
+  }
+  if (!hit) return false;
+  const data = hit.object.userData.friend;
+  if (!data) return false;
+  if (data.kind === "slot") {
+    const slot = f.slots[data.index];
+    if (!slot || slot.filled || f.transforming || friendState.built) return false;
+    return snapFriendSlot(h, data.index);
+  }
+  if (data.kind === "creature") return pokeFriendCreature(h, hit.point);
+  return false;
+}
+
+function friendSnapCell(h, x, y, z) {
+  const f = h && h.friend ? h.friend : null;
+  if (!f || !f.root || !f.root.visible || f.transforming || friendState.built) return false;
+  if (getAudience() !== "calm") return false;
+  const THREE = h.THREE;
+  const world = h.lotGroup.localToWorld(new THREE.Vector3(x, y + 0.5, z));
+  let best = -1;
+  let bestD = FRIEND_SNAP_RADIUS;
+  for (let i = 0; i < f.slots.length; i++) {
+    const s = f.slots[i];
+    if (s.filled) continue;
+    const p = h.lotGroup.localToWorld(new THREE.Vector3(s.pos.x, s.pos.y, s.pos.z));
+    const d = Math.hypot(p.x - world.x, p.z - world.z);
+    if (d < bestD) { bestD = d; best = i; }
+  }
+  if (best < 0) return false;
+  return snapFriendSlot(h, best);
+}
+
+function frameFriendCamera(h, goal) {
+  if (!h || !goal || !h.THREE || !h.camera || !h.controls) return false;
+  const THREE = h.THREE;
+  h.cameraTween = {
+    fromPos: h.camera.position.clone(),
+    toPos: new THREE.Vector3(goal.cam.pos[0], goal.cam.pos[1], goal.cam.pos[2]),
+    fromTarget: h.controls.target.clone(),
+    toTarget: new THREE.Vector3(goal.cam.target[0], goal.cam.target[1], goal.cam.target[2]),
+    t: 0,
+    dur: 1.1
+  };
+  return true;
+}
+
+function clearFriendBuild() {
+  const h = hero3D;
+  if (h) disposeFriendScene(h);
+  friendState.goalId = null;
+  friendState.filled = [];
+  friendState.built = false;
+  friendState.camPending = false;
+  setFriendArrowVisible(false);
+  syncFriendUI();
+  return true;
+}
+
+function resetFriendBuild() {
+  const had = !!friendState.goalId;
+  clearFriendBuild();
+  return had;
+}
+
+function selectFriendGoal(id) {
+  const goal = FRIEND_GOALS[id];
+  if (!goal || getAudience() !== "calm") return false;
+  if (friendState.goalId === id && !friendState.built) return false;
+  clearFriendBuild();
+  friendState.goalId = id;
+  friendState.built = false;
+  friendState.filled = goal.slots.map(function () { return false; });
+  if (followOwl) toggleFollowOwl(false);
+  followOwlYieldUntil = 0;
+  followOwlOffset = null;
+  const h = hero3D;
+  if (h) {
+    try { buildFriendScene(h); } catch (err) {}
+    try { frameFriendCamera(h, goal); } catch (err) {}
+    try { hideLifelikeHint(h); } catch (err) {}
+  } else {
+    friendState.camPending = true;
+  }
+  syncFriendUI();
+  try { playCalmTone("chirp"); } catch (err) {}
+  return true;
+}
+
+function updateFriendArrow(h, f, slot, time, reduceMotion) {
+  const svg = document.getElementById("friend-arrow");
+  const line = document.getElementById("friend-arrow-line");
+  const head = document.getElementById("friend-arrow-head");
+  const strip = document.getElementById("builder-strip");
+  const orbs = document.getElementById("builder-orbs");
+  if (!svg || !line || !head || !strip || !orbs || !h.canvas || !h.camera) { setFriendArrowVisible(false); return; }
+  const canvasRect = h.canvas.getBoundingClientRect();
+  if (canvasRect.width < 20 || canvasRect.height < 20) { setFriendArrowVisible(false); return; }
+  const v = f.tmp.set(slot.pos.x, slot.pos.y, slot.pos.z);
+  v.applyMatrix4(h.lotGroup.matrixWorld);
+  h.camera.updateMatrixWorld(true);
+  v.project(h.camera);
+  const tx = canvasRect.left + (v.x * 0.5 + 0.5) * canvasRect.width;
+  const ty = canvasRect.top + (-v.y * 0.5 + 0.5) * canvasRect.height;
+  if (v.z > 1 || v.z < -1 || tx < canvasRect.left + 24 || tx > canvasRect.right - 24 || ty < canvasRect.top + 24 || ty > canvasRect.bottom - 24) {
+    setFriendArrowVisible(false);
+    return;
+  }
+  const orbRect = orbs.getBoundingClientRect();
+  const stripRect = strip.getBoundingClientRect();
+  if (stripRect.width < 4 || stripRect.height < 4 || orbRect.width < 4) { setFriendArrowVisible(false); return; }
+  const sx = orbRect.left + orbRect.width * 0.5;
+  const sy = orbRect.top - 8;
+  const dx = tx - sx;
+  const dy = ty - sy;
+  const len = Math.hypot(dx, dy);
+  if (len < 60) { setFriendArrowVisible(false); return; }
+  const ux = dx / len;
+  const uy = dy / len;
+  const bend = Math.min(90, len * 0.16) * (tx > sx ? 1 : -1);
+  const cx = sx + dx * 0.55 - uy * bend;
+  const cy = sy + dy * 0.55 + ux * bend;
+  const wave = reduceMotion ? 0 : 0.5 + 0.5 * Math.sin(time * 2.6);
+  const tipX = tx - ux * (34 + wave * 8);
+  const tipY = ty - uy * (34 + wave * 8);
+  line.setAttribute("d", "M " + sx.toFixed(1) + " " + sy.toFixed(1) + " Q " + cx.toFixed(1) + " " + cy.toFixed(1) + " " + tipX.toFixed(1) + " " + tipY.toFixed(1));
+  let hx = tipX - cx;
+  let hy = tipY - cy;
+  const hl = Math.hypot(hx, hy) || 1;
+  hx /= hl;
+  hy /= hl;
+  const bx = tipX - hx * 24;
+  const by = tipY - hy * 24;
+  head.setAttribute("d", "M " + tipX.toFixed(1) + " " + tipY.toFixed(1) + " L " + (bx - hy * 15).toFixed(1) + " " + (by + hx * 15).toFixed(1) + " L " + (bx + hy * 15).toFixed(1) + " " + (by - hx * 15).toFixed(1) + " Z");
+  svg.style.opacity = reduceMotion ? "0.92" : (0.62 + 0.32 * wave).toFixed(3);
+  if (!svg.classList.contains("show")) svg.classList.add("show");
+}
+
+function updateFriendBuild(h, time, dt, reduceMotion) {
+  const f = h && h.friend ? h.friend : null;
+  const goal = friendGoal();
+  const calm = getAudience() === "calm";
+  if (!f || !goal || !calm) {
+    if (f && f.root) f.root.visible = false;
+    setFriendArrowVisible(false);
+    return;
+  }
+  f.root.visible = true;
+  const wave = reduceMotion ? 0 : 1;
+  for (let i = 0; i < f.slots.length; i++) {
+    const s = f.slots[i];
+    if (!s.filled) {
+      const w = 0.5 + 0.5 * Math.sin(time * 2.4 + i * 1.15);
+      s.ghostMat.opacity = 0.3 + 0.14 * w * wave;
+      s.edgeMat.opacity = 0.72 + 0.26 * w * wave;
+      const sc = 1 + 0.04 * w * wave;
+      s.ghost.scale.setScalar(sc);
+      s.edges.scale.setScalar(sc);
+    } else if (s.pulse > 0) {
+      s.pulse = Math.max(0, s.pulse - dt);
+      const k = s.pulse / FRIEND_LOCK_PULSE;
+      s.block.scale.setScalar(1 + 0.3 * k * k);
+      s.blockMat.emissiveIntensity = 0.14 + 1.05 * k * k;
+      if (s.pulse === 0) { s.block.scale.setScalar(1); s.blockMat.emissiveIntensity = 0.14; }
+    }
+  }
+  if (f.transforming) {
+    const tr = f.transforming;
+    tr.t += dt;
+    const p = Math.min(1, tr.t / tr.dur);
+    for (let i = 0; i < f.slots.length; i++) {
+      const s = f.slots[i];
+      if (!s.filled) continue;
+      s.block.position.y = s.pos.y + Math.sin(p * Math.PI) * 0.34 + p * 0.2;
+      s.block.rotation.y = p * 5.4 + i * 0.7;
+      const sc = 1 + 0.14 * Math.sin(p * Math.PI) - 0.92 * smooth01(0.6, 1, p);
+      s.block.scale.setScalar(Math.max(0.04, sc));
+      s.blockMat.emissiveIntensity = 0.15 + 1.15 * (1 - p);
+    }
+    if (p >= 1) finishFriendTransform(h);
+  }
+  if (f.sparkles) updateFriendSparkles(f, dt);
+  if (f.creature) updateFriendCreature(h, f.creature, time, dt, reduceMotion);
+  let target = -1;
+  if (!friendState.built && !f.transforming) {
+    for (let i = 0; i < f.slots.length; i++) {
+      if (!f.slots[i].filled) { target = i; break; }
+    }
+  }
+  if (target >= 0) updateFriendArrow(h, f, f.slots[target], time, reduceMotion);
+  else setFriendArrowVisible(false);
+}
+
+window.__eduitFriend = {
+  goals: FRIEND_GOALS,
+  state: friendState,
+  select: selectFriendGoal,
+  reset: resetFriendBuild,
+  snap: function (index) { return hero3D ? snapFriendSlot(hero3D, index) : false; },
+  poke: function () { return hero3D && hero3D.friend && hero3D.friend.creature ? pokeFriendCreature(hero3D, null) : false; },
+  info: function () {
+    const f = hero3D && hero3D.friend ? hero3D.friend : null;
+    return {
+      goalId: friendState.goalId,
+      built: !!friendState.built,
+      filled: friendState.filled.slice(),
+      hasScene: !!f,
+      hasCreature: !!(f && f.creature),
+      creatureKind: f && f.creature ? f.creature.kind : null,
+      transforming: !!(f && f.transforming),
+      arrow: !!document.getElementById("friend-arrow") && document.getElementById("friend-arrow").classList.contains("show"),
+      stripVisible: !!document.getElementById("builder-strip") && getComputedStyle(document.getElementById("builder-strip")).opacity !== "0"
+    };
+  }
+};
 
  function syncTutorBridge(mod, cap) {
    const bridge = window.__EDUIT_TUTOR_STATE__;
@@ -7429,6 +8303,7 @@ function renderMaterialSwatches() {
    document.body.classList.toggle("lifelike-view", !!buildState.materialize);
    document.body.classList.toggle("build-mode", !buildState.materialize);
    try { syncBuilderStrip(); } catch (err) {}
+   try { syncFriendUI(); } catch (err) {}
    syncStudioDock();
    try { syncTutorStage(); } catch (err) {}
    try { positionTutorPanel(); } catch (err) {}
@@ -12626,6 +13501,7 @@ function handleHouseExtrasTap(h, extras, obj) {
    h.pointer.y = -((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
    h.raycaster.setFromCamera(h.pointer, h.camera);
    hideLifelikeHint(h);
+   if (handleFriendTap(h)) return true;
    const waterMesh = h.water || h.waterFallback;
    const groups = [];
    if (h.organicGroup.children.length) groups.push(h.organicGroup);
@@ -13004,6 +13880,7 @@ function bindHeroCanvasInteraction(h) {
      if (!info) return false;
      const mat = MATERIAL_DEFS[buildState.material] ? buildState.material : "concrete";
      const plan = [];
+     let friendSnapped = false;
      if (info.action === "erase") {
        for (let i = 0; i < info.cells.length; i++) {
          const c = info.cells[i];
@@ -13030,6 +13907,7 @@ function bindHeroCanvasInteraction(h) {
        const targets = [];
        for (let i = 0; i < info.cells.length; i++) {
          const c = info.cells[i];
+         if (friendSnapCell(h, c.x, c.y, c.z)) { friendSnapped = true; continue; }
          targets.push(c);
          if (buildState.mirrorX && c.x !== 0) targets.push({ x: -c.x, y: c.y, z: c.z });
        }
@@ -13043,7 +13921,7 @@ function bindHeroCanvasInteraction(h) {
          plan.push({ op: "place", key: k, cell: { x: c.x, y: c.y, z: c.z, mat: mat } });
        }
      }
-     if (!plan.length) return false;
+     if (!plan.length) return friendSnapped;
      if (h.buildStroke) {
        if (!h.buildStroke.undoPushed) {
          pushBuildUndo();
@@ -13083,6 +13961,14 @@ function bindHeroCanvasInteraction(h) {
      tap = null;
      if (buildState.tool === "orbit") return;
      if (h.pointerDown) return;
+     if (buildState.tool === "place" && getAudience() === "calm") {
+       eventToPointer(e);
+       h.raycaster.setFromCamera(h.pointer, h.camera);
+       if (handleFriendTap(h)) {
+         if (e.cancelable) e.preventDefault();
+         return;
+       }
+     }
      h.pointerDown = { id: e.pointerId, x: e.clientX, y: e.clientY };
      h.buildStroke = { undoPushed: false, lastKey: null };
      const info = cellFromEvent(e, buildState.tool);
@@ -13133,7 +14019,7 @@ function bindHeroCanvasInteraction(h) {
        return;
      }
      if (!h.pointerDown || h.pointerDown.id !== e.pointerId) return;
-     if (h.buildStroke && !h.buildStroke.undoPushed) {
+     if (h.buildStroke && !h.buildStroke.undoPushed && !h.buildStroke.friendSnapped) {
        applyCells(cellFromEvent(e, buildState.tool));
      }
      endStroke(e);
@@ -13224,6 +14110,7 @@ function bindHeroCanvasInteraction(h) {
      }
 
     h.controls.update();
+    try { updateFriendBuild(h, h.animTime, dt, reduceMotion); } catch (err) {}
     if (h.composer) h.composer.render(dt);
     else h.renderer.render(h.scene, h.camera);
     /* One-time shader warm-up after the first frame: precompiles hidden cat/shell/path materials with the live
@@ -13594,6 +14481,7 @@ function bindHeroCanvasInteraction(h) {
    const iz = Math.round(Number(z));
    if (!isFinite(ix) || !isFinite(iy) || !isFinite(iz)) return false;
    if (ix < GRID.minX || ix > GRID.maxX || iz < GRID.minZ || iz > GRID.maxZ || iy < 0 || iy > GRID.maxY) return false;
+   if (hero3D && friendSnapCell(hero3D, ix, iy, iz)) return true;
    const key = blockKey(ix, iy, iz);
    if (buildState.blocks.has(key)) return false;
    const materialId = MATERIAL_DEFS[mat] ? mat : buildState.material;
