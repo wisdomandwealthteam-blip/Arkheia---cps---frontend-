@@ -3296,83 +3296,149 @@
       .house-reset:active, .house-opt:active { transform: none !important; }
       .house-tab:active { transform: translateY(-50%) !important; }
     }
-    /* Slice 15: "Inside View" cutaway + room decorator (Calm / Lifelike only) */
-    #studio-dock .dock-inside { display: inline-flex; align-items: center; gap: 7px; min-height: 48px; padding: 10px 15px; }
-    #studio-dock .dock-inside[hidden] { display: none !important; }
-    .dock-inside svg { width: 20px; height: 20px; flex: 0 0 auto; }
-    #studio-dock .dock-inside.active { background: #B4652A; color: #FFFFFF; border-color: #B4652A; box-shadow: 0 4px 14px rgba(180,101,42,0.30); }
-    .interior-tray {
-      position: fixed;
-      left: 50%;
-      bottom: 100px;
-      z-index: 94;
+    /* Inside View — IKEA-style cutaway + room decorator (Calm / Lifelike only) */
+    .inside-view-ui { display: none; }
+    body[data-audience="calm"].lifelike-view .inside-view-ui {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px 10px;
-      width: max-content;
-      max-width: calc(100vw - 20px);
-      padding: 9px 12px;
-      border-radius: 28px;
-      background: rgba(255,255,255,0.80);
-      border: 1px solid rgba(255,255,255,0.82);
-      box-shadow: 0 20px 50px rgba(5,18,28,0.28), 0 2px 8px rgba(5,18,28,0.12);
-      backdrop-filter: blur(24px) saturate(1.3);
-      -webkit-backdrop-filter: blur(24px) saturate(1.3);
-      opacity: 0;
-      transform: translate(-50%, 14px);
-      pointer-events: none;
-      transition: opacity 0.24s ease, transform 0.24s ease;
-    }
-    body[data-audience="calm"].inside-view .interior-tray { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-    body:not([data-audience="calm"]) .interior-tray { display: none !important; }
-    .interior-slot {
-      display: flex;
+      position: absolute;
+      top: 64px;
+      right: 14px;
+      z-index: 8;
       flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
-      gap: 1px;
-      min-width: 112px;
-      min-height: 56px;
-      padding: 8px 14px 8px 12px;
-      border-radius: 18px;
-      border: 2px solid #E1E4EA;
-      background: #FAFBFC;
+      align-items: flex-end;
+      gap: 8px;
       font-family: var(--font-sans);
-      color: #33414D;
-      cursor: pointer;
-      text-align: left;
-      transition: border-color 0.2s ease, background 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
+      color: #26313B;
+      pointer-events: none;
     }
-    .interior-slot:active { transform: scale(0.96); }
-    .interior-slot.pop { border-color: #E0A85C; background: #FFF7EA; box-shadow: 0 0 0 4px rgba(224,168,92,0.26); }
-    .interior-slot-name { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: #5B6672; letter-spacing: 0.01em; white-space: nowrap; }
-    .interior-slot-name svg { width: 18px; height: 18px; flex: 0 0 auto; color: #B4652A; }
-    .interior-slot-value { font-size: 14px; font-weight: 750; color: #26313B; white-space: nowrap; }
-    .interior-reset {
+    body[data-audience="calm"].lifelike-view.dock-hidden .inside-view-ui,
+    body.kiosk-mode .inside-view-ui { display: none !important; }
+    .inside-view-ui > * { pointer-events: auto; }
+    .inside-toggle {
+      appearance: none;
+      min-height: 48px;
+      padding: 0 18px 0 13px;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      min-height: 56px;
-      padding: 10px 16px;
-      border-radius: 18px;
-      border: 2px solid #D5DAE2;
+      gap: 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.92);
+      background: rgba(250,252,253,0.9);
+      box-shadow: 0 10px 26px rgba(5,18,28,0.22), 0 2px 6px rgba(5,18,28,0.1);
+      backdrop-filter: blur(20px) saturate(1.3);
+      -webkit-backdrop-filter: blur(20px) saturate(1.3);
+      color: #173A35;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+    }
+    .inside-view-ui .inside-toggle svg { width: 25px; height: 25px; flex: 0 0 auto; }
+    .inside-toggle:hover { background: #FFFFFF; }
+    .inside-toggle:active { transform: scale(0.96); }
+    .inside-toggle.active {
+      background: #173A35;
+      border-color: #173A35;
+      color: #FFFFFF;
+      box-shadow: 0 10px 26px rgba(23,58,53,0.34);
+    }
+    .inside-panel {
+      display: none;
+      width: min(256px, calc(100vw - 28px));
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 10px 11px;
+      border-radius: 22px;
+      background: rgba(250,252,253,0.9);
+      border: 1px solid rgba(255,255,255,0.92);
+      box-shadow: 0 16px 40px rgba(5,18,28,0.26), 0 2px 8px rgba(5,18,28,0.1);
+      backdrop-filter: blur(22px) saturate(1.3);
+      -webkit-backdrop-filter: blur(22px) saturate(1.3);
+    }
+    body.inside-open .inside-panel { display: flex; }
+    .inside-head { display: flex; align-items: center; gap: 8px; padding: 1px 2px 0; }
+    .inside-title { font-size: 14px; font-weight: 800; letter-spacing: 0.01em; color: #173A35; }
+    .inside-reset {
+      margin-left: auto;
+      min-height: 44px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1.5px solid #D5DAE2;
       background: #FFFFFF;
+      color: #33414D;
       font-family: var(--font-sans);
       font-size: 13px;
       font-weight: 750;
-      color: #33414D;
       cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.2s ease, transform 0.16s ease;
+      touch-action: manipulation;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease, opacity 0.16s ease;
     }
-    .interior-reset:active { transform: scale(0.96); }
-    .interior-reset svg { width: 20px; height: 20px; flex: 0 0 auto; }
-    @media (max-width: 900px) {
-      .interior-slot { min-width: 96px; padding: 7px 11px; }
-      .interior-slot-value { font-size: 13px; }
-      .interior-reset { padding: 10px 12px; }
+    .inside-reset:active { transform: scale(0.96); }
+    .inside-reset[disabled] { opacity: 0.45; cursor: default; }
+    .inside-rows { display: flex; flex-direction: column; gap: 6px; }
+    .inside-row {
+      appearance: none;
+      width: 100%;
+      min-height: 52px;
+      padding: 7px 10px 7px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      border-radius: 15px;
+      border: 1.5px solid #DDE2E8;
+      background: #FAFBFC;
+      color: #26313B;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+    .inside-row:hover { background: #FFFFFF; border-color: #C9D2DA; }
+    .inside-row:active { transform: scale(0.97); background: #F1F4F1; }
+    .inside-view-ui .inside-row-icon { width: 26px; height: 26px; flex: 0 0 auto; color: #173A35; }
+    .inside-row-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .inside-row-name {
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #6E7C89;
+    }
+    .inside-row-value {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.16;
+      color: #26313B;
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
+    .inside-view-ui .inside-row-chev { width: 20px; height: 20px; flex: 0 0 auto; margin-left: auto; color: #173A35; opacity: 0.6; }
+    .inside-hint {
+      margin: 0;
+      padding: 0 4px;
+      min-height: 16px;
+      font-size: 12.5px;
+      font-weight: 650;
+      line-height: 1.3;
+      color: #4E5C69;
+    }
+    .inside-hint.bump { color: #173A35; }
+    @media (max-width: 520px) {
+      body[data-audience="calm"].lifelike-view .inside-view-ui { top: 60px; right: 10px; }
+      .inside-toggle { font-size: 13px; padding: 0 14px 0 11px; min-height: 46px; }
+      .inside-row { min-height: 48px; padding: 6px 8px 6px 10px; }
+      .inside-panel { padding: 8px 8px 10px; }
+      /* On phones the room panel takes the top-left corner too: tuck the friend card away while it is open. */
+      body.inside-open .friend-card { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .inside-toggle, .inside-reset, .inside-row { transition: none !important; }
+      .inside-toggle:active, .inside-reset:active, .inside-row:active { transform: none !important; }
     }
   </style>
 </head>
@@ -3651,6 +3717,41 @@
                       </button>
                     </div>
                   </div>
+                  <div class="inside-view-ui" id="inside-view-ui" role="group" aria-label="Inside View">
+                    <button type="button" class="inside-toggle" id="inside-view-toggle" aria-pressed="false" aria-controls="inside-view-panel" aria-label="Inside View: open the roof" title="Inside View" onclick="toggleInsideView()">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.2 10.2 12 3.4l8.8 6.8"/><path d="M5.4 11.6V20h13.2v-8.4"/><path d="M9.6 20v-4.8h4.8V20"/></svg>
+                      <span id="inside-view-toggle-label">Inside View</span>
+                    </button>
+                    <div class="inside-panel" id="inside-view-panel" role="group" aria-label="Decorate the room">
+                      <div class="inside-head">
+                        <span class="inside-title">Decorate the Room</span>
+                        <button type="button" class="inside-reset" id="inside-view-reset" onclick="resetInterior()" disabled>Reset</button>
+                      </div>
+                      <div class="inside-rows">
+                        <button type="button" class="inside-row" data-interior-slot="rug" onclick="cycleInteriorSlot('rug')" aria-label="Cozy Rug: Round Woven. Tap to change.">
+                          <svg class="inside-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="5.1"/><circle cx="12" cy="12" r="1.6"/></svg>
+                          <span class="inside-row-text"><span class="inside-row-name">Cozy Rug</span><span class="inside-row-value" id="inside-value-rug">Round Woven</span></span>
+                          <svg class="inside-row-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.5 6.2 15.3 12l-5.8 5.8"/></svg>
+                        </button>
+                        <button type="button" class="inside-row" data-interior-slot="sofa" onclick="cycleInteriorSlot('sofa')" aria-label="Cozy Sofa: Cream Linen. Tap to change.">
+                          <svg class="inside-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.4 11.2V9.6a2 2 0 0 1 2-2h9.2a2 2 0 0 1 2 2v1.6"/><path d="M4 11.4a1.7 1.7 0 0 1 3.4 0v2.2h9.2v-2.2a1.7 1.7 0 0 1 3.4 0v4a1.7 1.7 0 0 1-1.7 1.7H5.7A1.7 1.7 0 0 1 4 15.4z"/><path d="M6.6 17.1v2M17.4 17.1v2"/></svg>
+                          <span class="inside-row-text"><span class="inside-row-name">Cozy Sofa</span><span class="inside-row-value" id="inside-value-sofa">Cream Linen</span></span>
+                          <svg class="inside-row-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.5 6.2 15.3 12l-5.8 5.8"/></svg>
+                        </button>
+                        <button type="button" class="inside-row" data-interior-slot="lamp" onclick="cycleInteriorSlot('lamp')" aria-label="Warm Light: Paper Lantern. Tap to change.">
+                          <svg class="inside-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.4 3.8h7.2l2.4 9.2H6z"/><path d="M12 13v5.6"/><path d="M8.6 20.2h6.8"/></svg>
+                          <span class="inside-row-text"><span class="inside-row-name">Warm Light</span><span class="inside-row-value" id="inside-value-lamp">Paper Lantern</span></span>
+                          <svg class="inside-row-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.5 6.2 15.3 12l-5.8 5.8"/></svg>
+                        </button>
+                        <button type="button" class="inside-row" data-interior-slot="accent" onclick="cycleInteriorSlot('accent')" aria-label="Corner Decor: Potted Monstera. Tap to change.">
+                          <svg class="inside-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.4V11"/><path d="M12 13.2c-3.3 0-5.4-1.9-5.7-4.9 3.2 0 5.5 1.7 5.7 4.9z"/><path d="M12 11.2c.3-3.1 2.5-5 5.8-5-.3 3-2.5 4.8-5.8 5z"/><path d="M8.2 20.4h7.6"/><path d="M9.2 20.4l-.6-3.6h6.8l-.6 3.6"/></svg>
+                          <span class="inside-row-text"><span class="inside-row-name">Corner Decor</span><span class="inside-row-value" id="inside-value-accent">Potted Monstera</span></span>
+                          <svg class="inside-row-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.5 6.2 15.3 12l-5.8 5.8"/></svg>
+                        </button>
+                      </div>
+                      <p class="inside-hint" id="inside-hint" role="status" aria-live="polite">Tap a glowing spot in the room to change it.</p>
+                    </div>
+                  </div>
                   <div class="hero-blueprint-bar" id="blueprint-bar" role="group" aria-label="Starter blueprints">
                     <button type="button" class="bp-btn active" data-blueprint="modern-home">Modern Cantilever Home</button>
                     <button type="button" class="bp-btn" data-blueprint="modern-villa">Modern Villa</button>
@@ -3798,29 +3899,6 @@
     <div class="builder-orbs" id="builder-orbs" role="group" aria-label="Block colors"></div>
   </div>
 
-  <div class="interior-tray" id="interior-tray" role="group" aria-label="Room decor">
-    <button type="button" class="interior-slot" data-interior-slot="rug" aria-label="Cozy Rug: Round Woven">
-      <span class="interior-slot-name"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.2"/></svg>Cozy Rug</span>
-      <span class="interior-slot-value" data-interior-value="rug">Round Woven</span>
-    </button>
-    <button type="button" class="interior-slot" data-interior-slot="sofa" aria-label="Sofa: Cream Linen">
-      <span class="interior-slot-name"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9.6" width="16" height="7" rx="2.4"/><path d="M6.6 9.6V7.8A1.8 1.8 0 0 1 8.4 6h7.2a1.8 1.8 0 0 1 1.8 1.8v1.8"/></svg>Sofa</span>
-      <span class="interior-slot-value" data-interior-value="sofa">Cream Linen</span>
-    </button>
-    <button type="button" class="interior-slot" data-interior-slot="lamp" aria-label="Cozy Light: Paper Lantern">
-      <span class="interior-slot-name"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.4 4.6h7.2l2.2 6.4H6.2Z"/><path d="M12 11v6.4"/><path d="M8.6 19.4h6.8"/></svg>Cozy Light</span>
-      <span class="interior-slot-value" data-interior-value="lamp">Paper Lantern</span>
-    </button>
-    <button type="button" class="interior-slot" data-interior-slot="accent" aria-label="Corner Accent: Potted Monstera">
-      <span class="interior-slot-name"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.4v-7"/><path d="M12 12.6c0-3 2-5 5-5 0 3-2 5-5 5Z"/><path d="M12 14.2c0-2.6-1.8-4.4-4.6-4.4 0 2.6 1.8 4.4 4.6 4.4Z"/><path d="M8.6 19.4h6.8l-.8-4.2H9.4Z"/></svg>Corner Accent</span>
-      <span class="interior-slot-value" data-interior-value="accent">Potted Monstera</span>
-    </button>
-    <button type="button" class="interior-reset" id="interior-reset" aria-label="Reset Room" title="Reset Room" onclick="resetInteriorRoom()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.5 4.5v4h4"/></svg>
-      <span>Reset Room</span>
-    </button>
-  </div>
-
   <div class="studio-dock" id="studio-dock" role="group" aria-label="Visual studio controls">
     <div class="dock-group dock-scenes" role="group" aria-label="Scene switcher">
       <button type="button" class="dock-pill active" data-dock-scene="waterfront">Waterfront Home</button>
@@ -3832,10 +3910,6 @@
       <button type="button" class="dock-pill" data-dock-mode="build">Build with Blocks</button>
       <button type="button" class="dock-pill active" data-dock-mode="lifelike">Lifelike View</button>
     </div>
-    <button type="button" class="dock-pill dock-inside" id="dock-inside" aria-pressed="false" aria-label="Inside View" title="Inside View" hidden onclick="toggleInteriorView()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 11.2 12 4.2l8.4 7"/><path d="M5.6 10.4v9h12.8v-9"/><path d="M9.6 19.4v-5.2h4.8v5.2"/></svg>
-      <span id="dock-inside-label">Inside View</span>
-    </button>
     <button type="button" class="dock-pill dock-fish active" id="dock-fish" aria-pressed="true" aria-label="Fish Leap: on" title="Fish Leap: on" onclick="toggleFishLeap()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.9 12.6c2.8-4 7.8-4.8 11.5-2.2 1.2.9 2.1 1.9 2.8 2.2-.7.3-1.6 1.3-2.8 2.2-3.7 2.6-8.7 1.8-11.5-2.2Z"/><path d="M17.2 12.6 21.3 9.4v6.4Z"/><circle cx="7.1" cy="11.7" r=".9" fill="currentColor" stroke="none"/></svg>
     </button>
@@ -4387,6 +4461,8 @@ function handleReset() {
   followOwl = false;
   followOwlYieldUntil = 0;
   followOwlOffset = null;
+  try { if (interiorViewOpen) toggleInsideView(false, { silent: true, instant: true }); } catch (err) {}
+  try { resetInterior(); } catch (err) {}
   document.body.classList.remove("dock-hidden", "grownups-open");
   try { resetHouseStyle(); } catch (err) {}
   try { syncCalmPlayUI(); } catch (err) {}
@@ -6320,10 +6396,10 @@ function hexToRgb(hex) {
    const gb = document.getElementById("btn-grownups");
    if (gb) gb.setAttribute("aria-expanded", document.body.classList.contains("grownups-open") ? "true" : "false");
    try { syncHouseStyleUI(); } catch (err) {}
+   try { syncInteriorUI(); } catch (err) {}
    if (typeof hero3D !== "undefined" && hero3D && hero3D.fish && hero3D.fish.group) {
      hero3D.fish.group.visible = !!fishLeapEnabled;
    }
-   try { syncInteriorUI(); } catch (err) {}
    return true;
  }
 
@@ -6458,6 +6534,11 @@ function playCalmTone(kind) {
        voice("sine", 520, 1040, t0, 0.16, 0.15);
        voice("sine", 1320, 1760, t0 + 0.12, 0.16, 0.11);
        voice("triangle", 2093, 2637, t0 + 0.24, 0.22, 0.08);
+     } else if (kind === "tap") {
+       master.gain.setValueAtTime(0.42, t0);
+       voice("triangle", 640, 520, t0, 0.07, 0.13);
+       voice("sine", 880, 880, t0, 0.12, 0.12);
+       voice("sine", 1320, 1320, t0 + 0.05, 0.2, 0.07);
      } else if (kind === "quack") {
        master.gain.setValueAtTime(0.46, t0);
        voice("sawtooth", 420, 250, t0, 0.14, 0.13);
@@ -6471,10 +6552,6 @@ function playCalmTone(kind) {
        voice("square", 165, 130, t0 + 0.12, 0.1, 0.06);
        voice("triangle", 165, 130, t0 + 0.12, 0.1, 0.12);
        voice("sine", 900, 1200, t0 + 0.26, 0.1, 0.07);
-     } else if (kind === "tock") {
-       master.gain.setValueAtTime(0.4, t0);
-       voice("sine", 740, 560, t0, 0.08, 0.12);
-       voice("triangle", 1110, 830, t0 + 0.03, 0.07, 0.055);
      }
      calmAudioPlays.push(kind);
      if (calmAudioPlays.length > 40) calmAudioPlays.shift();
@@ -6509,10 +6586,10 @@ function playCalmTone(kind) {
 
  function toggleFollowOwl(force) {
    const next = typeof force === "boolean" ? force : !followOwl;
-   if (next && INTERIOR_CONFIG.inside) { try { toggleInteriorView(false, { silent: true }); } catch (err) {} }
    followOwl = next;
    followOwlYieldUntil = 0;
    followOwlOffset = null;
+   if (next && interiorViewOpen) { try { toggleInsideView(false, { silent: true, instant: true, keepCamera: true }); } catch (err) {} }
    if (next && typeof hero3D !== "undefined" && hero3D) {
      try {
        if (!getOwlFollowTarget(hero3D)) loadBlueprint("owl", { initial: false });
@@ -7154,6 +7231,7 @@ function selectFriendGoal(id) {
   if (followOwl) toggleFollowOwl(false);
   followOwlYieldUntil = 0;
   followOwlOffset = null;
+  if (interiorViewOpen) { try { toggleInsideView(false, { silent: true, instant: true, keepCamera: true }); } catch (err) {} }
   const h = hero3D;
   if (h) {
     try { buildFriendScene(h); } catch (err) {}
@@ -8624,7 +8702,6 @@ function renderMaterialSwatches() {
    try { syncFriendUI(); } catch (err) {}
    try { syncHouseStyleUI(); } catch (err) {}
    syncStudioDock();
-   try { syncInteriorUI(); } catch (err) {}
    try { syncTutorStage(); } catch (err) {}
    try { positionTutorPanel(); } catch (err) {}
  }
@@ -8633,7 +8710,6 @@ function renderMaterialSwatches() {
    opts = opts || {};
    const bp = BLUEPRINTS[id];
    if (!bp) return false;
-   if (INTERIOR_CONFIG.inside) { try { toggleInteriorView(false, { restoreCamera: false, silent: true }); } catch (err) {} }
    const map = new Map();
    for (let i = 0; i < bp.blocks.length; i++) {
      const b = bp.blocks[i];
@@ -9076,7 +9152,6 @@ function renderMaterialSwatches() {
    renderMaterialSwatches();
    bindStageIsolation();
    bindStudioDock();
-   try { bindInteriorUI(); } catch (err) {}
    window.addEventListener("resize", function () {
      if (getAudience() === "calm") applyAudienceLayout();
    });
@@ -11705,15 +11780,11 @@ function finalizeHouseStyle(THREE, group) {
   const siding = [];
   group.traverse(function (obj) {
     if (!obj.isMesh || !obj.material) return;
-    /* Inside View: roof/front meshes carry cloned cutaway materials — recognise them by cutSource so the
-       siding finish still knows every cedar/shingle surface (the clones are recoloured in place). */
-    const mat = obj.material;
-    const cutSrc = mat.userData && mat.userData.cutSource ? mat.userData.cutSource : null;
-    if (mat === baseCedar || (cutSrc && cutSrc === baseCedar)) {
+    if (obj.material === baseCedar) {
       obj.userData.sidingBase = baseCedar;
       obj.userData.sidingKind = "cedar";
       siding.push(obj);
-    } else if (mat === baseShingle || (cutSrc && cutSrc === baseShingle)) {
+    } else if (obj.material === baseShingle) {
       obj.userData.sidingBase = baseShingle;
       obj.userData.sidingKind = "shingle";
       siding.push(obj);
@@ -11753,75 +11824,11 @@ function registerHouseStyleKit(home, kit) {
   for (let k = 0; k < kit.glowMats.length; k++) ud.glowMats.push(kit.glowMats[k]);
 }
 
-/* Inside View: a style-swapped upper-window part joins the cutaway roof shell. Its meshes are tagged into
-   insideParts.roof and get their own fade-material clones (same recipe as createArchitecturalHome), so they
-   lift and fade with the roof instead of floating in mid-air when the room opens. */
-function adoptHouseStyleRoofPart(home, part) {
-  const ud = home && home.userData ? home.userData : null;
-  const parts = ud && ud.insideParts ? ud.insideParts : null;
-  if (!ud || !parts || !part) return;
-  const list = parts.roof || (parts.roof = []);
-  const cutMats = ud.cutMats || (ud.cutMats = []);
-  const inside = !!(typeof INTERIOR_CONFIG !== "undefined" && INTERIOR_CONFIG.inside);
-  const cloneFor = function (m) {
-    if (!m || !m.isMaterial) return m;
-    for (let i = 0; i < cutMats.length; i++) {
-      if (cutMats[i] && cutMats[i].userData && cutMats[i].userData.cutSource === m) return cutMats[i];
-    }
-    const c = m.clone();
-    c.userData = Object.assign({}, m.userData);
-    if (c.userData.baseOpacity === undefined) c.userData.baseOpacity = typeof m.opacity === "number" ? m.opacity : 1;
-    if (m.userData && m.userData.dayGlow !== undefined) c.userData.glowSource = m;
-    c.userData.cutSource = m;
-    if (ud.baseCedarMat && m === ud.baseCedarMat) c.userData.cutSidingKind = "cedar";
-    else if (ud.baseShingleMat && m === ud.baseShingleMat) c.userData.cutSidingKind = "shingle";
-    if (inside) { c.transparent = true; c.opacity = 0; c.needsUpdate = true; }
-    cutMats.push(c);
-    return c;
-  };
-  part.traverse(function (o) {
-    if (!o.isMesh || !o.material) return;
-    if (!o.userData.insidePart) {
-      o.userData.insidePart = "roof";
-      o.userData.insideBaseY = o.position.y;
-      list.push(o);
-    }
-    if (inside) { o.position.y = (o.userData.insideBaseY || 0) + 2.7; o.visible = false; }
-    o.material = Array.isArray(o.material) ? o.material.map(cloneFor) : cloneFor(o.material);
-  });
-}
-
-/* Counterpart of adoptHouseStyleRoofPart: when a style part is disposed, unlink its meshes from the roof
-   list and dispose + forget its cutaway clones so nothing dangles in insideParts / cutMats. */
-function detachHouseStyleRoofPart(home, part) {
-  const ud = home && home.userData ? home.userData : null;
-  const parts = ud && ud.insideParts ? ud.insideParts : null;
-  if (!ud || !parts || !part) return;
-  const list = parts.roof || [];
-  const cutMats = ud.cutMats || [];
-  part.traverse(function (o) {
-    if (!o.isMesh) return;
-    if (o.userData && o.userData.insidePart === "roof") {
-      const idx = list.indexOf(o);
-      if (idx >= 0) list.splice(idx, 1);
-    }
-    const mats = Array.isArray(o.material) ? o.material : [o.material];
-    for (let i = 0; i < mats.length; i++) {
-      const ci = cutMats.indexOf(mats[i]);
-      if (ci >= 0) {
-        cutMats.splice(ci, 1);
-        try { mats[i].dispose(); } catch (err) {}
-      }
-    }
-  });
-}
-
 /* Clean swap: remove the old part, dispose every geometry/instanced buffer, dispose its materials and
    unlink them from the home's tracked arrays (no orphan meshes, no orphan GPU resources). */
 function disposeHouseStylePart(home, part) {
   if (!home || !part) return;
   const ud = home.userData;
-  try { detachHouseStyleRoofPart(home, part); } catch (err) {}
   if (part.parent) part.parent.remove(part);
   part.traverse(function (obj) {
     if (obj && obj.isInstancedMesh && typeof obj.dispose === "function") {
@@ -11848,28 +11855,6 @@ function disposeHouseStylePart(home, part) {
   part.userData.glowMats = [];
 }
 
-/* Inside View: the cutaway roof/front meshes carry their own cloned materials, so copy the chosen siding
-   finish (color + maps + roughness) onto those clones to keep the lifted shell in step with the exterior. */
-function syncHouseSidingCutMats(home, ov) {
-  const ud = home && home.userData ? home.userData : null;
-  const cutMats = ud && ud.cutMats ? ud.cutMats : [];
-  for (let i = 0; i < cutMats.length; i++) {
-    const cm = cutMats[i];
-    const kind = cm && cm.userData ? cm.userData.cutSidingKind : null;
-    if (!kind) continue;
-    const src = (ov && ov[kind]) ? ov[kind] : (kind === "cedar" ? ud.baseCedarMat : ud.baseShingleMat);
-    if (!src) continue;
-    if (src.color && cm.color) cm.color.copy(src.color);
-    cm.map = src.map || null;
-    cm.bumpMap = src.bumpMap || null;
-    if (src.bumpScale !== undefined) cm.bumpScale = src.bumpScale;
-    cm.roughnessMap = src.roughnessMap || null;
-    if (src.roughness !== undefined) cm.roughness = src.roughness;
-    if (src.metalness !== undefined) cm.metalness = src.metalness;
-    cm.needsUpdate = true;
-  }
-}
-
 /* Siding / trim finish: swap the material on the home's cedar + shingle meshes (no mesh churn),
    disposing the previous override pair first. */
 function applyHouseSiding(home, styleId) {
@@ -11885,12 +11870,8 @@ function applyHouseSiding(home, styleId) {
   const def = HOUSE_SIDING_STYLES[styleId] || null;
   if (!def) {
     for (let m = 0; m < meshes.length; m++) {
-      const cur0 = meshes[m].material;
-      /* Inside View clones keep their own material so the cutaway fade keeps working; sync restores their look. */
-      if (cur0 && cur0.userData && cur0.userData.cutSource) continue;
       if (meshes[m].userData.sidingBase) meshes[m].material = meshes[m].userData.sidingBase;
     }
-    syncHouseSidingCutMats(home, null);
     return;
   }
   const THREE = ud.THREE;
@@ -11927,12 +11908,8 @@ function applyHouseSiding(home, styleId) {
   }
   for (let m2 = 0; m2 < meshes.length; m2++) {
     const kind2 = meshes[m2].userData.sidingKind || "cedar";
-    if (!ov[kind2]) continue;
-    const cur = meshes[m2].material;
-    if (cur && cur.userData && cur.userData.cutSource) continue;
-    meshes[m2].material = ov[kind2];
+    if (ov[kind2]) meshes[m2].material = ov[kind2];
   }
-  syncHouseSidingCutMats(home, ov);
 }
 
 /* Rebuild only the parts whose style differs from what the current home was built with. */
@@ -11963,7 +11940,6 @@ function applyHouseStyle(h) {
     home.add(next);
     parts[partId] = next;
     registerHouseStyleKit(home, kit);
-    if (partId === "windows") { try { adoptHouseStyleRoofPart(home, next); } catch (err) {} }
     built[partId] = HOUSE_CONFIG[partId];
     changed = true;
   }
@@ -11972,6 +11948,7 @@ function applyHouseStyle(h) {
     built.siding = HOUSE_CONFIG.siding;
     changed = true;
   }
+  try { refreshInteriorShell(home); try { updateInterior(h, 0, false); } catch (err) {} } catch (err) {}
   if (changed && h.scene && typeof h.scene.updateMatrixWorld === "function") h.scene.updateMatrixWorld(true);
   return changed;
 }
@@ -12098,6 +12075,1273 @@ window.__eduitHouse = {
   info: houseStyleInfo
 };
 
+/* =====================================================================
+   Inside View — IKEA-style cutaway + room decorator (Calm / Lifelike)
+   - INTERIOR_CONFIG keeps the four room choices, separate from DATA.
+   - Tapping "Inside View" lifts + fades the roof shell and fades the front
+     glass wall so the room reads like a dollhouse cutaway.
+   - Four glowing floor slots (rug, sofa, lamp, corner accent) cycle their
+     style on tap; every swap disposes the replaced part's geometries,
+     materials and textures (zero orphan meshes, bounded counts).
+   - Everything here is additive: the house, lighting, cat, owl, duck and
+     frog builders are untouched apart from small userData tags + hooks.
+   ===================================================================== */
+const INTERIOR_DEFAULTS = { rug: "woven", sofa: "cream", lamp: "lantern", accent: "monstera" };
+const INTERIOR_CONFIG = { rug: "woven", sofa: "cream", lamp: "lantern", accent: "monstera" };
+const INTERIOR_SLOT_ORDER = ["rug", "sofa", "lamp", "accent"];
+const INTERIOR_SLOT_LABELS = { rug: "Cozy Rug", sofa: "Cozy Sofa", lamp: "Warm Light", accent: "Corner Decor" };
+const INTERIOR_OPTIONS = {
+  rug: [
+    { id: "woven", label: "Round Woven" },
+    { id: "sage", label: "Sage Plush" },
+    { id: "terracotta", label: "Terracotta Pattern" }
+  ],
+  sofa: [
+    { id: "cream", label: "Cream Linen" },
+    { id: "cognac", label: "Warm Cognac" },
+    { id: "forest", label: "Forest Velvet" }
+  ],
+  lamp: [
+    { id: "lantern", label: "Paper Lantern" },
+    { id: "arch", label: "Brass Arch" },
+    { id: "hearth", label: "Warm Fireplace Hearth" }
+  ],
+  accent: [
+    { id: "monstera", label: "Potted Monstera" },
+    { id: "bookshelf", label: "Bookshelf" },
+    { id: "scratch", label: "Cat Scratching Post" }
+  ]
+};
+/* Slot anchors sit on the room floor (y = 0.33, the top of the oak slab). */
+const INTERIOR_ANCHORS = {
+  rug: { x: -1.4, y: 0.33, z: 0.85 },
+  sofa: { x: -1.45, y: 0.33, z: 0.35 },
+  lamp: { x: -2.45, y: 0.33, z: -1.75 },
+  accent: { x: 2.25, y: 0.33, z: -1.55 }
+};
+/* Inside View camera pose: front-right, looking into the open room. */
+const INTERIOR_CAMERA_POSE = { pos: [2.8, 5.6, 7.6], target: [-0.1, 0.9, 0.1] };
+/* Where the house cat curls up after walking in through the front door. */
+const INTERIOR_CAT_SPOT = { x: -1.9, z: 1.0, rotY: 0.55, scale: 0.36 };
+let interiorViewOpen = false;
+let interiorHintTimer = null;
+
+function interiorReducedMotion() {
+  try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (err) { return false; }
+}
+
+function interiorOption(slot, id) {
+  const list = INTERIOR_OPTIONS[slot] || [];
+  for (let i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+  return null;
+}
+
+/* Small deterministic canvas textures for the decorator (weaves, paper ribs, rugs). */
+function interiorCanvasTexture(THREE, w, h, draw) {
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  draw(ctx, w, h);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+/* Same as interiorCanvasTexture, registered on the slot kit so a swap disposes it cleanly. */
+function interiorKitTex(THREE, kit, w, h, draw) {
+  const tex = interiorCanvasTexture(THREE, w, h, draw);
+  kit.textures.push(tex);
+  return tex;
+}
+
+/* Shared soft warm ring used by the four slot rim highlights (additive, fades in with Inside View). */
+function createInteriorRingTexture(THREE) {
+  return interiorCanvasTexture(THREE, 128, 128, function (ctx, w, h) {
+    const cx = w / 2, cy = h / 2;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, w / 2);
+    g.addColorStop(0, "rgba(255,214,160,0)");
+    g.addColorStop(0.66, "rgba(255,214,160,0)");
+    g.addColorStop(0.80, "rgba(255,222,172,0.40)");
+    g.addColorStop(0.90, "rgba(255,240,208,0.95)");
+    g.addColorStop(0.96, "rgba(255,222,172,0.32)");
+    g.addColorStop(1, "rgba(255,214,160,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  });
+}
+
+/* Thin rod between two points (tripod legs, stems, logs, toy strings). */
+function interiorRod(THREE, parent, mat, ax, ay, az, bx, by, bz, radius, seg) {
+  const dx = bx - ax, dy = by - ay, dz = bz - az;
+  const len = Math.max(0.0001, Math.sqrt(dx * dx + dy * dy + dz * dz));
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, seg || 8), mat);
+  mesh.position.set((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx / len, dy / len, dz / len));
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+/* Stylized monstera leaf outline (two soft notches per side, pointed tip). */
+function monsteraLeafShape(THREE) {
+  const s = new THREE.Shape();
+  const pts = [
+    [0, -0.24], [0.1, -0.2], [0.25, -0.12], [0.31, -0.01], [0.17, 0.01], [0.31, 0.09],
+    [0.27, 0.19], [0.14, 0.17], [0.21, 0.29], [0, 0.37], [-0.21, 0.29], [-0.14, 0.17],
+    [-0.27, 0.19], [-0.31, 0.09], [-0.17, 0.01], [-0.31, -0.01], [-0.25, -0.12], [-0.1, -0.2]
+  ];
+  s.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) s.lineTo(pts[i][0], pts[i][1]);
+  s.closePath();
+  return s;
+}
+
+/* A. Cozy Rug — Round Woven / Sage Plush / Terracotta Pattern. */
+function buildInteriorRug(THREE, styleId, kit) {
+  const g = new THREE.Group();
+  let localTop = 0.034;
+  if (styleId === "sage") {
+    const rnd = heroRand(4421);
+    const pileTex = interiorKitTex(THREE, kit, 128, 128, function (ctx, w, h) {
+      ctx.fillStyle = "#A6BA95";
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 1100; i++) {
+        const x = rnd() * w, y = rnd() * h, r = 1 + rnd() * 2.4;
+        ctx.fillStyle = i % 3 === 0 ? "rgba(122,146,108,0.34)" : (i % 3 === 1 ? "rgba(198,214,180,0.34)" : "rgba(148,172,132,0.3)");
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+    const pileMat = kit.std(0xFFFFFF, 0.96, 0, { map: pileTex });
+    const rimMat = kit.std(0xAFC2A0, 0.96, 0);
+    houseStyleCyl(THREE, g, 1.22, 1.25, 0.04, 44, pileMat, 0, 0.022, 0, { castShadow: false });
+    houseStyleMesh(THREE, g, new THREE.TorusGeometry(1.15, 0.04, 10, 44), rimMat, 0, 0.046, 0, { castShadow: false, rot: [Math.PI / 2, 0, 0] });
+    localTop = 0.086;
+  } else if (styleId === "terracotta") {
+    const rnd = heroRand(5522);
+    const tex = interiorKitTex(THREE, kit, 256, 256, function (ctx, w, h) {
+      const cx = 128, cy = 128;
+      ctx.fillStyle = "#BC5E3E";
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 900; i++) {
+        ctx.fillStyle = i % 2 ? "rgba(255,214,180,0.05)" : "rgba(90,36,20,0.05)";
+        ctx.fillRect(rnd() * w, rnd() * h, 3, 1.4);
+      }
+      ctx.strokeStyle = "#F3E3C6";
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 116, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      for (let k = 0; k <= 48; k++) {
+        const a = (k / 48) * Math.PI * 2;
+        const rr = 98 + (k % 2 === 0 ? -7 : 7);
+        const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+        if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fillStyle = "#F3E3C6";
+      for (let d = 0; d < 12; d++) {
+        const a = (d / 12) * Math.PI * 2 + 0.26;
+        const x = cx + Math.cos(a) * 76, y = cy + Math.sin(a) * 76;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(a + Math.PI / 4);
+        ctx.fillRect(-7, -7, 14, 14);
+        ctx.restore();
+      }
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 52, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = "#8E3E27";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#F3E3C6";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    const mat = kit.std(0xFFFFFF, 0.94, 0, { map: tex });
+    houseStyleCyl(THREE, g, 1.25, 1.25, 0.032, 48, mat, 0, 0.018, 0, { castShadow: false });
+    localTop = 0.034;
+  } else {
+    const tex = interiorKitTex(THREE, kit, 256, 256, function (ctx, w, h) {
+      const cx = 128, cy = 128;
+      ctx.fillStyle = "#C9A678";
+      ctx.fillRect(0, 0, w, h);
+      const cols = ["#DCC094", "#C7A06E", "#B48858", "#D3B486"];
+      let ring = 0;
+      for (let r = 122; r > 8; r -= 9.5) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = cols[ring % cols.length];
+        ctx.lineWidth = 8.6;
+        ctx.stroke();
+        const n = Math.max(8, Math.round(r * 0.75));
+        ctx.strokeStyle = "rgba(118,84,50,0.30)";
+        ctx.lineWidth = 1.5;
+        for (let k = 0; k < n; k++) {
+          const a = (k / n) * Math.PI * 2 + ring * 0.37;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * (r - 4), cy + Math.sin(a) * (r - 4));
+          ctx.lineTo(cx + Math.cos(a + 0.11) * (r + 4), cy + Math.sin(a + 0.11) * (r + 4));
+          ctx.stroke();
+        }
+        ring++;
+      }
+    });
+    const mat = kit.std(0xFFFFFF, 0.95, 0, { map: tex });
+    houseStyleCyl(THREE, g, 1.25, 1.25, 0.032, 48, mat, 0, 0.018, 0, { castShadow: false });
+    localTop = 0.034;
+  }
+  g.userData.rugTop = 0.33 + localTop + 0.003;
+  g.userData.rugRadius = 1.25;
+  return g;
+}
+
+/* B. Sofa / Lounger — Cream Linen / Warm Cognac / Forest Velvet. */
+function buildInteriorSofa(THREE, styleId, kit) {
+  const g = new THREE.Group();
+  const leather = styleId === "cognac";
+  const velvet = styleId === "forest";
+  const bodyHex = leather ? 0xA65B2E : (velvet ? 0x2E5A44 : 0xEDE2CC);
+  const cushHex = leather ? 0xB56A32 : (velvet ? 0x38694F : 0xF6EDDB);
+  const legHex = leather ? 0x4E3524 : (velvet ? 0xC9A24B : 0xC39A6A);
+  const rnd = heroRand(7311 + styleId.length * 97);
+  const weaveTex = interiorKitTex(THREE, kit, 128, 128, function (ctx, w, h) {
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, w, h);
+    if (leather) {
+      for (let i = 0; i < 700; i++) {
+        ctx.fillStyle = i % 2 ? "rgba(60,30,10,0.05)" : "rgba(255,235,210,0.05)";
+        ctx.beginPath();
+        ctx.arc(rnd() * w, rnd() * h, 1 + rnd() * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      ctx.strokeStyle = velvet ? "rgba(255,255,255,0.07)" : "rgba(90,70,40,0.07)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 4) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 0; y < h; y += 4) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    }
+  });
+  weaveTex.wrapS = THREE.RepeatWrapping;
+  weaveTex.wrapT = THREE.RepeatWrapping;
+  weaveTex.repeat.set(2, 2);
+  const bodyMat = kit.std(bodyHex, leather ? 0.44 : (velvet ? 0.72 : 0.94), 0, { map: weaveTex, bumpMap: weaveTex, bumpScale: leather ? 0.004 : 0.008 });
+  const cushMat = kit.std(cushHex, leather ? 0.42 : (velvet ? 0.68 : 0.95), 0, { map: weaveTex, bumpMap: weaveTex, bumpScale: leather ? 0.004 : 0.008 });
+  const legMat = kit.std(legHex, velvet ? 0.3 : 0.66, velvet ? 0.85 : 0);
+  const legPos = [[-0.86, -0.33], [0.86, -0.33], [-0.86, 0.33], [0.86, 0.33]];
+  for (let i = 0; i < legPos.length; i++) {
+    houseStyleCyl(THREE, g, 0.034, 0.027, 0.17, 10, legMat, legPos[i][0], 0.085, legPos[i][1]);
+  }
+  houseStyleBox(THREE, g, 1.96, 0.24, 0.86, bodyMat, 0, 0.29, 0.02);
+  houseStyleBox(THREE, g, 1.96, 0.68, 0.16, bodyMat, 0, 0.5, -0.35);
+  houseStyleBox(THREE, g, 0.2, 0.54, 0.86, bodyMat, -0.88, 0.44, 0.02);
+  houseStyleBox(THREE, g, 0.2, 0.54, 0.86, bodyMat, 0.88, 0.44, 0.02);
+  houseStyleBox(THREE, g, 0.86, 0.16, 0.66, cushMat, -0.45, 0.49, 0.1);
+  houseStyleBox(THREE, g, 0.86, 0.16, 0.66, cushMat, 0.45, 0.49, 0.1);
+  houseStyleBox(THREE, g, 0.86, 0.46, 0.15, cushMat, -0.45, 0.77, -0.24, { rot: [-0.12, 0, 0] });
+  houseStyleBox(THREE, g, 0.86, 0.46, 0.15, cushMat, 0.45, 0.77, -0.24, { rot: [-0.12, 0, 0] });
+  if (leather) {
+    houseStyleCyl(THREE, g, 0.105, 0.105, 0.52, 14, cushMat, -0.6, 0.66, -0.04, { rot: [0, 0, Math.PI / 2] });
+    houseStyleCyl(THREE, g, 0.105, 0.105, 0.52, 14, cushMat, 0.6, 0.66, -0.04, { rot: [0, 0, Math.PI / 2] });
+  } else if (velvet) {
+    houseStyleCyl(THREE, g, 0.12, 0.12, 1.9, 14, bodyMat, 0, 0.9, -0.32, { rot: [0, 0, Math.PI / 2] });
+    const throwMat = kit.std(0xF3E9D6, 0.95, 0);
+    houseStyleBox(THREE, g, 0.46, 0.05, 0.6, throwMat, -0.52, 0.595, 0.14);
+    houseStyleBox(THREE, g, 0.46, 0.3, 0.05, throwMat, -0.52, 0.45, 0.46);
+  } else {
+    const sageMat = kit.std(0xB4C3A0, 0.94, 0);
+    const clayMat = kit.std(0xD79B7B, 0.94, 0);
+    houseStyleBox(THREE, g, 0.36, 0.36, 0.13, sageMat, -0.62, 0.75, -0.06, { rot: [-0.24, 0.28, 0.14] });
+    houseStyleBox(THREE, g, 0.36, 0.36, 0.13, clayMat, 0.62, 0.75, -0.06, { rot: [-0.24, -0.28, -0.14] });
+  }
+  return g;
+}
+
+/* C. Floor Lamp / Glow — Paper Lantern / Brass Arch / Warm Fireplace Hearth.
+   Each style carries its own shadowless warm PointLight (registered on userData.light). */
+function buildInteriorLamp(THREE, styleId, kit) {
+  const g = new THREE.Group();
+  const light = new THREE.PointLight(0xFFC98A, 0, 6.8, 2);
+  light.castShadow = false;
+  g.add(light);
+  let lightBase = 2.7;
+  const flames = [];
+  if (styleId === "arch") {
+    const brass = kit.std(0xC9A24B, 0.3, 0.85);
+    houseStyleCyl(THREE, g, 0.19, 0.24, 0.07, 22, kit.std(0x35413F, 0.55, 0.25), 0, 0.035, 0);
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.06, 0),
+      new THREE.Vector3(0, 1.05, 0),
+      new THREE.Vector3(0.04, 1.62, 0.05),
+      new THREE.Vector3(0.3, 1.95, 0.14),
+      new THREE.Vector3(0.68, 1.9, 0.27),
+      new THREE.Vector3(0.84, 1.6, 0.33)
+    ]);
+    houseStyleMesh(THREE, g, new THREE.TubeGeometry(curve, 30, 0.025, 8, false), brass, 0, 0, 0);
+    houseStyleCyl(THREE, g, 0.08, 0.27, 0.2, 24, brass, 0.84, 1.63, 0.33, { castShadow: false });
+    houseStyleMesh(THREE, g, new THREE.SphereGeometry(0.085, 14, 10), kit.glow(0xFFF1D4, 0xFFB86B, 1.9, 2.6), 0.84, 1.54, 0.33, { castShadow: false });
+    light.position.set(0.84, 1.48, 0.33);
+    light.color.setHex(0xFFB86B);
+    light.distance = 6.2;
+    lightBase = 3.1;
+  } else if (styleId === "hearth") {
+    const hearth = new THREE.Group();
+    hearth.position.set(0.12, 0, -0.15);
+    g.add(hearth);
+    const stone = kit.std(0xD9D0C1, 0.92, 0);
+    const stoneDark = kit.std(0xC4B9A7, 0.94, 0);
+    const soot = kit.std(0x241A14, 0.96, 0);
+    houseStyleBox(THREE, hearth, 1.08, 0.08, 0.52, stoneDark, 0, 0.04, 0);
+    houseStyleBox(THREE, hearth, 0.17, 0.78, 0.42, stone, -0.455, 0.47, 0);
+    houseStyleBox(THREE, hearth, 0.17, 0.78, 0.42, stone, 0.455, 0.47, 0);
+    houseStyleBox(THREE, hearth, 0.74, 0.78, 0.07, stone, 0, 0.47, -0.19);
+    houseStyleBox(THREE, hearth, 1.1, 0.11, 0.52, stone, 0, 0.915, 0);
+    houseStyleBox(THREE, hearth, 0.74, 0.68, 0.06, soot, 0, 0.45, -0.12);
+    const logMat = kit.std(0x6E4B2F, 0.9, 0);
+    interiorRod(THREE, hearth, logMat, -0.27, 0.15, 0.03, 0.27, 0.17, 0.07, 0.052, 10);
+    interiorRod(THREE, hearth, logMat, -0.25, 0.235, 0.0, 0.25, 0.22, 0.03, 0.048, 10);
+    interiorRod(THREE, hearth, logMat, -0.2, 0.15, 0.13, 0.22, 0.16, 0.11, 0.045, 10);
+    const emberMat = kit.glow(0xFF8A3A, 0xFF6A1E, 1.6, 2.2);
+    const emberSpots = [[-0.16, 0.115, 0.09], [-0.02, 0.11, 0.13], [0.12, 0.115, 0.07], [0.05, 0.12, 0.02], [-0.09, 0.12, 0.02]];
+    for (let e = 0; e < emberSpots.length; e++) {
+      houseStyleMesh(THREE, hearth, new THREE.SphereGeometry(0.032 + (e % 2) * 0.012, 8, 6), emberMat, emberSpots[e][0], emberSpots[e][1], emberSpots[e][2], { castShadow: false });
+    }
+    const flameMat = kit.glow(0xFF9A3C, 0xFF7A22, 1.5, 2.1);
+    const coreMat = kit.glow(0xFFE08A, 0xFFC65A, 1.9, 2.6);
+    const flameSpecs = [[-0.13, 0.3, 0.05, 0.085, 0.26, 0.0], [0.02, 0.35, 0.06, 0.1, 0.32, 1.7], [0.15, 0.29, 0.04, 0.075, 0.24, 3.1]];
+    for (let f = 0; f < flameSpecs.length; f++) {
+      const fs = flameSpecs[f];
+      const cone = houseStyleMesh(THREE, hearth, new THREE.ConeGeometry(fs[3], fs[4], 10), flameMat, fs[0], fs[1], fs[2], { castShadow: false });
+      flames.push({ mesh: cone, baseY: fs[1], phase: fs[5] });
+      const core = houseStyleMesh(THREE, hearth, new THREE.ConeGeometry(fs[3] * 0.5, fs[4] * 0.62, 8), coreMat, fs[0], fs[1] - fs[4] * 0.14, fs[2] + 0.012, { castShadow: false });
+      flames.push({ mesh: core, baseY: fs[1] - fs[4] * 0.14, phase: fs[5] + 1.1 });
+    }
+    light.position.set(0, 0.66, 0.22);
+    light.color.setHex(0xFF8A3D);
+    light.distance = 7.6;
+    lightBase = 4.3;
+  } else {
+    const wood = kit.std(0xC39A6A, 0.66, 0);
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2 + 0.6;
+      interiorRod(THREE, g, wood, Math.cos(a) * 0.31, 0.02, Math.sin(a) * 0.31, Math.cos(a) * 0.035, 1.14, Math.sin(a) * 0.035, 0.021, 8);
+    }
+    houseStyleCyl(THREE, g, 0.05, 0.06, 0.08, 10, wood, 0, 1.16, 0);
+    interiorRod(THREE, g, kit.std(0x3A3F3C, 0.6, 0.2), 0, 1.2, 0, 0, 1.3, 0, 0.008, 6);
+    const rnd = heroRand(8821);
+    const paperTex = interiorKitTex(THREE, kit, 128, 128, function (ctx, w, h) {
+      ctx.fillStyle = "#FFF3DA";
+      ctx.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 12) {
+        ctx.strokeStyle = "rgba(196,150,96,0.42)";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(0, y + 6);
+        ctx.lineTo(w, y + 6);
+        ctx.stroke();
+      }
+      for (let i = 0; i < 260; i++) {
+        ctx.fillStyle = "rgba(214,170,110,0.16)";
+        ctx.fillRect(rnd() * w, rnd() * h, 2.5, 1.2);
+      }
+    });
+    const paperMat = kit.std(0xFFF4DE, 0.9, 0, { map: paperTex, emissive: new THREE.Color(0xFFC27A), emissiveMap: paperTex, emissiveIntensity: 0.85 });
+    paperMat.userData.dayGlow = 0.85;
+    paperMat.userData.nightGlow = 1.6;
+    kit.glowMats.push(paperMat);
+    const globe = houseStyleMesh(THREE, g, new THREE.SphereGeometry(0.33, 26, 18), paperMat, 0, 1.56, 0, { castShadow: false });
+    globe.scale.set(1, 0.9, 1);
+    houseStyleCyl(THREE, g, 0.085, 0.085, 0.035, 14, wood, 0, 1.862, 0, { castShadow: false });
+    houseStyleCyl(THREE, g, 0.095, 0.095, 0.035, 14, wood, 0, 1.258, 0, { castShadow: false });
+    light.position.set(0, 1.56, 0);
+    light.color.setHex(0xFFC98A);
+    light.distance = 6.6;
+    lightBase = 2.9;
+  }
+  g.userData.light = light;
+  g.userData.lightBase = lightBase;
+  g.userData.flames = flames;
+  return g;
+}
+
+/* D. Corner Accent — Potted Monstera / Bookshelf / Cat Scratching Post. */
+function buildInteriorAccent(THREE, styleId, kit) {
+  const g = new THREE.Group();
+  if (styleId === "bookshelf") {
+    const oak = kit.texMat(kit.tex("oak"), 0xD9B585, 0.62, 0.025);
+    houseStyleBox(THREE, g, 0.86, 0.05, 0.34, oak, 0, 0.42, 0);
+    houseStyleBox(THREE, g, 0.86, 0.05, 0.34, oak, 0, 1.02, 0);
+    houseStyleBox(THREE, g, 0.05, 0.65, 0.34, oak, -0.405, 0.72, 0);
+    houseStyleBox(THREE, g, 0.05, 0.65, 0.34, oak, 0.405, 0.72, 0);
+    houseStyleBox(THREE, g, 0.76, 0.04, 0.31, oak, 0, 0.72, 0);
+    houseStyleBox(THREE, g, 0.04, 0.6, 0.31, oak, 0, 0.72, 0);
+    const feet = [[-0.36, -0.12], [0.36, -0.12], [-0.36, 0.12], [0.36, 0.12]];
+    for (let f = 0; f < feet.length; f++) houseStyleCyl(THREE, g, 0.028, 0.024, 0.05, 8, oak, feet[f][0], 0.025, feet[f][1]);
+    const bookCount = 19;
+    const bookGeo = new THREE.BoxGeometry(0.046, 0.21, 0.2);
+    const bookMat = kit.std(0xFFFFFF, 0.82, 0);
+    const books = new THREE.InstancedMesh(bookGeo, bookMat, bookCount);
+    books.castShadow = true;
+    books.receiveShadow = true;
+    books.name = "InteriorBooks";
+    const dummy = new THREE.Object3D();
+    const palette = [0xD26A4A, 0xE0B24C, 0x5C8A6E, 0x3F6B8A, 0xE8DCC4, 0x8A5C7A, 0xC97B4A, 0x6E8F7A];
+    const col = new THREE.Color();
+    const rnd = heroRand(6613);
+    let bi = 0;
+    for (let i = 0; i < 7; i++) {
+      const hgt = 0.86 + rnd() * 0.14;
+      dummy.position.set(-0.325 + i * 0.047, 0.445 + 0.105 * hgt, 0);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, hgt, 1);
+      dummy.updateMatrix();
+      books.setMatrixAt(bi, dummy.matrix);
+      books.setColorAt(bi, col.setHex(palette[(i * 3 + 1) % palette.length]));
+      bi++;
+    }
+    for (let i = 0; i < 7; i++) {
+      const hgt = 0.84 + rnd() * 0.14;
+      dummy.position.set(0.045 + i * 0.047, 0.74 + 0.105 * hgt, 0);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, hgt, 1);
+      dummy.updateMatrix();
+      books.setMatrixAt(bi, dummy.matrix);
+      books.setColorAt(bi, col.setHex(palette[(i * 2 + 4) % palette.length]));
+      bi++;
+    }
+    for (let i = 0; i < 5; i++) {
+      dummy.position.set(0.19, 0.468 + i * 0.047, 0);
+      dummy.rotation.set(0, 0, Math.PI / 2);
+      dummy.scale.set(1, 0.92 - i * 0.04, 1);
+      dummy.updateMatrix();
+      books.setMatrixAt(bi, dummy.matrix);
+      books.setColorAt(bi, col.setHex(palette[(i * 5 + 2) % palette.length]));
+      bi++;
+    }
+    books.instanceMatrix.needsUpdate = true;
+    if (books.instanceColor) books.instanceColor.needsUpdate = true;
+    g.add(books);
+    const potMat = kit.std(0xC97A5A, 0.85, 0);
+    const leafMat = kit.std(0x4C8250, 0.75, 0, { side: THREE.DoubleSide });
+    const leafGeo = new THREE.ShapeGeometry(monsteraLeafShape(THREE), 4);
+    houseStyleCyl(THREE, g, 0.075, 0.06, 0.11, 12, potMat, -0.2, 0.795, 0.02, { castShadow: false });
+    for (let l = 0; l < 3; l++) {
+      const lm = houseStyleMesh(THREE, g, leafGeo, leafMat, -0.2, 0.93, 0.02, { castShadow: false });
+      lm.scale.setScalar(0.3);
+      lm.rotation.set(-0.5 + l * 0.4, l * 2.1, 0.2 - l * 0.2);
+    }
+  } else if (styleId === "scratch") {
+    const wood = kit.std(0xD3AE7E, 0.7, 0);
+    const sisalTex = interiorKitTex(THREE, kit, 64, 64, function (ctx, w, h) {
+      ctx.fillStyle = "#C9B287";
+      ctx.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 5) {
+        ctx.strokeStyle = y % 10 === 0 ? "rgba(120,98,62,0.5)" : "rgba(238,220,180,0.45)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(0, y + 2);
+        ctx.lineTo(w, y + 2);
+        ctx.stroke();
+      }
+    });
+    sisalTex.wrapS = THREE.RepeatWrapping;
+    sisalTex.wrapT = THREE.RepeatWrapping;
+    sisalTex.repeat.set(2, 3);
+    const sisal = kit.std(0xFFFFFF, 0.95, 0, { map: sisalTex, bumpMap: sisalTex, bumpScale: 0.02 });
+    houseStyleCyl(THREE, g, 0.3, 0.33, 0.06, 26, wood, 0, 0.03, 0);
+    houseStyleCyl(THREE, g, 0.082, 0.082, 0.78, 18, sisal, 0, 0.45, 0);
+    houseStyleCyl(THREE, g, 0.25, 0.28, 0.07, 26, wood, 0, 0.875, 0);
+    houseStyleCyl(THREE, g, 0.19, 0.2, 0.05, 22, kit.std(0xD08A6A, 0.95, 0), 0, 0.935, 0);
+    interiorRod(THREE, g, kit.std(0x3A3F3C, 0.6, 0.2), 0.235, 0.86, 0.02, 0.235, 0.68, 0.02, 0.006, 6);
+    houseStyleMesh(THREE, g, new THREE.SphereGeometry(0.058, 12, 10), kit.std(0xD26A4A, 0.9, 0), 0.235, 0.63, 0.02, { castShadow: false });
+  } else {
+    const terracotta = kit.std(0xC06A4A, 0.86, 0);
+    houseStyleCyl(THREE, g, 0.27, 0.2, 0.44, 22, terracotta, 0, 0.22, 0);
+    houseStyleMesh(THREE, g, new THREE.TorusGeometry(0.262, 0.03, 10, 26), terracotta, 0, 0.445, 0, { rot: [Math.PI / 2, 0, 0] });
+    houseStyleCyl(THREE, g, 0.235, 0.235, 0.03, 18, kit.std(0x3A2A1E, 0.96, 0), 0, 0.44, 0, { castShadow: false });
+    const stemMat = kit.std(0x4E7A44, 0.75, 0);
+    const leafMat = kit.std(0x3F7A4A, 0.72, 0, { side: THREE.DoubleSide });
+    const leafGeo = new THREE.ShapeGeometry(monsteraLeafShape(THREE), 4);
+    const stems = [
+      [0.0, 1.18, 0.02, 0.4, 0.06, 1.12],
+      [0.17, 1.02, 0.1, 1.9, 0.2, 1.0],
+      [-0.17, 0.98, 0.08, 4.3, 0.24, 1.05],
+      [0.06, 0.92, -0.16, 3.1, -0.08, 0.95],
+      [-0.08, 1.08, -0.08, 5.2, -0.05, 0.9],
+      [0.2, 0.86, -0.05, 0.8, 0.12, 0.82]
+    ];
+    for (let s = 0; s < stems.length; s++) {
+      const sp = stems[s];
+      interiorRod(THREE, g, stemMat, 0, 0.44, 0, sp[0], sp[1], sp[2], 0.012, 6);
+      const tilt = new THREE.Group();
+      tilt.position.set(sp[0], sp[1], sp[2]);
+      tilt.rotation.y = sp[3];
+      const lean = new THREE.Group();
+      lean.rotation.x = -0.95 + sp[4];
+      tilt.add(lean);
+      const leaf = new THREE.Mesh(leafGeo, leafMat);
+      leaf.position.set(0, 0.22, 0);
+      leaf.scale.setScalar(sp[5]);
+      leaf.castShadow = true;
+      leaf.receiveShadow = true;
+      lean.add(leaf);
+      g.add(tilt);
+    }
+  }
+  return g;
+}
+
+/* ---- Cutaway shell: the roof shell + front glass wall fade through per-mesh material clones
+   (the house's own materials stay untouched so exterior styling / materialize fade keep working). ---- */
+function makeInteriorShellClone(THREE, baseMat) {
+  const clone = baseMat.clone();
+  clone.userData = Object.assign({}, baseMat.userData || {});
+  const baseOpacity = baseMat.userData && baseMat.userData.baseOpacity !== undefined ? baseMat.userData.baseOpacity : baseMat.opacity;
+  clone.userData.baseOpacity = baseOpacity;
+  clone.userData.alwaysTransparent = true;
+  clone.transparent = true;
+  clone.opacity = baseOpacity;
+  clone.needsUpdate = true;
+  return clone;
+}
+
+/* Collect (or re-collect) every tagged shell mesh in the home. Called on build and again after the
+   exterior customizer rebuilds the upper windows part or swaps the siding material. */
+function refreshInteriorShell(home) {
+  const st = home && home.userData ? home.userData.interior : null;
+  if (!st) return;
+  const THREE = st.THREE;
+  /* The exterior customizer can rebuild the upper windows part: keep its new meshes tagged so they lift with the roof. */
+  const winPart = home.userData && home.userData.styleParts ? home.userData.styleParts.windows : null;
+  if (winPart && winPart.traverse) {
+    winPart.userData.interiorShell = "roof";
+    winPart.traverse(function (o) { if (o.isMesh) o.userData.interiorShell = "roof"; });
+  }
+  const found = { roof: [], front: [] };
+  home.traverse(function (o) {
+    if (o.isMesh && o.userData && (o.userData.interiorShell === "roof" || o.userData.interiorShell === "front")) {
+      found[o.userData.interiorShell].push(o);
+    }
+  });
+  const keys = ["roof", "front"];
+  for (let k = 0; k < keys.length; k++) {
+    const key = keys[k];
+    const list = st.shell[key];
+    for (let i = list.length - 1; i >= 0; i--) {
+      if (found[key].indexOf(list[i].mesh) === -1) {
+        const en = list[i];
+        if (en.clone) {
+          try { en.clone.dispose(); } catch (err) {}
+          const idx = st.shellMats.indexOf(en.clone);
+          if (idx >= 0) st.shellMats.splice(idx, 1);
+        }
+        list.splice(i, 1);
+      }
+    }
+    for (let j = 0; j < found[key].length; j++) {
+      const mesh = found[key][j];
+      let entry = null;
+      for (let e = 0; e < list.length; e++) if (list[e].mesh === mesh) { entry = list[e]; break; }
+      if (!entry) {
+        const clone = makeInteriorShellClone(THREE, mesh.material);
+        entry = { mesh: mesh, baseMat: mesh.material, clone: clone, baseOpacity: clone.userData.baseOpacity, baseY: mesh.position.y, baseZ: mesh.position.z, baseCastShadow: mesh.castShadow };
+        list.push(entry);
+        st.shellMats.push(clone);
+        mesh.material = clone;
+      } else if (mesh.material !== entry.clone) {
+        /* The exterior customizer swapped the material on this mesh (siding / trim): re-clone from it. */
+        if (mesh.material !== entry.baseMat) {
+          try { entry.clone.dispose(); } catch (err) {}
+          const idx2 = st.shellMats.indexOf(entry.clone);
+          if (idx2 >= 0) st.shellMats.splice(idx2, 1);
+          entry.baseMat = mesh.material;
+          entry.clone = makeInteriorShellClone(THREE, entry.baseMat);
+          entry.baseOpacity = entry.clone.userData.baseOpacity;
+          st.shellMats.push(entry.clone);
+        }
+        mesh.material = entry.clone;
+      }
+    }
+  }
+}
+
+function disposeInteriorShell(st) {
+  const keys = ["roof", "front"];
+  for (let k = 0; k < keys.length; k++) {
+    const list = st.shell[keys[k]];
+    for (let i = 0; i < list.length; i++) {
+      const entry = list[i];
+      if (entry.mesh) {
+        if (entry.mesh.material === entry.clone) entry.mesh.material = entry.baseMat;
+        entry.mesh.position.y = entry.baseY;
+        entry.mesh.position.z = entry.baseZ;
+        entry.mesh.castShadow = entry.baseCastShadow;
+        entry.mesh.visible = true;
+      }
+      if (entry.clone) {
+        try { entry.clone.dispose(); } catch (err) {}
+        const idx = st.shellMats.indexOf(entry.clone);
+        if (idx >= 0) st.shellMats.splice(idx, 1);
+      }
+    }
+    list.length = 0;
+  }
+}
+
+/* ---- Warm rim highlights (4 additive floor rings) + generous invisible tap pads ---- */
+function buildInteriorRims(st) {
+  const THREE = st.THREE;
+  const ringTex = createInteriorRingTexture(THREE);
+  st.ringTex = ringTex;
+  const specs = [
+    { slot: "rug", x: -1.4, y: 0.34, z: 0.85, sx: 3.02, sz: 3.02, phase: 0.0 },
+    { slot: "sofa", x: -1.45, y: 0.34, z: 0.36, sx: 2.78, sz: 1.98, phase: 1.3 },
+    { slot: "lamp", x: -2.45, y: 0.34, z: -1.75, sx: 1.9, sz: 1.9, phase: 2.1 },
+    { slot: "accent", x: 2.25, y: 0.34, z: -1.55, sx: 1.76, sz: 1.76, phase: 3.0 }
+  ];
+  for (let i = 0; i < specs.length; i++) {
+    const spec = specs[i];
+    const mat = new THREE.MeshBasicMaterial({ map: ringTex, color: 0xFFD9A6, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(spec.sx, spec.sz), mat);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.set(spec.x, spec.y, spec.z);
+    mesh.renderOrder = 3;
+    mesh.visible = false;
+    mesh.name = "InteriorRim-" + spec.slot;
+    st.group.add(mesh);
+    st.rims.push({ slot: spec.slot, mesh: mesh, mat: mat, phase: spec.phase });
+  }
+}
+
+function buildInteriorHitPads(st) {
+  const THREE = st.THREE;
+  const padMat = new THREE.MeshBasicMaterial({ visible: false });
+  st.padMat = padMat;
+  const specs = {
+    rug: { geo: new THREE.CylinderGeometry(1.34, 1.34, 0.12, 20), x: -1.4, y: 0.4, z: 0.85 },
+    sofa: { geo: new THREE.BoxGeometry(2.16, 1.34, 1.16), x: -1.45, y: 1.0, z: 0.36 },
+    lamp: { geo: new THREE.CylinderGeometry(0.96, 0.96, 2.4, 16), x: -2.45, y: 1.5, z: -1.75 },
+    accent: { geo: new THREE.CylinderGeometry(0.72, 0.72, 1.5, 16), x: 2.25, y: 1.06, z: -1.55 }
+  };
+  for (let i = 0; i < INTERIOR_SLOT_ORDER.length; i++) {
+    const slot = INTERIOR_SLOT_ORDER[i];
+    const spec = specs[slot];
+    if (!spec) continue;
+    const mesh = new THREE.Mesh(spec.geo, padMat);
+    mesh.position.set(spec.x, spec.y, spec.z);
+    mesh.visible = false;
+    mesh.name = "InteriorPick-" + slot;
+    mesh.userData.interiorSlot = slot;
+    st.group.add(mesh);
+    st.hitPads[slot] = mesh;
+  }
+}
+
+/* ---- Per-home interior state ---- */
+function buildInteriorSlot(st, slot) {
+  const id = INTERIOR_CONFIG[slot];
+  if (st.slots[slot]) disposeInteriorObject(st, st.slots[slot]);
+  st.slots[slot] = null;
+  st.built[slot] = "";
+  const kit = createHouseStyleKit(st.THREE, st.home);
+  let g = null;
+  if (slot === "rug") g = buildInteriorRug(st.THREE, id, kit);
+  else if (slot === "sofa") g = buildInteriorSofa(st.THREE, id, kit);
+  else if (slot === "lamp") g = buildInteriorLamp(st.THREE, id, kit);
+  else if (slot === "accent") g = buildInteriorAccent(st.THREE, id, kit);
+  if (!g) return null;
+  const anchor = INTERIOR_ANCHORS[slot];
+  g.position.set(anchor.x, anchor.y, anchor.z);
+  g.userData.interiorSlot = slot;
+  g.userData.interiorStyle = id;
+  g.userData.materials = kit.materials;
+  g.userData.textures = kit.textures;
+  g.userData.glowMats = kit.glowMats;
+  g.name = "InteriorSlot-" + slot + "-" + id;
+  st.group.add(g);
+  st.slots[slot] = g;
+  st.built[slot] = id;
+  for (let m = 0; m < kit.materials.length; m++) st.partMats.push(kit.materials[m]);
+  for (let t = 0; t < kit.textures.length; t++) st.texs.push(kit.textures[t]);
+  for (let gm = 0; gm < kit.glowMats.length; gm++) {
+    const mat = kit.glowMats[gm];
+    if (mat.userData.dayGlow === undefined) mat.userData.dayGlow = mat.emissiveIntensity !== undefined ? mat.emissiveIntensity : 1;
+    st.glowMats.push(mat);
+  }
+  if (slot === "rug") {
+    st.rugTop = g.userData.rugTop || 0.366;
+    st.catSpot.y = st.rugTop + 0.004;
+  }
+  if (slot === "lamp") {
+    st.light = g.userData.light || null;
+    st.lightBase = g.userData.lightBase || 0;
+    st.lightStyle = id;
+    st.flames = g.userData.flames || [];
+  }
+  return g;
+}
+
+function rebuildInteriorSlot(st, slot) {
+  buildInteriorSlot(st, slot);
+}
+
+function disposeInteriorObject(st, g) {
+  if (!g) return;
+  if (g.parent) g.parent.remove(g);
+  g.traverse(function (o) {
+    if (o.isInstancedMesh && typeof o.dispose === "function") { try { o.dispose(); } catch (err) {} }
+    if (o.isMesh && o.geometry) { try { o.geometry.dispose(); } catch (err) {} }
+  });
+  const mats = (g.userData && g.userData.materials) || [];
+  for (let i = 0; i < mats.length; i++) {
+    try { mats[i].dispose(); } catch (err) {}
+    let idx = st.partMats.indexOf(mats[i]);
+    if (idx >= 0) st.partMats.splice(idx, 1);
+    idx = st.glowMats.indexOf(mats[i]);
+    if (idx >= 0) st.glowMats.splice(idx, 1);
+  }
+  const texs = (g.userData && g.userData.textures) || [];
+  for (let j = 0; j < texs.length; j++) {
+    try { texs[j].dispose(); } catch (err) {}
+    const tIdx = st.texs.indexOf(texs[j]);
+    if (tIdx >= 0) st.texs.splice(tIdx, 1);
+  }
+  if (g.userData) {
+    g.userData.materials = [];
+    g.userData.textures = [];
+    g.userData.glowMats = [];
+  }
+}
+
+function ensureInterior(h, home) {
+  h = h || (typeof hero3D !== "undefined" ? hero3D : null);
+  if (!h) return null;
+  home = home || findHouseStyleHome(h);
+  if (!home || !h.THREE) return null;
+  if (home.userData.interior) return home.userData.interior;
+  try {
+    const THREE = h.THREE;
+    const st = {
+      THREE: THREE,
+      home: home,
+      group: new THREE.Group(),
+      slots: { rug: null, sofa: null, lamp: null, accent: null },
+      built: { rug: "", sofa: "", lamp: "", accent: "" },
+      partMats: [],
+      texs: [],
+      glowMats: [],
+      shellMats: [],
+      shell: { roof: [], front: [] },
+      originals: [],
+      rims: [],
+      hitPads: {},
+      padMat: null,
+      ringTex: null,
+      light: null,
+      lightBase: 0,
+      lightStyle: "",
+      flames: [],
+      rugTop: 0.366,
+      catSpot: { x: INTERIOR_CAT_SPOT.x, y: 0.37, z: INTERIOR_CAT_SPOT.z, rotY: INTERIOR_CAT_SPOT.rotY, scale: INTERIOR_CAT_SPOT.scale },
+      cut: interiorViewOpen ? 1 : 0,
+      target: interiorViewOpen ? 1 : 0,
+      open: !!interiorViewOpen,
+      pulse: { rug: 0, sofa: 0, lamp: 0, accent: 0 }
+    };
+    st.group.name = "InteriorDecor";
+    home.userData.interior = st;
+    home.add(st.group);
+    /* The decorator replaces the original rug, sofa and floor lamp (tagged at build time). */
+    home.traverse(function (o) {
+      if (o.userData && o.userData.interiorOriginal && o.visible) {
+        o.visible = false;
+        st.originals.push(o);
+      }
+    });
+    for (let i = 0; i < INTERIOR_SLOT_ORDER.length; i++) buildInteriorSlot(st, INTERIOR_SLOT_ORDER[i]);
+    buildInteriorRims(st);
+    buildInteriorHitPads(st);
+    refreshInteriorShell(home);
+    bindInteriorWheel(h);
+    return st;
+  } catch (err) {
+    try { delete home.userData.interior; } catch (err2) {}
+    return null;
+  }
+}
+
+function disposeInteriorModule(h) {
+  h = h || (typeof hero3D !== "undefined" ? hero3D : null);
+  const home = h ? findHouseStyleHome(h) : null;
+  const st = home && home.userData ? home.userData.interior : null;
+  if (!st) return false;
+  if (interiorViewOpen) {
+    interiorViewOpen = false;
+    try { document.body.classList.remove("inside-open"); } catch (err) {}
+  }
+  for (let i = 0; i < INTERIOR_SLOT_ORDER.length; i++) {
+    const slot = INTERIOR_SLOT_ORDER[i];
+    disposeInteriorObject(st, st.slots[slot]);
+    st.slots[slot] = null;
+    st.built[slot] = "";
+  }
+  for (let r = 0; r < st.rims.length; r++) {
+    const rim = st.rims[r];
+    if (rim.mesh) {
+      if (rim.mesh.parent) rim.mesh.parent.remove(rim.mesh);
+      try { rim.mesh.geometry.dispose(); } catch (err) {}
+    }
+    try { rim.mat.dispose(); } catch (err) {}
+  }
+  st.rims.length = 0;
+  for (let p = 0; p < INTERIOR_SLOT_ORDER.length; p++) {
+    const pad = st.hitPads[INTERIOR_SLOT_ORDER[p]];
+    if (pad) {
+      if (pad.parent) pad.parent.remove(pad);
+      try { pad.geometry.dispose(); } catch (err) {}
+    }
+  }
+  st.hitPads = {};
+  if (st.padMat) { try { st.padMat.dispose(); } catch (err) {} st.padMat = null; }
+  if (st.ringTex) { try { st.ringTex.dispose(); } catch (err) {} st.ringTex = null; }
+  disposeInteriorShell(st);
+  for (let o = 0; o < st.originals.length; o++) {
+    if (st.originals[o]) st.originals[o].visible = true;
+  }
+  st.originals.length = 0;
+  if (st.group && st.group.parent) st.group.parent.remove(st.group);
+  try { delete home.userData.interior; } catch (err) {}
+  return true;
+}
+
+/* Materialize fade for decorator parts (mirrors applyMaterializeVisuals without touching house materials). */
+function setInteriorMaterialAlpha(mat, k) {
+  if (!mat) return;
+  const ud = mat.userData || {};
+  const base = ud.baseOpacity !== undefined ? ud.baseOpacity : 1;
+  const always = !!ud.alwaysTransparent;
+  const fadeOn = k < 0.999;
+  if (!always && mat.transparent !== fadeOn) {
+    mat.transparent = fadeOn;
+    mat.needsUpdate = true;
+  }
+  mat.opacity = base * k;
+}
+
+/* Per-frame cutaway + decorator update. dt = 0 applies state without advancing time. */
+function updateInterior(h, dt, reduceMotion) {
+  h = h || (typeof hero3D !== "undefined" ? hero3D : null);
+  if (!h || !h.archGroup) return;
+  const home = findHouseStyleHome(h);
+  const st = home && home.userData ? home.userData.interior : null;
+  if (!st) return;
+  const step = typeof dt === "number" && isFinite(dt) ? Math.max(0, Math.min(0.12, dt)) : 0;
+  const reduce = reduceMotion === true || (reduceMotion === undefined && interiorReducedMotion());
+  if (reduce) {
+    st.cut = st.target;
+  } else if (st.cut !== st.target) {
+    const dir = st.target > st.cut ? 1 : -1;
+    const speed = dir > 0 ? 1.25 : 1.7;
+    st.cut = Math.max(0, Math.min(1, st.cut + dir * step * speed));
+    if ((dir > 0 && st.cut > st.target) || (dir < 0 && st.cut < st.target)) st.cut = st.target;
+  }
+  const c = st.cut;
+  const e = c * c * (3 - 2 * c);
+  const matK = smooth01(0.06, 0.72, h.matProgress);
+  const t = h.animTime || 0;
+  /* 1. Roof lifts + dissolves; front glass wall dissolves (door frame stays). */
+  const roofA = (1 - smooth01(0.04, 0.82, e)) * matK;
+  const frontA = (1 - smooth01(0.02, 0.68, e)) * matK;
+  for (let i = 0; i < st.shell.roof.length; i++) {
+    const en = st.shell.roof[i];
+    en.mesh.position.y = en.baseY + e * 1.55;
+    en.mesh.position.z = en.baseZ + e * 0.1;
+    en.clone.opacity = en.baseOpacity * roofA;
+    en.mesh.visible = roofA > 0.004;
+    en.mesh.castShadow = en.baseCastShadow && roofA > 0.55;
+  }
+  for (let j = 0; j < st.shell.front.length; j++) {
+    const en2 = st.shell.front[j];
+    en2.mesh.position.z = en2.baseZ + e * 0.03;
+    en2.clone.opacity = en2.baseOpacity * frontA;
+    en2.mesh.visible = frontA > 0.004;
+  }
+  /* 2. Decorator parts follow the Build <-> Lifelike materialize fade. */
+  for (let m = 0; m < st.partMats.length; m++) setInteriorMaterialAlpha(st.partMats[m], matK);
+  /* 3. Warm glow + local lamp light (style-aware, gentle hearth flicker). */
+  const g = h.grade || { goldenW: 0.5, night: 0 };
+  const warm = 0.9 + 0.35 * (g.goldenW || 0) + 0.8 * (g.night || 0);
+  for (let gi = 0; gi < st.glowMats.length; gi++) {
+    const gm = st.glowMats[gi];
+    gm.emissiveIntensity = (gm.userData.dayGlow !== undefined ? gm.userData.dayGlow : 1) * warm;
+  }
+  if (st.light) {
+    let li = st.lightBase * warm;
+    if (st.lightStyle === "hearth" && !reduce) li *= 0.9 + 0.07 * Math.sin(t * 9.3) + 0.045 * Math.sin(t * 15.1 + 1.7);
+    st.light.intensity = li;
+  }
+  for (let f = 0; f < st.flames.length; f++) {
+    const fl = st.flames[f];
+    if (reduce) continue;
+    const s = 0.86 + 0.2 * Math.sin(t * 10.6 + fl.phase) + 0.08 * Math.sin(t * 17.3 + fl.phase * 2.0);
+    fl.mesh.scale.set(0.92 + 0.1 * Math.sin(t * 8.2 + fl.phase), s, 0.92 + 0.1 * Math.sin(t * 8.2 + fl.phase));
+    fl.mesh.position.y = fl.baseY + (s - 1) * 0.08;
+  }
+  /* 4. Warm rim rings breathe while Inside View is open; each tap pulses its ring. */
+  const rimBase = e * matK;
+  for (let r = 0; r < st.rims.length; r++) {
+    const rim = st.rims[r];
+    const pv = st.pulse[rim.slot] || 0;
+    st.pulse[rim.slot] = Math.max(0, pv - step * 2.2);
+    const breathe = reduce ? 0.6 : 0.42 + 0.15 * Math.sin(t * 2.1 + rim.phase);
+    const a = rimBase * Math.min(1, breathe + pv * 0.75);
+    rim.mat.opacity = a;
+    rim.mesh.visible = a > 0.004;
+  }
+}
+
+/* ---- Inside View camera (uses the shared cameraTween so drag / wheel / Follow Owl / friend framing take over cleanly) ---- */
+function frameInteriorCamera(h, immediate) {
+  if (!h || !h.camera || !h.controls) return;
+  const THREE = h.THREE;
+  if (!THREE) return;
+  const pos = new THREE.Vector3(INTERIOR_CAMERA_POSE.pos[0], INTERIOR_CAMERA_POSE.pos[1], INTERIOR_CAMERA_POSE.pos[2]);
+  const tgt = new THREE.Vector3(INTERIOR_CAMERA_POSE.target[0], INTERIOR_CAMERA_POSE.target[1], INTERIOR_CAMERA_POSE.target[2]);
+  if (immediate) {
+    h.camera.position.copy(pos);
+    h.controls.target.copy(tgt);
+    h.cameraTween = null;
+    try { h.controls.update(); } catch (err) {}
+    return;
+  }
+  h.cameraTween = {
+    fromPos: h.camera.position.clone(),
+    toPos: pos,
+    fromTarget: h.controls.target.clone(),
+    toTarget: tgt,
+    t: 0,
+    dur: 1.05
+  };
+}
+
+function bindInteriorWheel(h) {
+  if (!h || h.interiorWheelBound || !h.canvas) return;
+  h.interiorWheelBound = true;
+  try {
+    h.canvas.addEventListener("wheel", function () {
+      if (typeof hero3D !== "undefined" && hero3D && hero3D.cameraTween) hero3D.cameraTween = null;
+    }, { passive: true });
+  } catch (err) {}
+}
+
+/* ---- Inside View / Outside View toggle ---- */
+function toggleInsideView(force, opts) {
+  opts = opts || {};
+  if (getAudience() !== "calm" || !buildState.materialize) {
+    interiorViewOpen = false;
+    try { syncInteriorUI(); } catch (err) {}
+    return false;
+  }
+  const h = typeof hero3D !== "undefined" ? hero3D : null;
+  const home = h ? findHouseStyleHome(h) : null;
+  if (!home) return false;
+  const next = typeof force === "boolean" ? force : !interiorViewOpen;
+  if (next === interiorViewOpen) {
+    try { syncInteriorUI(); } catch (err) {}
+    return interiorViewOpen;
+  }
+  const reduce = interiorReducedMotion() || opts.instant === true;
+  interiorViewOpen = next;
+  const st = ensureInterior(h, home);
+  if (!st) {
+    interiorViewOpen = false;
+    try { syncInteriorUI(); } catch (err) {}
+    return false;
+  }
+  st.open = next;
+  st.target = next ? 1 : 0;
+  if (reduce) st.cut = st.target;
+  if (next) {
+    if (followOwl) { try { toggleFollowOwl(false); } catch (err) {} }
+    if (!opts.silent) { try { playCalmTone("chime"); } catch (err) {} }
+    if (!opts.keepCamera) frameInteriorCamera(h, reduce);
+  } else {
+    if (!opts.silent) { try { playCalmTone("tap"); } catch (err) {} }
+    if (!opts.keepCamera && h && typeof h.frameBlueprint === "function") {
+      try { h.frameBlueprint("modern-home", reduce); } catch (err) {}
+    }
+  }
+  try { updateInterior(h, 0, reduce); } catch (err) {}
+  try { syncInteriorUI(); } catch (err) {}
+  return interiorViewOpen;
+}
+
+function setInteriorHint(text) {
+  const el = document.getElementById("inside-hint");
+  if (!el) return;
+  const base = "Tap a glowing spot in the room to change it.";
+  el.textContent = text || base;
+  el.classList.toggle("bump", !!text);
+  if (interiorHintTimer) {
+    clearTimeout(interiorHintTimer);
+    interiorHintTimer = null;
+  }
+  if (text) {
+    interiorHintTimer = setTimeout(function () {
+      interiorHintTimer = null;
+      const el2 = document.getElementById("inside-hint");
+      if (el2) {
+        el2.textContent = base;
+        el2.classList.remove("bump");
+      }
+    }, 2600);
+  }
+}
+
+/* Cycle / set / reset the four room slots. Config is the source of truth; the 3D module mirrors it. */
+function setInteriorSlot(slot, value, opts) {
+  opts = opts || {};
+  const list = INTERIOR_OPTIONS[slot];
+  if (!list) return false;
+  const opt = interiorOption(slot, value);
+  if (!opt) return false;
+  if (INTERIOR_CONFIG[slot] === value) {
+    try { syncInteriorUI(); } catch (err) {}
+    return false;
+  }
+  INTERIOR_CONFIG[slot] = value;
+  const h = typeof hero3D !== "undefined" ? hero3D : null;
+  const home = h ? findHouseStyleHome(h) : null;
+  const st = home && home.userData ? home.userData.interior : null;
+  if (st) {
+    try { rebuildInteriorSlot(st, slot); } catch (err) {}
+    st.pulse[slot] = 1;
+    try { updateInterior(h, 0, false); } catch (err) {}
+  }
+  if (!opts.silent) {
+    try { playCalmTone("tap"); } catch (err) {}
+    try { if (h) hideLifelikeHint(h); } catch (err) {}
+    try { setInteriorHint(INTERIOR_SLOT_LABELS[slot] + ": " + opt.label); } catch (err) {}
+  }
+  try { syncInteriorUI(); } catch (err) {}
+  return true;
+}
+
+function cycleInteriorSlot(slot) {
+  const opts = INTERIOR_OPTIONS[slot];
+  if (!opts) return false;
+  let idx = 0;
+  for (let i = 0; i < opts.length; i++) if (opts[i].id === INTERIOR_CONFIG[slot]) { idx = i; break; }
+  return setInteriorSlot(slot, opts[(idx + 1) % opts.length].id);
+}
+
+function resetInterior() {
+  let changed = false;
+  const h = typeof hero3D !== "undefined" ? hero3D : null;
+  const home = h ? findHouseStyleHome(h) : null;
+  const st = home && home.userData ? home.userData.interior : null;
+  for (let i = 0; i < INTERIOR_SLOT_ORDER.length; i++) {
+    const slot = INTERIOR_SLOT_ORDER[i];
+    if (INTERIOR_CONFIG[slot] !== INTERIOR_DEFAULTS[slot]) {
+      INTERIOR_CONFIG[slot] = INTERIOR_DEFAULTS[slot];
+      changed = true;
+    }
+    if (st) {
+      if (st.built[slot] !== INTERIOR_CONFIG[slot]) {
+        try { rebuildInteriorSlot(st, slot); } catch (err) {}
+      }
+      st.pulse[slot] = 1;
+    }
+  }
+  if (st) { try { updateInterior(h, 0, false); } catch (err) {} }
+  try { playCalmTone("tap"); } catch (err) {}
+  try { setInteriorHint(changed ? "Room is back to the cozy start." : ""); } catch (err) {}
+  try { syncInteriorUI(); } catch (err) {}
+  return changed;
+}
+
+/* Tap handling: runs before the general house/water raycast. Invisible pads are still raycastable in three r169. */
+function handleInteriorTap(h, e) {
+  if (!interiorViewOpen) return false;
+  const home = findHouseStyleHome(h);
+  const st = home && home.userData ? home.userData.interior : null;
+  if (!st || st.cut < 0.55) return false;
+  const picks = [];
+  for (let i = 0; i < INTERIOR_SLOT_ORDER.length; i++) {
+    const pad = st.hitPads[INTERIOR_SLOT_ORDER[i]];
+    if (pad) picks.push(pad);
+  }
+  const extras = h.houseExtras && h.houseExtras.group && h.houseExtras.group.visible ? h.houseExtras : null;
+  const cat = extras && extras.catGroup && extras.catGroup.visible ? extras.catGroup : null;
+  if (cat) picks.push(cat);
+  if (!picks.length) return false;
+  const hits = h.raycaster.intersectObjects(picks, true);
+  for (let k = 0; k < hits.length; k++) {
+    const obj = hits[k].object;
+    if (!obj) continue;
+    if (cat) {
+      let onCat = false;
+      let n = obj;
+      while (n) { if (n === cat) { onCat = true; break; } n = n.parent; }
+      if (onCat) {
+        try { if (getAudience() === "calm") playCatSound("meow"); } catch (err) {}
+        return true;
+      }
+    }
+    let node = obj;
+    while (node && !(node.userData && node.userData.interiorSlot)) node = node.parent;
+    if (!node) continue;
+    const slot = node.userData.interiorSlot;
+    if (INTERIOR_SLOT_ORDER.indexOf(slot) === -1) continue;
+    try { hideLifelikeHint(h); } catch (err) {}
+    cycleInteriorSlot(slot);
+    return true;
+  }
+  return false;
+}
+
+/* Called from syncHero3D: builds the decorator when calm + lifelike + waterfront home, disposes otherwise. */
+function syncInterior(h) {
+  h = h || (typeof hero3D !== "undefined" ? hero3D : null);
+  if (!h) return null;
+  const home = findHouseStyleHome(h);
+  const wanted = !!(home && getAudience() === "calm" && buildState.materialize);
+  if (!wanted) {
+    if (interiorViewOpen) {
+      interiorViewOpen = false;
+      try { document.body.classList.remove("inside-open"); } catch (err) {}
+    }
+    disposeInteriorModule(h);
+    return null;
+  }
+  const st = ensureInterior(h, home);
+  if (!st) return null;
+  try { updateInterior(h, 0, interiorReducedMotion()); } catch (err) {}
+  return st;
+}
+
+function syncInteriorUI() {
+  const calm = getAudience() === "calm" && !!buildState.materialize;
+  if (!calm && interiorViewOpen) {
+    interiorViewOpen = false;
+    const h = typeof hero3D !== "undefined" ? hero3D : null;
+    const home = h ? findHouseStyleHome(h) : null;
+    const st = home && home.userData ? home.userData.interior : null;
+    if (st) {
+      st.open = false;
+      st.target = 0;
+      st.cut = 0;
+    }
+  }
+  try { document.body.classList.toggle("inside-open", !!interiorViewOpen); } catch (err) {}
+  const toggle = document.getElementById("inside-view-toggle");
+  if (toggle) {
+    toggle.classList.toggle("active", !!interiorViewOpen);
+    toggle.setAttribute("aria-pressed", interiorViewOpen ? "true" : "false");
+    toggle.setAttribute("aria-label", interiorViewOpen ? "Outside View: close the roof" : "Inside View: open the roof");
+    toggle.title = interiorViewOpen ? "Outside View" : "Inside View";
+  }
+  const label = document.getElementById("inside-view-toggle-label");
+  if (label) label.textContent = interiorViewOpen ? "Outside View" : "Inside View";
+  let anyChanged = false;
+  for (let i = 0; i < INTERIOR_SLOT_ORDER.length; i++) {
+    const slot = INTERIOR_SLOT_ORDER[i];
+    const opt = interiorOption(slot, INTERIOR_CONFIG[slot]);
+    if (INTERIOR_CONFIG[slot] !== INTERIOR_DEFAULTS[slot]) anyChanged = true;
+    const valEl = document.getElementById("inside-value-" + slot);
+    if (valEl && opt) valEl.textContent = opt.label;
+    const row = document.querySelector('.inside-row[data-interior-slot="' + slot + '"]');
+    if (row && opt) row.setAttribute("aria-label", INTERIOR_SLOT_LABELS[slot] + ": " + opt.label + ". Tap to change.");
+  }
+  const resetBtn = document.getElementById("inside-view-reset");
+  if (resetBtn) resetBtn.disabled = !anyChanged;
+  return true;
+}
+
+function interiorInfo() {
+  const h = typeof hero3D !== "undefined" ? hero3D : null;
+  const home = h ? findHouseStyleHome(h) : null;
+  const st = home && home.userData ? home.userData.interior : null;
+  const info = {
+    open: !!interiorViewOpen,
+    config: { rug: INTERIOR_CONFIG.rug, sofa: INTERIOR_CONFIG.sofa, lamp: INTERIOR_CONFIG.lamp, accent: INTERIOR_CONFIG.accent },
+    cut: st ? st.cut : 0,
+    target: st ? st.target : 0,
+    built: st ? { rug: st.built.rug, sofa: st.built.sofa, lamp: st.built.lamp, accent: st.built.accent } : null,
+    slots: 0,
+    rims: 0,
+    hitPads: 0,
+    shellRoof: 0,
+    shellFront: 0,
+    meshes: 0,
+    partMats: 0,
+    texs: 0,
+    glowMats: 0,
+    shellMats: 0,
+    light: null,
+    cameraTween: !!(h && h.cameraTween),
+    camera: h && h.camera ? [h.camera.position.x, h.camera.position.y, h.camera.position.z] : null,
+    target3: h && h.controls ? [h.controls.target.x, h.controls.target.y, h.controls.target.z] : null,
+    memory: h && h.renderer && h.renderer.info ? { geometries: h.renderer.info.memory.geometries, textures: h.renderer.info.memory.textures } : null
+  };
+  if (st) {
+    let slotCount = 0;
+    for (let i = 0; i < INTERIOR_SLOT_ORDER.length; i++) if (st.slots[INTERIOR_SLOT_ORDER[i]]) slotCount++;
+    info.slots = slotCount;
+    info.rims = st.rims.length;
+    let padCount = 0;
+    for (let p = 0; p < INTERIOR_SLOT_ORDER.length; p++) if (st.hitPads[INTERIOR_SLOT_ORDER[p]]) padCount++;
+    info.hitPads = padCount;
+    info.shellRoof = st.shell.roof.length;
+    info.shellFront = st.shell.front.length;
+    let meshCount = 0;
+    st.group.traverse(function (o) { if (o.isMesh) meshCount++; });
+    info.meshes = meshCount;
+    info.partMats = st.partMats.length;
+    info.texs = st.texs.length;
+    info.glowMats = st.glowMats.length;
+    info.shellMats = st.shellMats.length;
+    if (st.light) info.light = { style: st.lightStyle, intensity: st.light.intensity, base: st.lightBase, color: st.light.color.getHexString() };
+  }
+  return info;
+}
+
+window.__eduitInterior = {
+  config: INTERIOR_CONFIG,
+  defaults: INTERIOR_DEFAULTS,
+  options: INTERIOR_OPTIONS,
+  slots: INTERIOR_SLOT_ORDER,
+  toggle: function (force, opts) { return toggleInsideView(force, opts); },
+  open: function () { return toggleInsideView(true); },
+  close: function () { return toggleInsideView(false); },
+  cycle: cycleInteriorSlot,
+  set: function (slot, value) { return setInteriorSlot(slot, value); },
+  reset: resetInterior,
+  isOpen: function () { return interiorViewOpen; },
+  info: interiorInfo
+};
+
+/* Where the house cat curls up once it has walked in: the decorator's rug, if present. */
+function interiorCatSpot(h) {
+  const home = h ? findHouseStyleHome(h) : null;
+  const st = home && home.userData ? home.userData.interior : null;
+  if (st && st.catSpot) return st.catSpot;
+  return { x: INTERIOR_CAT_SPOT.x, y: 0.336, z: INTERIOR_CAT_SPOT.z, rotY: INTERIOR_CAT_SPOT.rotY, scale: INTERIOR_CAT_SPOT.scale };
+}
+
 function createArchitecturalHome(THREE, variant) {
   const group = new THREE.Group();
   group.name = "ArchHome-" + (variant || "waterfront");
@@ -12107,17 +13351,6 @@ function createArchitecturalHome(THREE, variant) {
   const lights = [];
   const halos = [];
   const texCache = {};
-  /* Inside View (Calm cutaway): capture the living-room pieces the room decorator replaces,
-     plus the roof + front glass shell that lifts away when the room opens. */
-  const insideParts = { rug: [], sofa: [], lamp: [], roof: [], front: [], frontFx: [] };
-  let insideTag = null;
-  function tagInside(mesh) {
-    if (!insideTag || !mesh) return mesh;
-    insideParts[insideTag].push(mesh);
-    mesh.userData.insidePart = insideTag;
-    mesh.userData.insideBaseY = mesh.position.y;
-    return mesh;
-  }
 
   function getTex(kind, repeat) {
     let set = texCache[kind];
@@ -12202,7 +13435,6 @@ function createArchitecturalHome(THREE, variant) {
     mesh.castShadow = opts.castShadow !== false;
     mesh.receiveShadow = opts.receiveShadow !== false;
     parent.add(mesh);
-    tagInside(mesh);
     return mesh;
   }
   function addCyl(parent, rTop, rBot, h, seg, m, x, y, z, opts) {
@@ -12213,7 +13445,6 @@ function createArchitecturalHome(THREE, variant) {
     mesh.castShadow = opts.castShadow !== false;
     mesh.receiveShadow = opts.receiveShadow !== false;
     parent.add(mesh);
-    tagInside(mesh);
     return mesh;
   }
   function addSphere(parent, r, m, x, y, z, sx, sy, sz, opts) {
@@ -12224,7 +13455,6 @@ function createArchitecturalHome(THREE, variant) {
     mesh.castShadow = opts.castShadow !== false;
     mesh.receiveShadow = opts.receiveShadow !== false;
     parent.add(mesh);
-    tagInside(mesh);
     return mesh;
   }
   function addHalo(parent, x, y, z, size, color) {
@@ -12243,7 +13473,6 @@ function createArchitecturalHome(THREE, variant) {
     sp.userData.baseHalo = 0.1;
     parent.add(sp);
     halos.push(sp);
-    tagInside(sp);
     return sp;
   }
   function addWarmLight(x, y, z, dayI, nightI, color, distance) {
@@ -12287,6 +13516,7 @@ function createArchitecturalHome(THREE, variant) {
 
   function addSofa(parent, cx, cz, width, facing) {
     const y0 = 0.3;
+    const firstSofaKid = parent.children.length;
     addBox(parent, width, 0.3, 0.85, sofaMat, cx, y0 + 0.26, cz);
     addBox(parent, width, 0.52, 0.2, sofaMat, cx, y0 + 0.6, cz - 0.33);
     addBox(parent, 0.2, 0.42, 0.85, sofaMat, cx - width / 2 + 0.1, y0 + 0.4, cz);
@@ -12309,6 +13539,7 @@ function createArchitecturalHome(THREE, variant) {
     if (facing) {
       // optional rotation is handled by caller wrapping in a group if needed
     }
+    for (let sk = firstSofaKid; sk < parent.children.length; sk++) parent.children[sk].userData.interiorOriginal = "sofa";
   }
   function addDining(parent, cx, cz, width) {
     const y0 = 0.3;
@@ -12455,15 +13686,18 @@ function createArchitecturalHome(THREE, variant) {
     // Back + left walls
     addBox(group, 5.95, 2.62, 0.16, warmWallMat, 0, 0.24 + 1.31, -2.24);
     addBox(group, 0.16, 2.62, 4.48, limestoneMat, -2.92, 0.24 + 1.31, 0);
-    // Front glass wall
-    insideTag = "front";
-    addBox(group, 5.78, 2.5, 0.05, glassMatBig, 0, 0.3 + 1.25, 2.21, { castShadow: false });
+    // Front glass wall (tagged for the Inside View cutaway: dissolves while the roof lifts; the door stays)
+    const frontGlassWall = addBox(group, 5.78, 2.5, 0.05, glassMatBig, 0, 0.3 + 1.25, 2.21, { castShadow: false });
+    frontGlassWall.userData.interiorShell = "front";
     const fMullX = [-2.9, -1.45, 1.45, 2.9];
     for (let m = 0; m < fMullX.length; m++) {
-      addBox(group, 0.075, 2.62, 0.09, bronzeMat, fMullX[m], 0.24 + 1.31, 2.22);
+      const fMull = addBox(group, 0.075, 2.62, 0.09, bronzeMat, fMullX[m], 0.24 + 1.31, 2.22);
+      fMull.userData.interiorShell = "front";
     }
-    addBox(group, 5.86, 0.1, 0.1, bronzeMat, 0, 2.82, 2.22);
-    addBox(group, 5.86, 0.08, 0.1, bronzeMat, 0, 0.28, 2.22);
+    const frontTopBeam = addBox(group, 5.86, 0.1, 0.1, bronzeMat, 0, 2.82, 2.22);
+    frontTopBeam.userData.interiorShell = "front";
+    const frontSillBeam = addBox(group, 5.86, 0.08, 0.1, bronzeMat, 0, 0.28, 2.22);
+    frontSillBeam.userData.interiorShell = "front";
     // Recessed front door aligned with the garden path: cedar jambs + lintel, oak leaf, glass slit, brass pull
     addBox(group, 0.14, 2.22, 0.2, cedarMat, -0.64, 0.3 + 1.11, 2.26);
     addBox(group, 0.14, 2.22, 0.2, cedarMat, 0.34, 0.3 + 1.11, 2.26);
@@ -12474,7 +13708,6 @@ function createArchitecturalHome(THREE, variant) {
     addCyl(group, 0.028, 0.028, 0.34, 10, bronzeMat, -0.47, 1.42, 2.35);
     addBox(group, 0.1, 0.04, 0.08, bronzeMat, -0.47, 1.58, 2.32, { castShadow: false });
     addBox(group, 0.1, 0.04, 0.08, bronzeMat, -0.47, 1.26, 2.32, { castShadow: false });
-    insideTag = null;
     // Right glass wall
     addBox(group, 0.05, 2.5, 4.36, glassMatBig, 2.9, 0.3 + 1.25, 0, { castShadow: false });
     const rMullZ = [-2.18, -0.72, 0.72, 2.18];
@@ -12482,66 +13715,69 @@ function createArchitecturalHome(THREE, variant) {
       addBox(group, 0.09, 2.62, 0.075, bronzeMat, 2.91, 0.24 + 1.31, rMullZ[m]);
     }
     addBox(group, 0.1, 0.1, 4.42, bronzeMat, 2.91, 2.82, 0);
-    // Ceiling slab / ground roof (thin overhang to front)
-    insideTag = "roof";
-    addBox(group, 6.35, 0.16, 5.05, cedarMat, 0, 2.94, 0.05);
-    addBox(group, 6.39, 0.035, 5.09, darkMat, 0, 2.85, 0.05);
+    // Ceiling slab / ground roof (thin overhang to front) — tagged as the liftable Inside View roof shell
+    const roofSlab = addBox(group, 6.35, 0.16, 5.05, cedarMat, 0, 2.94, 0.05);
+    roofSlab.userData.interiorShell = "roof";
+    const roofSoffit = addBox(group, 6.39, 0.035, 5.09, darkMat, 0, 2.85, 0.05);
+    roofSoffit.userData.interiorShell = "roof";
     // Wet cedar-shake shingle caps on the exposed roof planes (front overhang + east terrace roof + upper roof)
-    addBox(group, 6.39, 0.05, 0.74, shingleMat, 0, 3.045, 2.2);
-    addBox(group, 1.9, 0.05, 5.03, shingleMat, 2.22, 3.045, 0.05);
-    addBox(group, 5.09, 0.05, 4.94, shingleMat, -0.88, 4.29, -0.25);
+    const roofShingleFront = addBox(group, 6.39, 0.05, 0.74, shingleMat, 0, 3.045, 2.2);
+    roofShingleFront.userData.interiorShell = "roof";
+    const roofShingleEast = addBox(group, 1.9, 0.05, 5.03, shingleMat, 2.22, 3.045, 0.05);
+    roofShingleEast.userData.interiorShell = "roof";
+    const roofShingleUpper = addBox(group, 5.09, 0.05, 4.94, shingleMat, -0.88, 4.29, -0.25);
+    roofShingleUpper.userData.interiorShell = "roof";
     // Soffit downlights under front overhang
     for (let d = 0; d < 4; d++) {
-      addCyl(group, 0.055, 0.055, 0.02, 12, lampShadeMat, -2.1 + d * 1.4, 2.855, 2.34, { castShadow: false });
+      const soffitLight = addCyl(group, 0.055, 0.055, 0.02, 12, lampShadeMat, -2.1 + d * 1.4, 2.855, 2.34, { castShadow: false });
+      soffitLight.userData.interiorShell = "roof";
     }
     // Upper cantilevered cedar volume
-    addBox(group, 4.3, 1.12, 4.2, cedarMat, -0.88, 3.02 + 0.56, -0.25);
+    const upperCedarVolume = addBox(group, 4.3, 1.12, 4.2, cedarMat, -0.88, 3.02 + 0.56, -0.25);
+    upperCedarVolume.userData.interiorShell = "roof";
     // House & Yard Customizer: swappable upper windows (recessed frames + warm interior glow)
     const windowsKit = createHouseStyleKit(THREE, group);
     const windowsPart = buildHouseWindows(THREE, HOUSE_CONFIG.windows, windowsKit);
     windowsPart.userData.materials = windowsKit.materials;
     windowsPart.userData.textures = windowsKit.textures;
     windowsPart.userData.glowMats = windowsKit.glowMats;
+    windowsPart.userData.interiorShell = "roof";
+    windowsPart.traverse(function (o) { if (o.isMesh) o.userData.interiorShell = "roof"; });
     group.add(windowsPart);
-    /* Inside View: the swappable upper windows belong to the roof shell, so they lift + fade with it. */
-    windowsPart.traverse(function (o) {
-      if (o.isMesh && o.userData && !o.userData.insidePart) {
-        o.userData.insidePart = "roof";
-        o.userData.insideBaseY = o.position.y;
-        insideParts.roof.push(o);
-      }
-    });
     for (let wm = 0; wm < windowsKit.materials.length; wm++) materials.push(windowsKit.materials[wm]);
     for (let wg = 0; wg < windowsKit.glowMats.length; wg++) glowMats.push(windowsKit.glowMats[wg]);
     for (let wt = 0; wt < windowsKit.textures.length; wt++) textures.push(windowsKit.textures[wt]);
     // Upper roof (thin overhanging cedar)
-    addBox(group, 5.05, 0.13, 4.9, cedarMat, -0.88, 4.2, -0.25);
-    addBox(group, 5.09, 0.035, 4.94, darkMat, -0.88, 4.125, -0.25);
+    const upperRoofSlab = addBox(group, 5.05, 0.13, 4.9, cedarMat, -0.88, 4.2, -0.25);
+    upperRoofSlab.userData.interiorShell = "roof";
+    const upperRoofTrim = addBox(group, 5.09, 0.035, 4.94, darkMat, -0.88, 4.125, -0.25);
+    upperRoofTrim.userData.interiorShell = "roof";
     // Cedar canopy over right terrace with slim posts
-    addBox(group, 1.95, 0.1, 1.15, cedarMat, 2.22, 3.07, 2.92);
-    addBox(group, 0.08, 2.78, 0.08, bronzeMat, 3.06, 0.24 + 1.39, 3.36);
-    addBox(group, 0.08, 2.78, 0.08, bronzeMat, 1.34, 0.24 + 1.39, 3.36);
-    insideTag = null;
+    const terraceCanopy = addBox(group, 1.95, 0.1, 1.15, cedarMat, 2.22, 3.07, 2.92);
+    terraceCanopy.userData.interiorShell = "roof";
+    const terracePostA = addBox(group, 0.08, 2.78, 0.08, bronzeMat, 3.06, 0.24 + 1.39, 3.36);
+    terracePostA.userData.interiorShell = "front";
+    const terracePostB = addBox(group, 0.08, 2.78, 0.08, bronzeMat, 1.34, 0.24 + 1.39, 3.36);
+    terracePostB.userData.interiorShell = "front";
     // Stone chimney
     addBox(group, 0.52, 4.55, 0.95, limestoneMat, -3.25, 0.24 + 4.55 / 2, -1.35);
     addBox(group, 0.6, 0.1, 1.03, darkMat, -3.25, 4.84, -1.35);
-    // Interior living
-    insideTag = "rug";
-    addBox(group, 2.9, 0.02, 1.9, rugMat, -1.35, floorTop + 0.012, 0.95, { castShadow: false });
-    insideTag = "sofa";
+    // Interior living (rug + sofa + floor lamp are tagged so the Inside View decorator can swap them out)
+    const origLivingRug = addBox(group, 2.9, 0.02, 1.9, rugMat, -1.35, floorTop + 0.012, 0.95, { castShadow: false });
+    origLivingRug.userData.interiorOriginal = "rug";
     addSofa(group, -1.45, 0.35, 1.95);
-    insideTag = null;
     addBox(group, 1.15, 0.06, 0.6, oakMat, -1.45, floorTop + 0.32, 1.5);
     addBox(group, 0.08, 0.3, 0.5, bronzeMat, -1.85, floorTop + 0.15, 1.5);
     addBox(group, 0.08, 0.3, 0.5, bronzeMat, -1.05, floorTop + 0.15, 1.5);
     addSphere(group, 0.13, artMatB, -1.62, floorTop + 0.46, 1.46, 1, 0.9, 1);
     addSphere(group, 0.075, lampShadeMat, -1.2, floorTop + 0.42, 1.56, 1, 1, 1, { castShadow: false });
     // Floor lamp in the corner
-    insideTag = "lamp";
-    addCyl(group, 0.025, 0.025, 1.4, 8, bronzeMat, -2.55, floorTop + 0.7, -1.75);
-    addCyl(group, 0.19, 0.22, 0.26, 16, lampShadeMat, -2.55, floorTop + 1.48, -1.75, { castShadow: false });
-    addHalo(group, -2.55, floorTop + 1.48, -1.75, 1.3, 0xFFC27A);
-    insideTag = null;
+    const origFloorLampPole = addCyl(group, 0.025, 0.025, 1.4, 8, bronzeMat, -2.55, floorTop + 0.7, -1.75);
+    origFloorLampPole.userData.interiorOriginal = "lamp";
+    const origFloorLampShade = addCyl(group, 0.19, 0.22, 0.26, 16, lampShadeMat, -2.55, floorTop + 1.48, -1.75, { castShadow: false });
+    origFloorLampShade.userData.interiorOriginal = "lamp";
+    const origFloorLampHalo = addHalo(group, -2.55, floorTop + 1.48, -1.75, 1.3, 0xFFC27A);
+    origFloorLampHalo.userData.interiorOriginal = "lamp";
     // Dining area
     addDining(group, 1.5, 0.25, 1.7);
     // Credenza + art
@@ -12567,12 +13803,9 @@ function createArchitecturalHome(THREE, variant) {
     addWarmLight(-1.65, 1.95, -0.9, 3.5, 48, 0xFFC27A, 9);
     addWarmLight(-0.9, 3.7, 1.2, 1.5, 22, 0xFFB862, 6);
     // Porch sconce beside the door + warm local spill onto the door, path and terrace
-    insideTag = "front";
     addCyl(group, 0.055, 0.075, 0.2, 12, lampShadeMat, 0.62, 2.52, 2.34, { castShadow: false });
     addBox(group, 0.16, 0.04, 0.12, bronzeMat, 0.62, 2.64, 2.34, { castShadow: false });
-    insideTag = "frontFx";
     addHalo(group, 0.62, 2.52, 2.34, 1.5, 0xFFC27A);
-    insideTag = null;
     addWarmLight(-0.15, 2.1, 2.75, 2.4, 30, 0xFFC27A, 5.5);
     // House & Yard Customizer: swappable lawn accent bed (front-right, clear of path and animal slots)
     const yardKit = createHouseStyleKit(THREE, group);
@@ -12584,39 +13817,6 @@ function createArchitecturalHome(THREE, variant) {
     for (let ym = 0; ym < yardKit.materials.length; ym++) materials.push(yardKit.materials[ym]);
     for (let yg = 0; yg < yardKit.glowMats.length; yg++) glowMats.push(yardKit.glowMats[yg]);
     for (let yt = 0; yt < yardKit.textures.length; yt++) textures.push(yardKit.textures[yt]);
-  }
-
-  if (variant !== "villa" && insideParts.roof.length) {
-    /* The cutaway shell gets its own cloned materials so the roof + front glass can lift and fade
-       without ever touching the shared exterior materials. */
-    const cutCloneMap = new Map();
-    const cutMats = [];
-    const cloneCutMat = function (m) {
-      if (!m || !m.isMaterial) return m;
-      let c = cutCloneMap.get(m);
-      if (!c) {
-        c = m.clone();
-        c.userData = Object.assign({}, m.userData);
-        if (c.userData.baseOpacity === undefined) c.userData.baseOpacity = typeof m.opacity === "number" ? m.opacity : 1;
-        if (m.userData && m.userData.dayGlow !== undefined) c.userData.glowSource = m;
-        c.userData.cutSource = m;
-        if (group.userData.baseCedarMat && m === group.userData.baseCedarMat) c.userData.cutSidingKind = "cedar";
-        else if (group.userData.baseShingleMat && m === group.userData.baseShingleMat) c.userData.cutSidingKind = "shingle";
-        cutCloneMap.set(m, c);
-        cutMats.push(c);
-      }
-      return c;
-    };
-    ["roof", "front"].forEach(function (tag) {
-      const list = insideParts[tag];
-      for (let i = 0; i < list.length; i++) {
-        const o = list[i];
-        if (!o || !o.material) continue;
-        o.material = Array.isArray(o.material) ? o.material.map(cloneCutMat) : cloneCutMat(o.material);
-      }
-    });
-    group.userData.cutMats = cutMats;
-    group.userData.insideParts = insideParts;
   }
 
   group.userData.materials = materials;
@@ -13736,6 +14936,7 @@ function blocksMatchBlueprint(bp) {
    const h = hero3D;
    if (!h) return;
    const THREE = h.THREE;
+   try { disposeInteriorModule(h); } catch (err) {}
 
    disposeHeroGroupChildren(h.organicGroup);
    disposeHeroGroupChildren(h.archGroup);
@@ -13763,12 +14964,6 @@ function blocksMatchBlueprint(bp) {
    h.archGroup.userData.glowMats = [];
    h.archGroup.userData.lights = [];
    h.archGroup.userData.halos = [];
-   const oldCutMats = h.archGroup.userData.cutMats || [];
-   for (let c = 0; c < oldCutMats.length; c++) {
-     try { oldCutMats[c].dispose(); } catch (err) {}
-   }
-   h.archGroup.userData.cutMats = [];
-   h.archGroup.userData.insideParts = null;
 
    while (h.sharpGroup.children.length) h.sharpGroup.remove(h.sharpGroup.children[0]);
    while (h.smoothGroup.children.length) h.smoothGroup.remove(h.smoothGroup.children[0]);
@@ -13805,8 +15000,6 @@ function blocksMatchBlueprint(bp) {
      h.archGroup.userData.glowMats = home.userData.glowMats || [];
      h.archGroup.userData.lights = home.userData.lights || [];
      h.archGroup.userData.halos = home.userData.halos || [];
-     h.archGroup.userData.cutMats = home.userData.cutMats || [];
-     h.archGroup.userData.insideParts = home.userData.insideParts || null;
    } else if (matchesBlueprint && bp.kind === "organic" && bp.organic) {
      const curDef = MATERIAL_DEFS[buildState.material];
      const primaryId = curDef && curDef.kind === "organic" ? buildState.material : bp.material;
@@ -13819,7 +15012,6 @@ function blocksMatchBlueprint(bp) {
      h.organicGroup.userData.anim = anim;
    }
    applyMaterializeVisuals(h.matProgress);
-   try { syncInteriorAfterRebuild(h); } catch (err) {}
    h.scene.updateMatrixWorld(true);
  }
 
@@ -14530,28 +15722,6 @@ function triggerOrganicReaction(h) {
    return true;
  }
 
- /* Inside View: the cat pads from the front door across the floor and curls up on the cozy rug. */
- function startCatRugWalk(h, delay) {
-   const extras = h && h.houseExtras ? h.houseExtras : null;
-   if (!extras) return false;
-   if (!houseExtrasWanted(h) || getCalmPathMode() === "off") return false;
-   const walk = extras.catWalk;
-   const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-   const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
-   walk.state = "toRug";
-   walk.start = now;
-   walk.elapsed = 0;
-   walk.delay = Math.max(0, Number(delay) || 0) * 1000;
-   walk.rugDur = reduce ? 0.5 : 1.7;
-   const cat = extras.catGroup;
-   cat.visible = true;
-   cat.scale.setScalar(0.4);
-   cat.position.set(HOUSE_PATH_X, 0.335, HOUSE_DOOR_Z - 0.95);
-   cat.rotation.set(0, Math.atan2(-0.85 - HOUSE_PATH_X, 1.02 - (HOUSE_DOOR_Z - 0.95)), 0);
-   setCatFade(extras, 1);
-   return true;
- }
-
  function syncHouseExtras(h) {
    const extras = ensureHouseExtras(h);
    if (!extras) return null;
@@ -14572,7 +15742,7 @@ function triggerOrganicReaction(h) {
      extras.lights.catRim.intensity = (0.4 + 0.3 * g.goldenW) * dim;
    }
   const walk = extras.catWalk;
-   extras.catGroup.visible = pathOn && (walk.state === "walking" || walk.state === "entering" || walk.state === "toRug" || walk.state === "resting");
+   extras.catGroup.visible = pathOn && (walk.state === "walking" || walk.state === "entering" || walk.state === "cozy");
    if ((!wanted || !pathOn) && walk.state !== "idle") resetCatWalk(h);
    else if (wanted && pathOn && walk.state === "idle" && !walk.entered) startCatWalk(h, 0.3);
    return extras;
@@ -14604,7 +15774,7 @@ function updateHouseExtras(h, realDt) {
     }
   }
   const walk = extras.catWalk;
-   if (walk.state !== "walking" && walk.state !== "entering" && walk.state !== "toRug" && walk.state !== "resting") return;
+   if (walk.state !== "walking" && walk.state !== "entering" && walk.state !== "cozy") return;
    /* Accumulate capped frame time (instead of wall-clock) so the walk never teleports on slow frames. */
    const stepDt = Math.min(0.5, Math.max(0, realDt || 0.016));
    walk.elapsed = (walk.elapsed || 0) + stepDt;
@@ -14641,52 +15811,32 @@ function updateHouseExtras(h, realDt) {
      setCatFade(extras, Math.max(0, 1 - p / 0.6));
      walk.z = z;
      if (p >= 1) {
-       walk.state = "inside";
+       /* Through the door: settle onto the living-room rug for a cozy curl-up. */
+       walk.state = "cozy";
        walk.entered = true;
-       cat.visible = false;
-       /* Inside View is open: invite the cat to pad across the floor and curl up on the rug. */
-        if (INTERIOR_CONFIG.inside) startCatRugWalk(h, 0);
-     }
-   } else if (walk.state === "toRug") {
-     /* Gentle curved stroll from the front door to the rug, steering clear of the coffee table. */
-     const p = Math.min(1, t / Math.max(0.1, walk.rugDur || 1.7));
-     const e = p * p * (3 - 2 * p);
-     const u = 1 - e;
-     const ax = HOUSE_PATH_X, az = HOUSE_DOOR_Z - 0.95;
-     const bx = -0.85, bz = 1.02;
-     const cxr = -1.38, czr = 0.96;
-     const x = u * u * ax + 2 * u * e * bx + e * e * cxr;
-     const z = u * u * az + 2 * u * e * bz + e * e * czr;
-     const dx = 2 * u * (bx - ax) + 2 * e * (cxr - bx);
-     const dz = 2 * u * (bz - az) + 2 * e * (czr - bz);
-     cat.position.set(x, 0.335 + Math.abs(Math.sin(t * 9)) * 0.03, z);
-     cat.rotation.y = Math.atan2(dx, dz) + Math.sin(t * 4.5) * 0.05;
-     cat.rotation.z = Math.sin(t * 9) * 0.035;
-     cat.scale.setScalar(0.4);
-     setCatFade(extras, 1);
-     if (extras.catAnim && extras.catAnim.tail) {
-       extras.catAnim.tail.rotation.z = Math.sin(t * 6) * 0.3;
-       extras.catAnim.tail.rotation.x = Math.sin(t * 3 + 0.5) * 0.12;
-     }
-     walk.z = z;
-     if (p >= 1) {
-       walk.state = "resting";
        walk.elapsed = 0;
-       cat.position.set(cxr, 0.336, czr);
-       cat.rotation.set(0, 0.32, 0);
-       cat.scale.setScalar(0.4);
+       walk.delay = 0;
      }
-   } else {
-     /* Resting on the rug: soft breathing, a contented tail swish, and a warm look around the room. */
-     cat.position.set(-1.38, 0.336, 0.96);
-     cat.rotation.y = 0.32 + Math.sin(t * 0.6) * 0.05;
+   }
+   if (walk.state === "cozy") {
+     const spot = interiorCatSpot(h);
+     const k = Math.min(1, Math.max(0, t / 0.7));
+     const e2 = k * k * (3 - 2 * k);
+     const fx = HOUSE_PATH_X;
+     const fz = HOUSE_DOOR_Z - 0.95;
+     const fy = housePathHeightAt(2.3) + 0.02;
+     cat.visible = true;
+     cat.position.set(fx + (spot.x - fx) * e2, fy + (spot.y - fy) * e2, fz + (spot.z - fz) * e2);
+     cat.rotation.y = Math.PI + (spot.rotY - Math.PI) * e2 + Math.sin(t * 0.9) * 0.045 * e2;
      cat.rotation.z = 0;
-     cat.scale.setScalar(0.4 * (1 + Math.sin(t * 1.9) * 0.012));
-     setCatFade(extras, 1);
+     const cozyScale = (0.24 + (spot.scale - 0.24) * e2) * (1 + Math.sin(t * 1.6) * 0.012);
+     cat.scale.setScalar(cozyScale);
+     setCatFade(extras, Math.min(1, t / 0.45));
      if (extras.catAnim && extras.catAnim.tail) {
-       extras.catAnim.tail.rotation.z = Math.sin(t * 1.5) * 0.2;
-       extras.catAnim.tail.rotation.x = Math.sin(t * 0.9) * 0.08;
+       extras.catAnim.tail.rotation.z = Math.sin(t * 1.3) * 0.22;
+       extras.catAnim.tail.rotation.x = Math.sin(t * 0.72 + 0.5) * 0.08;
      }
+     walk.z = cat.position.z;
    }
  }
 
@@ -14706,7 +15856,7 @@ function handleHouseExtrasTap(h, extras, obj) {
     /* Tapping the dock or the path calls the cat out for another walk home. */
     const walk = extras.catWalk;
     extras.pathPulse = { t: 0, dur: 0.7 };
-    if ((walk.state === "idle" || walk.state === "inside" || walk.state === "resting") && getCalmPathMode() !== "off") {
+    if ((walk.state === "idle" || walk.state === "inside" || walk.state === "cozy") && getCalmPathMode() !== "off") {
       startCatWalk(h, 0.15);
     }
     return true;
@@ -14797,11 +15947,11 @@ function handleHouseExtrasTap(h, extras, obj) {
    h.raycaster.setFromCamera(h.pointer, h.camera);
    hideLifelikeHint(h);
    if (handleFriendTap(h)) return true;
+   if (handleInteriorTap(h, e)) return true;
    const waterMesh = h.water || h.waterFallback;
    const groups = [];
    if (h.organicGroup.children.length) groups.push(h.organicGroup);
    if (h.archGroup.children.length) groups.push(h.archGroup);
-   if (h.interior && h.interior.group && h.interior.group.visible && h.interior.active) groups.push(h.interior.group);
    const extras = h.houseExtras && h.houseExtras.group && h.houseExtras.group.visible ? h.houseExtras : null;
    if (extras) groups.push(extras.group);
    if (h.env && h.env.island) groups.push(h.env.island);
@@ -14809,41 +15959,13 @@ function handleHouseExtrasTap(h, extras, obj) {
    if (!groups.length) return false;
    const hits = h.raycaster.intersectObjects(groups, true);
    let first = null;
-   let firstInterior = null;
-   let firstSlot = null;
    for (let i = 0; i < hits.length; i++) {
      const o = hits[i].object;
      if (!o || !o.isMesh) continue;
      if (h.hoverCell && o === h.hoverCell) continue;
-     /* Inside View: the lifted/faded roof + front glass wall are still raycastable when hidden, so never let
-        them swallow a tap meant for the room (or the rest of the house) underneath. */
-     if (o.userData && o.userData.insidePart) continue;
-     let visNode = o;
-     let visOk = true;
-     while (visNode) {
-       if (visNode.visible === false) { visOk = false; break; }
-       visNode = visNode.parent;
-     }
-     if (!visOk) continue;
-     const hitMat = o.material;
-     if (hitMat && hitMat.transparent && hitMat.opacity < 0.05) continue;
-     let slotNode = null;
-     if (h.interior && h.interior.active) {
-       slotNode = o;
-       while (slotNode && !(slotNode.userData && slotNode.userData.interiorSlot)) slotNode = slotNode.parent;
-     }
-     if (slotNode && slotNode.userData && slotNode.userData.interiorSlot) {
-       if (!firstInterior) { firstInterior = hits[i]; firstSlot = slotNode.userData.interiorSlot; }
-     } else if (!first) {
-       first = hits[i];
-     }
-     if (first && firstInterior) break;
-   }
-   /* Inside View: the 4 friendly furniture hotspots win over the room furniture they sit on (e.g. the coffee
-      table on the rug), so a tap anywhere around a hotspot cycles its style instead of poking the house lights. */
-   if (firstInterior && firstSlot && (!first || firstInterior.distance <= first.distance + 0.9)) {
-     cycleInteriorSlot(firstSlot);
-     return true;
+     if (o.visible === false && o.userData && (o.userData.interiorShell || o.userData.interiorOriginal)) continue;
+     first = hits[i];
+     break;
    }
    if (!first) return false;
    let node = first.object;
@@ -14867,948 +15989,7 @@ function handleHouseExtrasTap(h, extras, obj) {
    return false;
  }
 
-/* Slice 15: "Inside View" cutaway + IKEA-style room decorator (Calm / Lifelike only).
-   Tapping "Inside View" smoothly lifts the roof + front glass wall to reveal the cozy living room.
-   Four big furniture hotspots (rug, sofa, cozy light, corner accent) cycle through 3 styles each:
-   every swap builds fresh procedural meshes and disposes the replaced geometry + materials (zero leaks). */
-const INTERIOR_CONFIG = {
-  slots: [
-    { id: "rug", label: "Cozy Rug", options: ["Round Woven", "Sage Plush", "Terracotta Pattern"] },
-    { id: "sofa", label: "Sofa", options: ["Cream Linen", "Warm Cognac", "Forest Velvet"] },
-    { id: "lamp", label: "Cozy Light", options: ["Paper Lantern", "Brass Arch", "Warm Fireplace Hearth"] },
-    { id: "accent", label: "Corner Accent", options: ["Potted Monstera", "Bookshelf", "Cat Scratching Post"] }
-  ],
-  choice: { rug: 0, sofa: 0, lamp: 0, accent: 0 },
-  inside: false
-};
-const INTERIOR_FLOOR_TOP = 0.33;
-const INTERIOR_CAMERA = { pos: [0.85, 2.8, 7.9], target: [-0.35, 1.0, 0.2] };
-const INTERIOR_HINT_DEFAULT = "Tap the water, an animal, or the house to play";
-const INTERIOR_LAMP_META = [
-  { x: -2.55, y: 1.76, z: -1.75, color: 0xFFC98A, day: 1.7, night: 6.5, dist: 6.0 },
-  { x: -1.98, y: 1.86, z: -1.75, color: 0xFFD2A0, day: 2.0, night: 7.0, dist: 6.5 },
-  { x: -2.4, y: 0.92, z: -1.62, color: 0xFF9A52, day: 1.4, night: 5.6, dist: 5.5 }
-];
-
-function interiorReducedMotion() {
-  return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-}
-
-/* Frame the whole room for the current viewport. On tall/portrait screens (iPad portrait) the horizontal
-   field of view narrows, so pull the camera straight back along its view line until every hotspot fits. */
-function interiorCameraPose(h) {
-  const base = INTERIOR_CAMERA;
-  let aspect = 4 / 3;
-  try {
-    if (h && h.camera && h.camera.aspect) aspect = h.camera.aspect;
-  } catch (err) {}
-  const k = aspect < 1.25 ? Math.min(1.85, Math.pow(1.25 / Math.max(0.5, aspect), 0.9)) : 1;
-  if (!(k > 1.001)) return { pos: base.pos.slice(), target: base.target.slice() };
-  const tx = base.target[0], ty = base.target[1], tz = base.target[2];
-  return {
-    pos: [tx + (base.pos[0] - tx) * k, ty + (base.pos[1] - ty) * k, tz + (base.pos[2] - tz) * k],
-    target: base.target.slice()
-  };
-}
-
-function interiorSlotDef(id) {
-  for (let i = 0; i < INTERIOR_CONFIG.slots.length; i++) {
-    if (INTERIOR_CONFIG.slots[i].id === id) return INTERIOR_CONFIG.slots[i];
-  }
-  return null;
-}
-
-function interiorHome(h) {
-  if (!h || !h.archGroup || !h.archGroup.children.length) return null;
-  const home = h.archGroup.children[0];
-  if (!home || !home.userData || !home.userData.insideParts || !home.userData.cutMats || !home.userData.cutMats.length) return null;
-  return home;
-}
-
-function interiorAvailable() {
-  if (getAudience() !== "calm") return false;
-  if (!buildState.materialize) return false;
-  if (buildState.blueprintId !== "modern-home") return false;
-  const h = (typeof hero3D !== "undefined") ? hero3D : null;
-  return !!(h && interiorHome(h));
-}
-
-/* Procedural furniture for one slot + style. Returns a Group in house-local coordinates. */
-function buildInteriorSlot(THREE, id, index) {
-  const g = new THREE.Group();
-  g.name = "Interior-" + id + "-" + index;
-  g.userData.interiorSlot = id;
-  const mats = [];
-  function M(color, rough, metal, emissive, emissiveI) {
-    const m = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(color),
-      roughness: rough !== undefined ? rough : 0.88,
-      metalness: metal || 0
-    });
-    if (emissive !== undefined) {
-      m.emissive = new THREE.Color(emissive);
-      m.emissiveIntensity = emissiveI !== undefined ? emissiveI : 0.6;
-      m.userData.emissiveBase = m.emissiveIntensity;
-    }
-    m.userData.baseOpacity = 1;
-    mats.push(m);
-    return m;
-  }
-  function B(w, h, d, m, x, y, z, opts) {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
-    mesh.position.set(x, y, z);
-    if (opts && opts.rot) mesh.rotation.set(opts.rot[0], opts.rot[1], opts.rot[2]);
-    mesh.castShadow = !(opts && opts.castShadow === false);
-    mesh.receiveShadow = true;
-    g.add(mesh);
-    return mesh;
-  }
-  function C(rt, rb, h, seg, m, x, y, z, opts) {
-    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 16), m);
-    mesh.position.set(x, y, z);
-    if (opts && opts.rot) mesh.rotation.set(opts.rot[0], opts.rot[1], opts.rot[2]);
-    mesh.castShadow = !(opts && opts.castShadow === false);
-    mesh.receiveShadow = true;
-    g.add(mesh);
-    return mesh;
-  }
-  function S(r, m, x, y, z, sx, sy, sz, ws, glow) {
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, ws || 14, 10), m);
-    mesh.position.set(x, y, z);
-    mesh.scale.set(sx || 1, sy || 1, sz || 1);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    if (glow) mesh.userData.interiorGlow = true;
-    g.add(mesh);
-    return mesh;
-  }
-  function Ring(inner, outer, m, x, y, z, sx, sz) {
-    const mesh = new THREE.Mesh(new THREE.RingGeometry(inner, outer, 40), m);
-    mesh.rotation.x = -Math.PI / 2;
-    mesh.position.set(x, y, z);
-    mesh.scale.set(sx || 1, sz || 1, 1);
-    mesh.receiveShadow = true;
-    g.add(mesh);
-    return mesh;
-  }
-  function Tor(r, tube, m, x, y, z) {
-    const mesh = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 8, 40), m);
-    mesh.rotation.x = -Math.PI / 2;
-    mesh.position.set(x, y, z);
-    mesh.castShadow = false;
-    mesh.receiveShadow = true;
-    g.add(mesh);
-    return mesh;
-  }
-  const ft = 0.3;
-  if (id === "rug") {
-    if (index === 0) {
-      /* Round Woven: warm wool disc with concentric braided rings. */
-      const wool = M(0xD9C8A6, 0.97, 0);
-      const weave = M(0xBFA87C, 0.96, 0);
-      const base = new THREE.Mesh(new THREE.CircleGeometry(1.22, 48), wool);
-      base.rotation.x = -Math.PI / 2;
-      base.position.set(-1.35, ft + 0.04, 0.95);
-      base.receiveShadow = true;
-      g.add(base);
-      Tor(0.88, 0.024, weave, -1.35, ft + 0.05, 0.95);
-      Tor(0.52, 0.022, weave, -1.35, ft + 0.052, 0.95);
-      Ring(0.14, 0.25, weave, -1.35, ft + 0.054, 0.95);
-    } else if (index === 1) {
-      /* Sage Plush: deep-pile rounded rectangle with a soft lighter border. */
-      const sage = M(0x9DB49A, 0.98, 0);
-      const light = M(0xB9CCB0, 0.98, 0);
-      B(2.42, 0.05, 1.98, sage, -1.35, ft + 0.043, 0.95, { castShadow: false });
-      B(1.9, 0.025, 1.46, light, -1.35, ft + 0.078, 0.95, { castShadow: false });
-    } else {
-      /* Terracotta Pattern: sun-baked clay disc with sand rings and a deep center. */
-      const clay = M(0xC96F4A, 0.94, 0);
-      const sand = M(0xE9C08A, 0.94, 0);
-      const deep = M(0x8E4B32, 0.94, 0);
-      const base = new THREE.Mesh(new THREE.CircleGeometry(1.2, 48), clay);
-      base.rotation.x = -Math.PI / 2;
-      base.position.set(-1.35, ft + 0.04, 0.95);
-      base.receiveShadow = true;
-      g.add(base);
-      Ring(0.8, 0.91, sand, -1.35, ft + 0.047, 0.95);
-      Ring(0.5, 0.61, sand, -1.35, ft + 0.051, 0.95);
-      Ring(0.14, 0.27, deep, -1.35, ft + 0.055, 0.95);
-    }
-  } else if (id === "sofa") {
-    const cx = -1.45, cz = 0.35, width = 1.95, y0 = 0.3;
-    let body, cushion, pillowA, pillowB, leg, armRoll = null, throwMat = null;
-    if (index === 0) {
-      body = M(0xD9D0C2, 0.93, 0);
-      cushion = M(0xE9E1D3, 0.92, 0);
-      pillowA = M(0x9FB3A2, 0.9, 0);
-      pillowB = M(0xD8B88A, 0.9, 0);
-      leg = M(0x2C2A27, 0.42, 0.55);
-    } else if (index === 1) {
-      body = M(0xA9663F, 0.58, 0.05);
-      cushion = M(0xBC7A4E, 0.52, 0.05);
-      pillowA = M(0xEAD8B8, 0.9, 0);
-      pillowB = M(0x6E4A30, 0.62, 0.05);
-      leg = M(0x2C2A27, 0.42, 0.55);
-      armRoll = M(0x9A5A34, 0.55, 0.05);
-    } else {
-      body = M(0x2F5D4A, 0.8, 0);
-      cushion = M(0x3E7460, 0.76, 0);
-      pillowA = M(0xE3C36A, 0.85, 0);
-      pillowB = M(0x1F3E33, 0.8, 0);
-      leg = M(0x8A6A3A, 0.5, 0.3);
-      throwMat = M(0xE3C36A, 0.92, 0);
-    }
-    B(width, 0.3, 0.85, body, cx, y0 + 0.26, cz);
-    B(width, 0.52, 0.2, body, cx, y0 + 0.6, cz - 0.33);
-    B(0.2, 0.42, 0.85, body, cx - width / 2 + 0.1, y0 + 0.4, cz);
-    B(0.2, 0.42, 0.85, body, cx + width / 2 - 0.1, y0 + 0.4, cz);
-    for (let i = 0; i < 2; i++) {
-      const sw = (width - 0.36) / 2;
-      const sx = cx - width / 2 + 0.18 + sw * (i + 0.5);
-      B(sw - 0.05, 0.14, 0.68, cushion, sx, y0 + 0.48, cz + 0.04, { castShadow: false });
-    }
-    B(0.34, 0.34, 0.12, pillowA, cx - width / 2 + 0.42, y0 + 0.62, cz - 0.12, { rot: [-0.3, 0.2, 0.1] });
-    B(0.34, 0.34, 0.12, pillowB, cx + width / 2 - 0.42, y0 + 0.62, cz - 0.12, { rot: [-0.3, -0.2, -0.1] });
-    for (let a = 0; a < 2; a++) {
-      for (let b = 0; b < 2; b++) {
-        C(0.03, 0.025, 0.12, 8, leg, cx + (a ? 1 : -1) * (width / 2 - 0.12), y0 + 0.05, cz + (b ? 1 : -1) * 0.32);
-      }
-    }
-    if (armRoll) {
-      C(0.1, 0.1, 0.86, 12, armRoll, cx - width / 2 + 0.1, y0 + 0.62, cz, { rot: [Math.PI / 2, 0, 0] });
-      C(0.1, 0.1, 0.86, 12, armRoll, cx + width / 2 - 0.1, y0 + 0.62, cz, { rot: [Math.PI / 2, 0, 0] });
-    }
-    if (throwMat) {
-      B(0.3, 0.04, 0.6, throwMat, cx - width / 2 + 0.12, y0 + 0.635, cz + 0.05, { castShadow: false });
-    }
-  } else if (id === "lamp") {
-    if (index === 0) {
-      /* Paper Lantern: slim bronze floor lamp with a glowing rice-paper globe. */
-      const bronze = M(0x2C2A27, 0.42, 0.55);
-      const paper = M(0xFFF1D6, 0.85, 0, 0xFFC27A, 0.9);
-      C(0.17, 0.2, 0.05, 16, bronze, -2.55, ft + 0.045, -1.75);
-      C(0.022, 0.022, 1.3, 8, bronze, -2.55, ft + 0.68, -1.75);
-      S(0.3, paper, -2.55, ft + 1.44, -1.75, 1, 1.16, 1, 18, true);
-      C(0.11, 0.13, 0.045, 14, bronze, -2.55, ft + 1.44 + 0.33, -1.75);
-      C(0.11, 0.13, 0.045, 14, bronze, -2.55, ft + 1.44 - 0.33, -1.75);
-    } else if (index === 1) {
-      /* Brass Arch: sweeping brass arc with a warm drum shade. */
-      const brass = M(0xB08D57, 0.32, 0.75);
-      const drum = M(0xFFE9C4, 0.8, 0, 0xFFB86B, 0.85);
-      const bulb = M(0xFFF3D8, 0.6, 0, 0xFFE0A6, 2.2);
-      C(0.2, 0.24, 0.05, 20, brass, -2.55, ft + 0.045, -1.75);
-      const curve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-2.55, ft + 0.05, -1.75),
-        new THREE.Vector3(-2.55, 2.0, -1.75),
-        new THREE.Vector3(-2.42, 2.36, -1.75),
-        new THREE.Vector3(-2.12, 2.4, -1.75),
-        new THREE.Vector3(-1.98, 2.18, -1.75)
-      ]);
-      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 0.03, 8, false), brass);
-      tube.castShadow = true;
-      tube.receiveShadow = true;
-      g.add(tube);
-      const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.23, 0.26, 20, 1, true), drum);
-      shade.material.side = THREE.DoubleSide;
-      shade.position.set(-1.98, 1.98, -1.75);
-      shade.castShadow = false;
-      shade.userData.interiorGlow = true;
-      g.add(shade);
-      S(0.075, bulb, -1.98, 1.95, -1.75, 1, 1, 1, 12, true);
-    } else {
-      /* Warm Fireplace Hearth: little stone hearth with glowing embers and a mantel. */
-      const stone = M(0xC8BCA8, 0.86, 0);
-      const stoneDark = M(0xA99C88, 0.86, 0);
-      const dark = M(0x1E1B18, 0.7, 0.1);
-      const wood = M(0x5B3A24, 0.8, 0);
-      const ember = M(0xFF9A4A, 0.6, 0, 0xFF7A2A, 1.5);
-      B(0.96, 0.09, 0.56, stoneDark, -2.4, ft + 0.045, -1.9);
-      B(0.86, 0.95, 0.36, stone, -2.4, ft + 0.56, -2.0);
-      B(0.5, 0.5, 0.05, dark, -2.4, ft + 0.5, -1.815, { castShadow: false });
-      C(0.055, 0.055, 0.42, 8, wood, -2.4, ft + 0.3, -1.8, { rot: [0, 0, Math.PI / 2] });
-      C(0.045, 0.045, 0.36, 8, wood, -2.42, ft + 0.4, -1.79, { rot: [0, 0.5, Math.PI / 2] });
-      S(0.16, ember, -2.4, ft + 0.33, -1.79, 1.35, 0.65, 0.45, 12, true);
-      B(0.9, 0.07, 0.42, wood, -2.4, ft + 1.07, -2.0);
-      B(0.84, 1.25, 0.16, stone, -2.4, ft + 1.72, -2.09);
-    }
-  } else if (id === "accent") {
-    const ax = 2.28, az = -1.72;
-    if (index === 0) {
-      /* Potted Monstera: terracotta pot with big friendly leaves. */
-      const pot = M(0xC97B54, 0.9, 0);
-      const soil = M(0x3A2A1E, 0.95, 0);
-      const leafA = M(0x3F7D4A, 0.86, 0);
-      const leafB = M(0x55995F, 0.84, 0);
-      const stem = M(0x4C6B3A, 0.85, 0);
-      C(0.25, 0.19, 0.42, 16, pot, ax, ft + 0.21, az);
-      C(0.225, 0.225, 0.03, 16, soil, ax, ft + 0.415, az);
-      const leaves = [
-        [0.0, 1.24, 0.02, 1.2, 0.15, 0.8, 0.5, leafA],
-        [-0.3, 1.02, 0.12, 1.15, 0.14, 0.78, -0.55, leafB],
-        [0.3, 1.08, 0.06, 1.15, 0.14, 0.78, 0.95, leafA],
-        [-0.18, 1.5, -0.1, 1.05, 0.13, 0.72, 0.2, leafB],
-        [0.22, 1.52, -0.12, 1.0, 0.13, 0.7, 1.3, leafA],
-        [-0.36, 1.3, -0.16, 0.95, 0.12, 0.68, -0.9, leafA]
-      ];
-      for (let i = 0; i < leaves.length; i++) {
-        const L = leaves[i];
-        C(0.018, 0.022, 0.6, 6, stem, ax + L[0] * 0.35, ft + 0.68, az + L[2] * 0.3, { rot: [L[2] * 1.2, 0, -L[0] * 1.3] });
-        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 9), L[7]);
-        leaf.position.set(ax + L[0], ft + L[1], az + L[2]);
-        leaf.scale.set(L[3], L[4], L[5]);
-        leaf.rotation.set(0.18, L[6], 0.22);
-        leaf.castShadow = true;
-        leaf.receiveShadow = true;
-        g.add(leaf);
-      }
-    } else if (index === 1) {
-      /* Bookshelf: low oak shelf against the back wall, packed with colorful books. */
-      const wood = M(0x8A5A3B, 0.82, 0);
-      const woodDark = M(0x6E452C, 0.82, 0);
-      const bx = 2.32, bz = -1.96;
-      B(1.06, 1.56, 0.04, woodDark, bx, ft + 0.8, bz - 0.16);
-      B(0.05, 1.56, 0.34, wood, bx - 0.53, ft + 0.8, bz);
-      B(0.05, 1.56, 0.34, wood, bx + 0.53, ft + 0.8, bz);
-      B(1.11, 0.05, 0.36, wood, bx, ft + 1.6, bz);
-      const shelfY = [0.06, 0.56, 1.06, 1.56];
-      for (let s = 0; s < shelfY.length; s++) B(1.06, 0.04, 0.32, wood, bx, ft + shelfY[s], bz);
-      const bookCols = [0xD96C4E, 0xE0B34C, 0x5C8A72, 0x4E6E9E, 0xC97B54, 0x8E6BA8, 0xE8DCC0, 0x3F6F8E];
-      const bookMats = [];
-      for (let c = 0; c < bookCols.length; c++) bookMats.push(M(bookCols[c], 0.86, 0));
-      let seed = 7;
-      for (let r = 0; r < 3; r++) {
-        let x = bx - 0.47;
-        for (let b = 0; b < 7; b++) {
-          seed = (seed * 73 + 19) % 997;
-          const bw = 0.055 + ((seed % 5) * 0.012);
-          const bh = 0.24 + ((seed % 7) * 0.02);
-          if (x + bw > bx + 0.5) break;
-          B(bw, bh, 0.2, bookMats[(seed + b) % bookMats.length], x + bw / 2, ft + shelfY[r] + 0.02 + bh / 2, bz + 0.02, { castShadow: false });
-          x += bw + 0.008;
-        }
-      }
-      const sproutPot = M(0xE8DCC0, 0.85, 0);
-      const sproutLeaf = M(0x55995F, 0.85, 0);
-      C(0.09, 0.07, 0.14, 12, sproutPot, bx + 0.3, ft + 1.6 + 0.1, bz + 0.02);
-      S(0.12, sproutLeaf, bx + 0.3, ft + 1.6 + 0.24, bz + 0.02, 1, 0.9, 1, 10);
-    } else {
-      /* Cat Scratching Post: rope-wrapped post, soft top perch, and a dangling toy. */
-      const base = M(0xD9C7A7, 0.9, 0);
-      const rope = M(0xC9A26B, 0.95, 0);
-      const plat = M(0xB7A58B, 0.9, 0);
-      const toy = M(0xD96C4E, 0.9, 0);
-      const sx = 2.32, sz = -1.66;
-      B(0.62, 0.09, 0.62, base, sx, ft + 0.045, sz);
-      C(0.1, 0.11, 0.98, 14, rope, sx, ft + 0.56, sz);
-      C(0.28, 0.28, 0.06, 18, plat, sx, ft + 1.08, sz);
-      C(0.02, 0.02, 0.2, 6, rope, sx + 0.2, ft + 0.95, sz + 0.06);
-      S(0.075, toy, sx + 0.2, ft + 0.82, sz + 0.06, 1, 1, 1, 12);
-      B(0.2, 0.05, 0.5, base, sx - 0.32, ft + 0.3, sz, { rot: [0.75, 0, 0] });
-    }
-  }
-  g.userData.mats = mats;
-  return g;
-}
-
-function disposeInteriorGroup(group, stats) {
-  if (!group) return;
-  if (group.parent) group.parent.remove(group);
-  const geos = [];
-  const mats = [];
-  group.traverse(function (o) {
-    if (o.geometry && geos.indexOf(o.geometry) < 0) geos.push(o.geometry);
-    if (o.material) {
-      const list = Array.isArray(o.material) ? o.material : [o.material];
-      for (let i = 0; i < list.length; i++) if (mats.indexOf(list[i]) < 0) mats.push(list[i]);
-    }
-  });
-  for (let g = 0; g < geos.length; g++) { try { geos[g].dispose(); } catch (err) {} }
-  for (let m = 0; m < mats.length; m++) { try { mats[m].dispose(); } catch (err) {} }
-  if (stats) {
-    stats.disposedGeometries += geos.length;
-    stats.disposedMaterials += mats.length;
-  }
-}
-
-function ensureInterior(h) {
-  if (!h || !h.THREE || !h.lotGroup) return null;
-  if (h.interior) return h.interior;
-  const THREE = h.THREE;
-  const group = new THREE.Group();
-  group.name = "CalmInteriorDecor";
-  group.visible = false;
-  /* Warm rim highlights (subtle, additive) ring each hotspot on the floor while Inside View is open. */
-  const ringGeo = new THREE.RingGeometry(0.86, 1.0, 48);
-  const rimDefs = [
-    { id: "rug", x: -1.35, y: INTERIOR_FLOOR_TOP + 0.06, z: 0.95, sx: 1.36, sz: 1.12, color: 0xFFD08A },
-    { id: "sofa", x: -1.45, y: INTERIOR_FLOOR_TOP + 0.06, z: 0.35, sx: 1.12, sz: 0.62, color: 0xFFD08A },
-    { id: "lamp", x: -2.5, y: INTERIOR_FLOOR_TOP + 0.06, z: -1.72, sx: 0.52, sz: 0.52, color: 0xFFC27A },
-    { id: "accent", x: 2.3, y: INTERIOR_FLOOR_TOP + 0.06, z: -1.7, sx: 0.6, sz: 0.55, color: 0xFFD08A }
-  ];
-  const rims = {};
-  for (let i = 0; i < rimDefs.length; i++) {
-    const rd = rimDefs[i];
-    const rm = new THREE.MeshBasicMaterial({ color: new THREE.Color(rd.color), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide });
-    const ring = new THREE.Mesh(ringGeo, rm);
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.set(rd.x, rd.y, rd.z);
-    ring.scale.set(rd.sx, rd.sz, 1);
-    ring.renderOrder = 2;
-    ring.userData.interiorSlot = rd.id;
-    group.add(ring);
-    rims[rd.id] = { mesh: ring, mat: rm, pulse: 0 };
-  }
-  /* Invisible friendly hit boxes (>=44px on screen) so taps anywhere on a furniture piece cycle its style. */
-  const hitMat = new THREE.MeshBasicMaterial({ visible: false });
-  const hitDefs = [
-    { id: "rug", w: 2.4, h: 0.1, d: 2.0, x: -1.35, y: INTERIOR_FLOOR_TOP + 0.06, z: 0.95 },
-    { id: "sofa", w: 2.05, h: 1.0, d: 0.95, x: -1.45, y: 0.85, z: 0.35 },
-    { id: "lamp", w: 0.85, h: 1.9, d: 0.85, x: -2.45, y: 1.3, z: -1.75 },
-    { id: "accent", w: 1.2, h: 1.75, d: 0.8, x: 2.3, y: 1.2, z: -1.75 }
-  ];
-  const hits = {};
-  for (let j = 0; j < hitDefs.length; j++) {
-    const hd = hitDefs[j];
-    const hm = new THREE.Mesh(new THREE.BoxGeometry(hd.w, hd.h, hd.d), hitMat);
-    hm.position.set(hd.x, hd.y, hd.z);
-    hm.name = "InteriorHit-" + hd.id;
-    hm.userData.interiorSlot = hd.id;
-    group.add(hm);
-    hits[hd.id] = hm;
-  }
-  /* One local warm PointLight follows the chosen light style (lantern / brass arch / flickering hearth). */
-  const lampLight = new THREE.PointLight(0xFFC98A, 0, 6.0, 2);
-  lampLight.position.set(INTERIOR_LAMP_META[0].x, INTERIOR_LAMP_META[0].y, INTERIOR_LAMP_META[0].z);
-  lampLight.castShadow = false;
-  group.add(lampLight);
-  h.lotGroup.add(group);
-  const it = {
-    group: group,
-    rims: rims,
-    ringGeo: ringGeo,
-    hitMat: hitMat,
-    hits: hits,
-    slots: { rug: {}, sofa: {}, lamp: {}, accent: {} },
-    lampLight: lampLight,
-    lampMeta: INTERIOR_LAMP_META[0],
-    lampIndex: 0,
-    glowMeshes: [],
-    home: null,
-    insideParts: null,
-    cutMats: [],
-    t: 0,
-    tTarget: 0,
-    lastK: 1,
-    active: false,
-    camBefore: null,
-    camTween: null,
-    camTweenActive: false,
-    time: 0,
-    stats: { swaps: 0, disposedGeometries: 0, disposedMaterials: 0, builds: 0 }
-  };
-  h.interior = it;
-  try {
-    /* Dragging or wheeling the camera takes over cleanly from the Inside View camera glide. */
-    h.controls.addEventListener("start", function () {
-      if (it.camTweenActive && it.camTween && h.cameraTween === it.camTween) {
-        h.cameraTween = null;
-        it.camTweenActive = false;
-        it.camTween = null;
-      }
-    });
-  } catch (err) {}
-  for (let s = 0; s < INTERIOR_CONFIG.slots.length; s++) rebuildInteriorSlot(h, INTERIOR_CONFIG.slots[s].id);
-  it.stats.builds++;
-  return it;
-}
-
-function rebuildInteriorSlot(h, id) {
-  const it = h && h.interior ? h.interior : null;
-  const THREE = h ? h.THREE : null;
-  if (!it || !THREE) return false;
-  const slot = it.slots[id];
-  if (!slot) return false;
-  const idx = Math.max(0, Math.min(2, Math.round(Number(INTERIOR_CONFIG.choice[id]) || 0)));
-  if (slot.group) disposeInteriorGroup(slot.group, it.stats);
-  const g = buildInteriorSlot(THREE, id, idx);
-  it.group.add(g);
-  slot.group = g;
-  slot.index = idx;
-  slot.mats = g.userData.mats || [];
-  slot.meshes = 0;
-  g.traverse(function (o) { if (o.isMesh) slot.meshes++; });
-  it.stats.swaps++;
-  if (id === "lamp") {
-    const meta = INTERIOR_LAMP_META[idx] || INTERIOR_LAMP_META[0];
-    it.lampIndex = idx;
-    it.lampMeta = meta;
-    it.lampLight.position.set(meta.x, meta.y, meta.z);
-    it.lampLight.color.setHex(meta.color);
-    it.lampLight.distance = meta.dist || 6.0;
-    it.glowMeshes = [];
-    g.traverse(function (o) {
-      if (o.isMesh && o.userData && o.userData.interiorGlow && o.material) {
-        it.glowMeshes.push({ mat: o.material, base: o.material.userData && o.material.userData.emissiveBase !== undefined ? o.material.userData.emissiveBase : 1 });
-      }
-    });
-  }
-  const kNow = it.lastK !== undefined ? it.lastK : 1;
-  for (let m = 0; m < slot.mats.length; m++) {
-    const sm = slot.mats[m];
-    const base = sm.userData && sm.userData.baseOpacity !== undefined ? sm.userData.baseOpacity : 1;
-    sm.opacity = base * kNow;
-    sm.transparent = kNow < 0.995;
-  }
-  return true;
-}
-
-function relinkInterior(h) {
-  const it = h && h.interior ? h.interior : null;
-  if (!it) return;
-  const home = interiorHome(h);
-  if (it.home === home) return;
-  it.home = home;
-  it.insideParts = home ? home.userData.insideParts : null;
-  it.cutMats = home ? (home.userData.cutMats || []) : [];
-  it.t = 0;
-  it.tTarget = INTERIOR_CONFIG.inside && home ? 1 : 0;
-  it.camTweenActive = false;
-  it.camTween = null;
-  if (home && it.insideParts) {
-    /* The room decorator replaces the original rug, sofa and floor lamp: hide the originals. */
-    const replace = ["rug", "sofa", "lamp"];
-    for (let p = 0; p < replace.length; p++) {
-      const list = it.insideParts[replace[p]] || [];
-      for (let i = 0; i < list.length; i++) list[i].visible = false;
-    }
-  }
-}
-
-function syncInteriorAfterRebuild(h) {
-  if (!h || !h.interior) return;
-  const it = h.interior;
-  it.t = 0;
-  it.tTarget = 0;
-  it.camTweenActive = false;
-  it.camTween = null;
-  relinkInterior(h);
-}
-
-function syncInterior(h) {
-  if (!h) return null;
-  if (!h.interior) {
-    if (!interiorHome(h)) return null;
-    ensureInterior(h);
-  }
-  const it = h.interior;
-  relinkInterior(h);
-  it.active = !!(INTERIOR_CONFIG.inside && interiorHome(h) && getAudience() === "calm" && buildState.materialize);
-  return it;
-}
-
-function updateInterior(h, realDt, reduceMotion) {
-  if (!h) return;
-  if (!h.interior) {
-    if (interiorHome(h)) ensureInterior(h);
-    else return;
-  }
-  const it = h.interior;
-  if (!it) return;
-  relinkInterior(h);
-  const dt = Math.min(0.1, Math.max(0.001, realDt || 0.016));
-  it.time += dt;
-  const p = Math.max(0, Math.min(1, h.matProgress));
-  const k = smooth01(0.06, 0.72, p);
-  it.lastK = k;
-  const active = !!(INTERIOR_CONFIG.inside && it.home && getAudience() === "calm" && buildState.materialize);
-  it.active = active;
-  const want = active ? 1 : 0;
-  it.tTarget = want;
-  if (reduceMotion) it.t = want;
-  else if (it.t !== want) {
-    const sp = 1 - Math.exp(-dt * 6.2);
-    it.t += (want - it.t) * sp;
-    if (Math.abs(it.t - want) <= 0.004) it.t = want;
-  }
-  const e = it.t * it.t * (3 - 2 * it.t);
-  const cutFade = 1 - smooth01(0.12, 0.72, e);
-  const parts = it.insideParts;
-  if (parts) {
-    /* Roof lifts higher than the front glass wall so the cozy room opens like a doll house. */
-    for (let r = 0; r < parts.roof.length; r++) {
-      const m = parts.roof[r];
-      m.position.y = (m.userData.insideBaseY || 0) + 2.7 * e;
-      m.visible = e < 0.998;
-    }
-    for (let f = 0; f < parts.front.length; f++) {
-      const m = parts.front[f];
-      m.position.y = (m.userData.insideBaseY || 0) + 1.45 * e;
-      m.visible = e < 0.998;
-    }
-    /* Porch sconce glow sprite: tuck away as soon as the front wall starts to lift (its meshes fade with the wall). */
-    const fx = parts.frontFx || [];
-    for (let x = 0; x < fx.length; x++) {
-      const m = fx[x];
-      m.position.y = (m.userData.insideBaseY || 0) + 1.45 * e;
-      m.visible = e < 0.02;
-    }
-  }
-  const cutMats = it.cutMats || [];
-  const matFade = k * cutFade;
-  for (let c = 0; c < cutMats.length; c++) {
-    const cm = cutMats[c];
-    const base = cm.userData && cm.userData.baseOpacity !== undefined ? cm.userData.baseOpacity : 1;
-    const wantTrans = cm.userData && cm.userData.alwaysTransparent ? true : (matFade < 0.995);
-    if (cm.transparent !== wantTrans) { cm.transparent = wantTrans; cm.needsUpdate = true; }
-    cm.opacity = base * matFade;
-    if (cm.userData && cm.userData.glowSource) cm.emissiveIntensity = cm.userData.glowSource.emissiveIntensity;
-  }
-  const vis = !!it.home && p > 0.02 && k > 0.005;
-  it.group.visible = vis;
-  if (vis) {
-    const fadeOn = k < 0.995;
-    for (let s = 0; s < INTERIOR_CONFIG.slots.length; s++) {
-      const slot = it.slots[INTERIOR_CONFIG.slots[s].id];
-      if (!slot || !slot.mats) continue;
-      for (let m = 0; m < slot.mats.length; m++) {
-        const sm = slot.mats[m];
-        const base = sm.userData && sm.userData.baseOpacity !== undefined ? sm.userData.baseOpacity : 1;
-        if (!sm.userData.alwaysTransparent && sm.transparent !== fadeOn) { sm.transparent = fadeOn; sm.needsUpdate = true; }
-        sm.opacity = base * k;
-      }
-    }
-    const rimIds = ["rug", "sofa", "lamp", "accent"];
-    for (let r2 = 0; r2 < rimIds.length; r2++) {
-      const rim = it.rims[rimIds[r2]];
-      if (!rim) continue;
-      rim.pulse = Math.max(0, rim.pulse - dt * 1.6);
-      const breathe = active ? (0.15 + 0.06 * Math.sin(it.time * 2.2 + r2 * 1.3)) : 0;
-      rim.mat.opacity = (breathe + rim.pulse * 0.42) * k;
-      rim.mesh.visible = active && k > 0.02;
-    }
-    const meta = it.lampMeta || INTERIOR_LAMP_META[0];
-    const g = h.grade || { goldenW: 0.5, night: 0 };
-    const night = g.night || 0;
-    const golden = g.goldenW !== undefined ? g.goldenW : 0.5;
-    let li = meta.day + (meta.night - meta.day) * (0.18 + 0.82 * night) + golden * meta.day * 0.3;
-    const flick = it.lampIndex === 2 ? (0.86 + 0.1 * Math.sin(it.time * 9.2) + 0.05 * Math.sin(it.time * 23.7)) : 1;
-    it.lampLight.intensity = li * flick * k;
-    it.lampLight.visible = k > 0.01;
-    for (let gm = 0; gm < it.glowMeshes.length; gm++) {
-      const gl = it.glowMeshes[gm];
-      gl.mat.emissiveIntensity = gl.base * (it.lampIndex === 2 ? (0.8 + 0.25 * Math.sin(it.time * 8.4) + 0.1 * Math.sin(it.time * 21.3)) : (0.92 + 0.08 * Math.sin(it.time * 1.6)));
-    }
-  }
-  if (it.camTweenActive) {
-    if (!h.cameraTween || h.cameraTween !== it.camTween || h.cameraTween.t >= 1) {
-      it.camTweenActive = false;
-      it.camTween = null;
-    }
-  }
-}
-
-function showInteriorHint(h) {
-  const hint = document.getElementById("lifelike-hint");
-  if (!hint) return;
-  hint.textContent = "Tap the rug, sofa, lamp, or corner to change them";
-  hint.classList.add("show");
-  if (h && h.hintTimer) clearTimeout(h.hintTimer);
-  if (h) h.hintTimer = setTimeout(function () { hint.classList.remove("show"); }, 6500);
-}
-
-function restoreInteriorHint(h) {
-  const hint = document.getElementById("lifelike-hint");
-  if (!hint) return;
-  if (h && h.hintTimer) { clearTimeout(h.hintTimer); h.hintTimer = null; }
-  hint.classList.remove("show");
-  hint.textContent = INTERIOR_HINT_DEFAULT;
-}
-
-function toggleInteriorView(force, opts) {
-  opts = opts || {};
-  const h = (typeof hero3D !== "undefined") ? hero3D : null;
-  const want = typeof force === "boolean" ? force : !INTERIOR_CONFIG.inside;
-  if (want) {
-    if (!interiorAvailable()) return false;
-    if (INTERIOR_CONFIG.inside) return true;
-    INTERIOR_CONFIG.inside = true;
-    if (followOwl) {
-      followOwl = false;
-      followOwlYieldUntil = 0;
-      followOwlOffset = null;
-      try { syncCalmPlayUI(); } catch (err) {}
-    }
-    const it = ensureInterior(h);
-    if (it && h) {
-      const reduce = interiorReducedMotion();
-      const THREE = h.THREE;
-      it.camBefore = { pos: h.camera.position.clone(), target: h.controls.target.clone() };
-      it.tTarget = 1;
-      if (reduce) it.t = 1;
-      const pose = interiorCameraPose(h);
-      h.cameraTween = {
-        fromPos: h.camera.position.clone(),
-        toPos: new THREE.Vector3(pose.pos[0], pose.pos[1], pose.pos[2]),
-        fromTarget: h.controls.target.clone(),
-        toTarget: new THREE.Vector3(pose.target[0], pose.target[1], pose.target[2]),
-        t: 0,
-        dur: reduce ? 0.001 : 0.95
-      };
-      it.camTween = h.cameraTween;
-      it.camTweenActive = !reduce;
-    }
-    /* If the cat already went inside, invite it to pad over and curl up on the rug. */
-    try {
-      const ex = h && h.houseExtras ? h.houseExtras : null;
-      if (ex && getCalmPathMode() !== "off" && ex.catWalk.state === "inside") startCatRugWalk(h, 0.15);
-    } catch (err) {}
-    try { showInteriorHint(h); } catch (err) {}
-    try { playCalmTone("chime"); } catch (err) {}
-  } else {
-    if (!INTERIOR_CONFIG.inside) return false;
-    INTERIOR_CONFIG.inside = false;
-    const it = h && h.interior ? h.interior : null;
-    if (it && h) {
-      it.tTarget = 0;
-      if (interiorReducedMotion()) it.t = 0;
-      const restore = opts.restoreCamera !== false && it.camBefore;
-      if (restore) {
-        const reduce = interiorReducedMotion();
-        h.cameraTween = {
-          fromPos: h.camera.position.clone(),
-          toPos: it.camBefore.pos.clone(),
-          fromTarget: h.controls.target.clone(),
-          toTarget: it.camBefore.target.clone(),
-          t: 0,
-          dur: reduce ? 0.001 : 0.85
-        };
-        it.camTween = h.cameraTween;
-        it.camTweenActive = !reduce;
-      } else {
-        it.camTweenActive = false;
-        it.camTween = null;
-      }
-      it.camBefore = null;
-    }
-    try {
-      const ex = h && h.houseExtras ? h.houseExtras : null;
-      if (ex && (ex.catWalk.state === "toRug" || ex.catWalk.state === "resting")) {
-        ex.catWalk.state = "inside";
-        ex.catWalk.entered = true;
-        ex.catGroup.visible = false;
-      }
-    } catch (err) {}
-    try { restoreInteriorHint(h); } catch (err) {}
-    if (!opts.silent) { try { playCalmTone("pop"); } catch (err) {} }
-  }
-  syncInteriorUI();
-  return INTERIOR_CONFIG.inside;
-}
-
-function cycleInteriorSlot(id, forceIndex) {
-  const def = interiorSlotDef(id);
-  if (!def) return -1;
-  const cur = Math.max(0, Math.min(2, Math.round(Number(INTERIOR_CONFIG.choice[id]) || 0)));
-  const next = typeof forceIndex === "number" ? ((Math.round(forceIndex) % 3) + 3) % 3 : (cur + 1) % 3;
-  INTERIOR_CONFIG.choice[id] = next;
-  const h = (typeof hero3D !== "undefined") ? hero3D : null;
-  if (h && h.interior) {
-    rebuildInteriorSlot(h, id);
-    const rim = h.interior.rims[id];
-    if (rim) rim.pulse = 1;
-  }
-  try { playCalmTone("tock"); } catch (err) {}
-  syncInteriorUI();
-  const btn = document.querySelector('.interior-slot[data-interior-slot="' + id + '"]');
-  if (btn) {
-    btn.classList.remove("pop");
-    void btn.offsetWidth;
-    btn.classList.add("pop");
-    setTimeout(function () { btn.classList.remove("pop"); }, 340);
-  }
-  return next;
-}
-
-function resetInteriorRoom() {
-  const h = (typeof hero3D !== "undefined") ? hero3D : null;
-  for (let i = 0; i < INTERIOR_CONFIG.slots.length; i++) {
-    const id = INTERIOR_CONFIG.slots[i].id;
-    INTERIOR_CONFIG.choice[id] = 0;
-    if (h && h.interior) {
-      rebuildInteriorSlot(h, id);
-      const rim = h.interior.rims[id];
-      if (rim) rim.pulse = 1;
-    }
-  }
-  try { playCalmTone("chime"); } catch (err) {}
-  syncInteriorUI();
-  return true;
-}
-
-function positionInteriorTray() {
-  const tray = document.getElementById("interior-tray");
-  const dock = document.getElementById("studio-dock");
-  if (!tray || !dock) return;
-  const rect = dock.getBoundingClientRect();
-  if (rect.height > 0 && rect.top > 0) {
-    tray.style.bottom = Math.max(12, Math.round(window.innerHeight - rect.top + 10)) + "px";
-  }
-}
-
-function bindInteriorUI() {
-  const tray = document.getElementById("interior-tray");
-  if (tray && tray.getAttribute("data-interior-bound") !== "1") {
-    tray.setAttribute("data-interior-bound", "1");
-    tray.addEventListener("click", function (e) {
-      const btn = e.target && e.target.closest ? e.target.closest(".interior-slot[data-interior-slot]") : null;
-      if (btn) cycleInteriorSlot(btn.getAttribute("data-interior-slot"));
-    });
-  }
-  if (!window.__interiorTrayPosBound) {
-    window.__interiorTrayPosBound = true;
-    window.addEventListener("resize", positionInteriorTray);
-  }
-  const dock = document.getElementById("studio-dock");
-  if (dock && window.ResizeObserver && !dock.__interiorRO) {
-    try {
-      dock.__interiorRO = new ResizeObserver(function () { positionInteriorTray(); });
-      dock.__interiorRO.observe(dock);
-    } catch (err) {}
-  }
-  syncInteriorUI();
-}
-
-function syncInteriorUI() {
-  const h = (typeof hero3D !== "undefined") ? hero3D : null;
-  const avail = interiorAvailable();
-  if (INTERIOR_CONFIG.inside && !avail) {
-    toggleInteriorView(false, { restoreCamera: getAudience() === "calm", silent: true });
-  }
-  const btn = document.getElementById("dock-inside");
-  if (btn) {
-    btn.hidden = !avail;
-    const on = !!INTERIOR_CONFIG.inside;
-    btn.classList.toggle("active", on);
-    btn.setAttribute("aria-pressed", on ? "true" : "false");
-    const label = document.getElementById("dock-inside-label");
-    if (label) label.textContent = on ? "Outside View" : "Inside View";
-    btn.setAttribute("aria-label", on ? "Outside View" : "Inside View");
-    btn.title = on ? "Outside View" : "Inside View";
-  }
-  const tray = document.getElementById("interior-tray");
-  if (tray) {
-    for (let i = 0; i < INTERIOR_CONFIG.slots.length; i++) {
-      const s = INTERIOR_CONFIG.slots[i];
-      const idx = Math.max(0, Math.min(2, Math.round(Number(INTERIOR_CONFIG.choice[s.id]) || 0)));
-      const val = tray.querySelector('[data-interior-value="' + s.id + '"]');
-      if (val && val.textContent !== s.options[idx]) val.textContent = s.options[idx];
-      const b = tray.querySelector('.interior-slot[data-interior-slot="' + s.id + '"]');
-      if (b) {
-        const aria = s.label + ": " + s.options[idx];
-        if (b.getAttribute("aria-label") !== aria) b.setAttribute("aria-label", aria);
-      }
-    }
-  }
-  const showTray = !!(avail && INTERIOR_CONFIG.inside);
-  document.body.classList.toggle("inside-view", showTray);
-  if (showTray) positionInteriorTray();
-  if (h) syncInterior(h);
-  return true;
-}
-
-window.__eduitInterior = {
-  config: INTERIOR_CONFIG,
-  camera: INTERIOR_CAMERA,
-  available: function () { return interiorAvailable(); },
-  toggle: function (force) { return toggleInteriorView(force); },
-  cycle: function (id, index) { return cycleInteriorSlot(id, index); },
-  reset: function () { return resetInteriorRoom(); },
-  info: function () {
-    const h = (typeof hero3D !== "undefined") ? hero3D : null;
-    const it = h && h.interior ? h.interior : null;
-    const slots = {};
-    if (it) {
-      for (let i = 0; i < INTERIOR_CONFIG.slots.length; i++) {
-        const id = INTERIOR_CONFIG.slots[i].id;
-        const sl = it.slots[id];
-        slots[id] = sl && sl.group ? { index: sl.index, name: sl.group.name, meshes: sl.meshes || 0, materials: sl.mats ? sl.mats.length : 0 } : null;
-      }
-    }
-    let interiorMeshes = 0;
-    let sceneMeshes = 0;
-    if (h && h.scene) {
-      h.scene.traverse(function (o) {
-        if (!o.isMesh) return;
-        sceneMeshes++;
-      });
-    }
-    if (it) it.group.traverse(function (o) { if (o.isMesh) interiorMeshes++; });
-    const parts = it && it.insideParts ? it.insideParts : null;
-    const roof = parts ? parts.roof : [];
-    const front = parts ? parts.front : [];
-    let roofLift = 0;
-    let frontLift = 0;
-    let cutHidden = 0;
-    for (let r = 0; r < roof.length; r++) {
-      roofLift = Math.max(roofLift, roof[r].position.y - (roof[r].userData.insideBaseY || 0));
-      if (!roof[r].visible) cutHidden++;
-    }
-    for (let f = 0; f < front.length; f++) {
-      frontLift = Math.max(frontLift, front[f].position.y - (front[f].userData.insideBaseY || 0));
-      if (!front[f].visible) cutHidden++;
-    }
-    const ex = h && h.houseExtras ? h.houseExtras : null;
-    const walk = ex ? ex.catWalk : null;
-    const hotspots = {};
-    if (it && h && h.canvas) {
-      const THREE = h.THREE;
-      const rect = h.canvas.getBoundingClientRect();
-      for (let s = 0; s < INTERIOR_CONFIG.slots.length; s++) {
-        const id = INTERIOR_CONFIG.slots[s].id;
-        const hm = it.hits[id];
-        if (!hm) continue;
-        const v = new THREE.Vector3();
-        hm.getWorldPosition(v);
-        v.project(h.camera);
-        hotspots[id] = {
-          x: Math.round(rect.left + (v.x * 0.5 + 0.5) * rect.width),
-          y: Math.round(rect.top + (-v.y * 0.5 + 0.5) * rect.height),
-          onScreen: v.z < 1 && v.x > -1 && v.x < 1 && v.y > -1 && v.y < 1
-        };
-      }
-    }
-    return {
-      inside: !!INTERIOR_CONFIG.inside,
-      available: interiorAvailable(),
-      choice: { rug: INTERIOR_CONFIG.choice.rug, sofa: INTERIOR_CONFIG.choice.sofa, lamp: INTERIOR_CONFIG.choice.lamp, accent: INTERIOR_CONFIG.choice.accent },
-      t: it ? it.t : 0,
-      tTarget: it ? it.tTarget : 0,
-      active: !!(it && it.active),
-      roofLift: roofLift,
-      frontLift: frontLift,
-      roofParts: roof.length,
-      frontParts: front.length,
-      cutHidden: cutHidden,
-      slots: slots,
-      interiorMeshes: interiorMeshes,
-      sceneMeshes: sceneMeshes,
-      stats: it ? { swaps: it.stats.swaps, disposedGeometries: it.stats.disposedGeometries, disposedMaterials: it.stats.disposedMaterials, builds: it.stats.builds } : null,
-      lamp: it ? { index: it.lampIndex, intensity: it.lampLight.intensity, color: "#" + it.lampLight.color.getHexString() } : null,
-      cat: walk ? { state: walk.state, visible: ex.catGroup.visible, x: ex.catGroup.position.x, y: ex.catGroup.position.y, z: ex.catGroup.position.z, rotY: ex.catGroup.rotation.y } : null,
-      hotspots: hotspots,
-      trayVisible: !!document.body.classList.contains("inside-view"),
-      dockLabel: (function () { const l = document.getElementById("dock-inside-label"); return l ? l.textContent : ""; })(),
-      renderer: h && h.renderer && h.renderer.info ? {
-        geometries: h.renderer.info.memory.geometries,
-        textures: h.renderer.info.memory.textures,
-        triangles: h.renderer.info.render.triangles,
-        calls: h.renderer.info.render.calls
-      } : null
-    };
-  }
-};
-
-function syncHero3D() {
+ function syncHero3D() {
    const h = hero3D;
    if (!h) return;
    const THREE = h.THREE;
