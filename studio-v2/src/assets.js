@@ -1,28 +1,49 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import manifest from '../assets/manifest.json';
 
 /**
- * Single source of truth for every optional asset drop-in slot.
- * Files live in studio-v2/public/assets/** and are served at /assets/**.
- * If a file is absent, the scene keeps its procedural fallback.
- * See studio-v2/README.md for scale, orientation, naming, and animation contracts.
+ * assets.js — single source of truth for optional asset drop-in slots.
+ *
+ * The canonical slot list lives in studio-v2/assets/manifest.json. Files are
+ * dropped into studio-v2/public/ at the manifest's `path` (served at /assets/**).
+ * If a file is absent or invalid, loaders return null and the scene keeps its
+ * procedural fallback mesh.
  */
+export const ASSET_MANIFEST = manifest;
+
+const slotsById = new Map((manifest.slots || []).map((slot) => [slot.id, slot]));
+const legacyByPath = new Map();
+for (const slot of manifest.slots || []) {
+  if (slot.legacyPath) legacyByPath.set(slot.path, slot.legacyPath);
+}
+
+export function getAssetSlot(id) {
+  return slotsById.get(id) || null;
+}
+
+const slotPath = (id) => slotsById.get(id)?.path || '';
+
 export const ASSET_SLOTS = Object.freeze({
   characters: Object.freeze({
-    wisdom: 'assets/models/characters/wisdom.glb',
-    forever: 'assets/models/characters/forever.glb',
-    cat: 'assets/models/characters/cat.glb',
-    owl: 'assets/models/characters/owl.glb',
+    wisdom: slotPath('wisdom'),
+    forever: slotPath('forever'),
+    cat: slotPath('cat'),
+    owl: slotPath('owl'),
+    duck: slotPath('duck'),
+    frog: slotPath('frog'),
   }),
   build: Object.freeze({
-    steps: 'assets/models/build/cliffside-step.glb',
-    bridge: 'assets/models/build/timber-bridge-piece.glb',
-    lantern: 'assets/models/build/lantern-post.glb',
+    steps: slotPath('cliffside_step'),
+    bridge: slotPath('timber_bridge'),
+    lantern: slotPath('lantern_post'),
   }),
   environment: Object.freeze({
-    skyHdri: 'assets/env/pnw-sky.hdr',
-    ridgeBackdrop: 'assets/models/environment/ridge-backdrop.glb',
-    cabin: 'assets/models/environment/cabin.glb',
+    skyHdri: slotPath('pnw_sky'),
+    valleyCliffs: slotPath('valley_cliffs'),
+    ridgeBackdrop: slotPath('valley_cliffs'),
+    ridgeCabin: slotPath('ridge_cabin'),
+    cabin: slotPath('ridge_cabin'),
   }),
 });
 
@@ -49,8 +70,20 @@ async function assetExists(url) {
   }
 }
 
+async function loadGLTFAt(relativePath) {
+  const url = resolveAsset(relativePath);
+  if (!(await assetExists(url))) return null;
+  try {
+    return await new GLTFLoader().loadAsync(url);
+  } catch (error) {
+    console.info(`[Ridge Builder] Optional GLB skipped: ${relativePath}`, error?.message || error);
+    return null;
+  }
+}
+
 /**
  * Load an optional GLB. Returns null (never throws) when the slot is empty.
+ * Tries the manifest's canonical path first, then its legacyPath when present.
  * @param {string} relativePath path from ASSET_SLOTS
  * @returns {Promise<import('three/addons/loaders/GLTFLoader.js').GLTF|null>}
  */
@@ -59,13 +92,11 @@ export function loadOptionalGLTF(relativePath) {
   const url = resolveAsset(relativePath);
   if (!gltfCache.has(url)) {
     const promise = (async () => {
-      if (!(await assetExists(url))) return null;
-      try {
-        return await new GLTFLoader().loadAsync(url);
-      } catch (error) {
-        console.info(`[Ridge Builder] Optional GLB skipped: ${relativePath}`, error?.message || error);
-        return null;
-      }
+      const primary = await loadGLTFAt(relativePath);
+      if (primary) return primary;
+      const legacy = legacyByPath.get(relativePath);
+      if (!legacy) return null;
+      return loadGLTFAt(legacy);
     })();
     gltfCache.set(url, promise);
   }

@@ -4,13 +4,18 @@
  */
 
 export const MOODS = Object.freeze([
-  { id: 'sunlit', label: 'Sunlit', hint: 'Bright morning valley' },
-  { id: 'golden', label: 'Golden', hint: 'Warm late-afternoon light' },
-  { id: 'dusk', label: 'Dusk', hint: 'Soft blue hour with glowing windows' },
+  { id: 'golden-hour', label: 'Golden Hour', hint: 'Warm low sun, soft beams, and glowing windows' },
+  { id: 'soft-overcast', label: 'Soft Overcast', hint: 'Even misty light with gentle valley fog' },
+  { id: 'cozy-dusk', label: 'Cozy Dusk', hint: 'Deep blue evening with warm cabin and lantern glow' },
 ]);
 
 const STORAGE_KEY = 'ridge-builder-sensory-v2';
 const VALID_MOODS = new Set(MOODS.map((mood) => mood.id));
+const LEGACY_MOODS = Object.freeze({
+  sunlit: 'golden-hour',
+  golden: 'golden-hour',
+  dusk: 'cozy-dusk',
+});
 
 const CHIMES = Object.freeze({
   snap: [
@@ -68,6 +73,7 @@ function makeNoiseBuffer(ctx, seconds, brown = false) {
 export class SensoryController {
   constructor({ onChange = () => {}, onMood = () => {} } = {}) {
     const saved = loadState();
+    const savedMood = LEGACY_MOODS[saved.mood] || saved.mood;
     this.onChange = onChange;
     this.onMood = onMood;
     this.state = {
@@ -75,13 +81,15 @@ export class SensoryController {
       volume: Number.isFinite(saved.volume) ? clamp(saved.volume, 0, 1) : 0.6,
       voice: Boolean(saved.voice),
       calm: Boolean(saved.calm),
-      mood: VALID_MOODS.has(saved.mood) ? saved.mood : 'sunlit',
+      mood: VALID_MOODS.has(savedMood) ? savedMood : 'golden-hour',
     };
     this.voiceSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
     this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.reducedMotion = this.motionQuery.matches;
     this.audio = null;
-    this.needsUnlock = this.state.sound;
+    // Always arm the first-gesture unlock so iPad Safari can start Web Audio
+    // immediately even when Sound begins off and is toggled on later.
+    this.needsUnlock = true;
 
     this._handleMotionChange = (event) => {
       this.reducedMotion = event.matches;
@@ -93,10 +101,12 @@ export class SensoryController {
     this._handleUnlock = () => {
       this.needsUnlock = false;
       this._removeUnlockListeners();
-      if (!this.state.sound) return;
       const audio = this._ensureAudio();
       if (!audio) return;
-      audio.ctx.resume().then(() => this._syncAudio()).catch(() => {});
+      audio.ctx.resume().then(() => this._syncAudio()).catch(() => {
+        this.needsUnlock = true;
+        this._armUnlock();
+      });
     };
 
     this._applyRoot();
@@ -346,11 +356,15 @@ export class SensoryController {
 
   _armUnlock() {
     window.addEventListener('pointerdown', this._handleUnlock, { once: true, passive: true });
+    window.addEventListener('touchstart', this._handleUnlock, { once: true, passive: true });
+    window.addEventListener('touchend', this._handleUnlock, { once: true, passive: true });
     window.addEventListener('keydown', this._handleUnlock, { once: true });
   }
 
   _removeUnlockListeners() {
     window.removeEventListener('pointerdown', this._handleUnlock);
+    window.removeEventListener('touchstart', this._handleUnlock);
+    window.removeEventListener('touchend', this._handleUnlock);
     window.removeEventListener('keydown', this._handleUnlock);
   }
 

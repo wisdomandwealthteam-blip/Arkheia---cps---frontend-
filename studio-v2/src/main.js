@@ -309,6 +309,8 @@ syncLightsUI();
 /* ------------------------------------------------------------------ */
 
 let pointerStart = null;
+const activePointers = new Set();
+let multiTouchGesture = false;
 
 function pickPlacedAt(ndc) {
   if (!world || !builder) return false;
@@ -370,16 +372,32 @@ function updateHoverCursor(event) {
 function setupCanvasInput() {
   dom.canvas.addEventListener('pointerdown', (event) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
+    activePointers.add(event.pointerId);
+    if (activePointers.size > 1) {
+      // A second finger means orbit/zoom, never a tap-to-place.
+      multiTouchGesture = true;
+      pointerStart = null;
+      return;
+    }
     pointerStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
   });
   dom.canvas.addEventListener('pointerup', (event) => {
+    activePointers.delete(event.pointerId);
+    if (multiTouchGesture) {
+      if (activePointers.size === 0) multiTouchGesture = false;
+      pointerStart = null;
+      dom.canvas.style.cursor = 'grab';
+      return;
+    }
     if (!pointerStart || pointerStart.id !== event.pointerId) return;
     const distance = Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y);
     pointerStart = null;
     if (distance < 8) handleCanvasTap(event);
     dom.canvas.style.cursor = 'grab';
   });
-  dom.canvas.addEventListener('pointercancel', () => {
+  dom.canvas.addEventListener('pointercancel', (event) => {
+    activePointers.delete(event.pointerId);
+    if (activePointers.size === 0) multiTouchGesture = false;
     pointerStart = null;
     dom.canvas.style.cursor = 'grab';
   });
@@ -388,7 +406,7 @@ function setupCanvasInput() {
     updateHoverCursor(event);
   });
   dom.canvas.addEventListener('pointerleave', () => {
-    if (!pointerStart) dom.canvas.style.cursor = 'grab';
+    if (activePointers.size === 0) dom.canvas.style.cursor = 'grab';
   });
 }
 
@@ -424,6 +442,7 @@ function frame(now) {
   const time = now / 1000;
   if (world) {
     world.update(dt, time);
+    builder?.setGlowScale(world.environment?.glowScale ?? 1);
     cast?.update(dt, time);
     builder?.update(dt, time);
     hudActions?.update(dt);

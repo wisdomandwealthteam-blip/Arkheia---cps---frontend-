@@ -107,6 +107,7 @@ export function createBuilder({ world, onChange = () => {}, onEvent = () => {}, 
   const cursor = new THREE.Vector3(DEFAULT_CURSOR.x, 0, DEFAULT_CURSOR.z);
   let selectedId = null;
   let lanternsLit = true;
+  let lanternGlowScale = 1;
 
   let ghostGroup = null;
   let ghostBaseY = 0;
@@ -181,7 +182,7 @@ export function createBuilder({ world, onChange = () => {}, onEvent = () => {}, 
         record.group.position.y + offset.ly,
         record.group.position.z - offset.lx * sin,
       );
-      light.intensity = lanternsLit ? offset.base : 0;
+      light.intensity = lanternsLit ? offset.base * lanternGlowScale : 0;
     }
   };
 
@@ -189,7 +190,7 @@ export function createBuilder({ world, onChange = () => {}, onEvent = () => {}, 
     const group = record.group;
     const glow = group.userData.glow || [];
     for (const item of glow) {
-      item.material.emissiveIntensity = lanternsLit ? item.base : 0.025;
+      item.material.emissiveIntensity = lanternsLit ? item.base * lanternGlowScale : 0.025;
     }
     syncLanternLights();
   };
@@ -722,6 +723,16 @@ export function createBuilder({ world, onChange = () => {}, onEvent = () => {}, 
     for (const record of lanterns) applyLanternLight(record);
   };
 
+  const setGlowScale = (scale) => {
+    const numeric = Number(scale);
+    const next = Number.isFinite(numeric) ? THREE.MathUtils.clamp(numeric, 0.6, 1.8) : 1;
+    if (Math.abs(next - lanternGlowScale) < 0.001) return;
+    lanternGlowScale = next;
+    if (lanternsLit) {
+      for (const record of lanterns) applyLanternLight(record);
+    }
+  };
+
   const update = (dt, time) => {
     const step = Math.min(dt, 0.05);
     const motion = world.reducedMotion ? 0 : world.calm ? 0.5 : 1;
@@ -879,6 +890,7 @@ export function createBuilder({ world, onChange = () => {}, onEvent = () => {}, 
     moveCursorToPoint,
     moveCursorToNdc,
     setLanternsLit,
+    setGlowScale,
     update,
     refreshGhost,
     getFocusPoint: () => previewAnchor,

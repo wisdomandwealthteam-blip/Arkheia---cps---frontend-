@@ -1,8 +1,11 @@
 <!doctype html>
-<html lang="en" data-mood="sunlit" data-calm="false" data-reduced-motion="false">
+<html lang="en" data-mood="golden-hour" data-calm="false" data-reduced-motion="false">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="theme-color" content="#dbe8df" />
     <meta name="description" content="Wisdom & Forever: Ridge Builder — a calm, spectrum-safe building garden in a sunlit Pacific Northwest valley." />
     <title>Wisdom &amp; Forever: Ridge Builder</title>
@@ -101,27 +104,27 @@
         <fieldset class="mood-fieldset">
           <legend class="control-label">Lighting mood</legend>
           <div class="mood-options" role="group" aria-label="Lighting mood">
-            <button class="mood-button" type="button" data-mood="sunlit" aria-pressed="true">
-              <span class="mood-swatch mood-swatch-sunlit" aria-hidden="true"></span>
-              <span>Sunlit</span>
+            <button class="mood-button" type="button" data-mood="golden-hour" aria-pressed="true">
+              <span class="mood-swatch mood-swatch-golden-hour" aria-hidden="true"></span>
+              <span>Golden Hour</span>
             </button>
-            <button class="mood-button" type="button" data-mood="golden" aria-pressed="false">
-              <span class="mood-swatch mood-swatch-golden" aria-hidden="true"></span>
-              <span>Golden</span>
+            <button class="mood-button" type="button" data-mood="soft-overcast" aria-pressed="false">
+              <span class="mood-swatch mood-swatch-soft-overcast" aria-hidden="true"></span>
+              <span>Soft Overcast</span>
             </button>
-            <button class="mood-button" type="button" data-mood="dusk" aria-pressed="false">
-              <span class="mood-swatch mood-swatch-dusk" aria-hidden="true"></span>
-              <span>Dusk</span>
+            <button class="mood-button" type="button" data-mood="cozy-dusk" aria-pressed="false">
+              <span class="mood-swatch mood-swatch-cozy-dusk" aria-hidden="true"></span>
+              <span>Cozy Dusk</span>
             </button>
           </div>
-          <p class="control-help" id="mood-hint">Bright morning valley.</p>
+          <p class="control-help" id="mood-hint">Warm low sun, soft beams, and glowing windows.</p>
         </fieldset>
 
         <p class="calm-note">Calm Mode softens motion, light, and sound. Reduced-motion follows your device setting. There are no timers, scores, or fail states.</p>
       </aside>
 
       <p class="look-hint" id="look-hint" aria-hidden="true">
-        <span>Drag to look</span><span>Scroll or pinch to zoom</span><span>Tap the glow or press Place</span>
+        <span>Drag to look</span><span>Two-finger drag or pinch to zoom</span><span>Tap the glow or press Place</span>
       </p>
 
       <div id="reaction-bubble" class="reaction-bubble" role="status" aria-live="polite" hidden>

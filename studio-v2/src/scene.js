@@ -4,7 +4,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { ASSET_SLOTS, loadOptionalGLTF, loadOptionalHDR } from './assets.js';
+import { createEnvironment, DEFAULT_MOOD } from './environment.js';
 
 /* ------------------------------------------------------------------ */
 /* World constants + deterministic terrain math                        */
@@ -140,56 +140,6 @@ export const WORLD = Object.freeze({
 });
 
 /* ------------------------------------------------------------------ */
-/* Mood palettes (lighting mood is controlled by sensory.js)           */
-/* ------------------------------------------------------------------ */
-
-const MOOD_PALETTES = {
-  sunlit: {
-    skyTop: 0x2f82d6, skyHorizon: 0xcfe8f2, sunColor: 0xffe4b8, sunGlow: 0xffd08c,
-    sunIntensity: 3.85, sunPosition: [18, 25, 16], hemiSky: 0xd9efff, hemiGround: 0x56683a, hemiIntensity: 0.98,
-    fillColor: 0xb9dbff, fillIntensity: 0.5, fogColor: 0xcfe6e6, fogDensity: 0.0035,
-    exposure: 1.04, waterDeep: 0x1a7184, waterShallow: 0x6fc9c4, bloom: 0.26, envIntensity: 0.55,
-  },
-  golden: {
-    skyTop: 0x5279b4, skyHorizon: 0xffcf9b, sunColor: 0xffb36b, sunGlow: 0xffb36b,
-    sunIntensity: 3.35, sunPosition: [-13, 15, 16], hemiSky: 0xffdfc2, hemiGround: 0x5a4637, hemiIntensity: 0.98,
-    fillColor: 0xffc796, fillIntensity: 0.4, fogColor: 0xf0d2b5, fogDensity: 0.0065,
-    exposure: 1.03, waterDeep: 0x315e70, waterShallow: 0xd7b585, bloom: 0.34, envIntensity: 0.5,
-  },
-  dusk: {
-    skyTop: 0x172b4d, skyHorizon: 0xe99d7d, sunColor: 0xff9b78, sunGlow: 0xffb48d,
-    sunIntensity: 1.35, sunPosition: [-16, 10, 14], hemiSky: 0x7f9cd1, hemiGround: 0x273445, hemiIntensity: 0.78,
-    fillColor: 0x8ea8df, fillIntensity: 0.38, fogColor: 0x596b8a, fogDensity: 0.008,
-    exposure: 1.08, waterDeep: 0x16304d, waterShallow: 0x7f8fb5, bloom: 0.46, envIntensity: 0.45,
-  },
-};
-
-const SKY_VERTEX = /* glsl */ `
-  varying vec3 vDirection;
-  void main() {
-    vDirection = normalize(position);
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const SKY_FRAGMENT = /* glsl */ `
-  uniform vec3 uTop;
-  uniform vec3 uHorizon;
-  uniform vec3 uSunColor;
-  uniform vec3 uSunDirection;
-  varying vec3 vDirection;
-  void main() {
-    vec3 dir = normalize(vDirection);
-    float up = clamp(dir.y, 0.0, 1.0);
-    vec3 color = mix(uHorizon, uTop, pow(up, 0.44));
-    float sunDot = max(dot(dir, normalize(uSunDirection)), 0.0);
-    color += uSunColor * (pow(sunDot, 320.0) * 1.5 + pow(sunDot, 14.0) * 0.22);
-    color = mix(color, uHorizon, smoothstep(0.06, -0.14, dir.y));
-    gl_FragColor = vec4(color, 1.0);
-  }
-`;
-
-/* ------------------------------------------------------------------ */
 /* Scene construction                                                  */
 /* ------------------------------------------------------------------ */
 
@@ -224,6 +174,7 @@ export function createRidgeScene({ canvas, container, onAsset = () => {} }) {
   controls.maxPolarAngle = 1.48;
   controls.minAzimuthAngle = -0.4;
   controls.maxAzimuthAngle = 1.05;
+  controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE };
   controls.update();
 
   const world = {
@@ -233,31 +184,11 @@ export function createRidgeScene({ canvas, container, onAsset = () => {} }) {
     calm: false,
     reducedMotion: false,
     cabinLightsOn: true,
-    mood: 'sunlit',
+    mood: DEFAULT_MOOD,
     ready: Promise.resolve(),
     assetsLoaded: {},
+    onAsset,
   };
-
-  // --- Sky dome ---
-  const skyUniforms = {
-    uTop: { value: new THREE.Color(MOOD_PALETTES.sunlit.skyTop) },
-    uHorizon: { value: new THREE.Color(MOOD_PALETTES.sunlit.skyHorizon) },
-    uSunColor: { value: new THREE.Color(MOOD_PALETTES.sunlit.sunGlow) },
-    uSunDirection: { value: new THREE.Vector3(-0.52, 0.46, -0.55).normalize() },
-  };
-  const sky = new THREE.Mesh(
-    new THREE.SphereGeometry(190, 40, 24),
-    new THREE.ShaderMaterial({
-      uniforms: skyUniforms,
-      vertexShader: SKY_VERTEX,
-      fragmentShader: SKY_FRAGMENT,
-      side: THREE.BackSide,
-      depthWrite: false,
-      fog: false,
-    }),
-  );
-  sky.renderOrder = -10;
-  scene.add(sky);
 
   // --- Lights ---
   const hemi = new THREE.HemisphereLight(0xd9efff, 0x5a6c3d, 1.12);
@@ -332,7 +263,7 @@ export function createRidgeScene({ canvas, container, onAsset = () => {} }) {
   world.terrain = terrain;
   world.terrainGeometry = terrainGeometry;
 
-  const env = { scene, skyUniforms, sun, hemi, fill, terrain, terrainGeometry, anchors: WORLD.anchors };
+  const env = { scene, sun, hemi, fill, terrain, terrainGeometry, anchors: WORLD.anchors };
   env.backdrop = buildBackdrop(env);
   env.water = buildWater(env);
   env.forest = buildForest(env);
@@ -361,6 +292,14 @@ export function createRidgeScene({ canvas, container, onAsset = () => {} }) {
   world.composer = composer;
   world.bloomPass = bloomPass;
 
+  // --- Atmosphere, sky, mood transitions, mist, sunbeams, cliffs, wildflowers ---
+  const environment = createEnvironment({
+    scene, camera, renderer, world, anchors: WORLD.anchors, heightAt, streamX, inWater, isBuildClearing,
+    env, cabin, initialMood: DEFAULT_MOOD,
+  });
+  world.environment = environment;
+  world.ready = environment.ready;
+
   // --- Resize ---
   world.resize = () => {
     const w = Math.max(1, container.clientWidth);
@@ -376,7 +315,7 @@ export function createRidgeScene({ canvas, container, onAsset = () => {} }) {
   };
 
   // --- API methods are attached below ---
-  attachSceneApi(world, env, cabin);
+  attachSceneApi(world, env, cabin, environment);
   return world;
 }
 
@@ -427,20 +366,8 @@ function buildBackdrop({ scene, sun }) {
   }
   backdrop.add(clouds);
   scene.add(backdrop);
-
-  // High left-hand sun glow card for warm sunrays behind the waterfall cliff.
-  const rayMaterial = new THREE.MeshBasicMaterial({ color: 0xffe3ad, transparent: true, opacity: 0.055, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide });
-  const rays = new THREE.Group();
-  for (let i = 0; i < 3; i += 1) {
-    const ray = new THREE.Mesh(new THREE.PlaneGeometry(5 + i * 2.2, 42), rayMaterial);
-    ray.position.set(-16 + i * 4.8, 19, -26 - i * 2);
-    ray.rotation.set(0.12, 0.22, -0.5 + i * 0.06);
-    rays.add(ray);
-  }
-  rays.name = 'SunRays';
-  backdrop.add(rays);
   sun.target.updateMatrixWorld();
-  return { group: backdrop, clouds, rays };
+  return { group: backdrop, clouds };
 }
 
 function buildWater({ scene, anchors }) {
@@ -1224,11 +1151,25 @@ function buildCabin({ scene, anchors, water }) {
     halos,
     smoke,
     lightsOn: true,
+    glowScale: 1,
     setLights(on) {
       cabin.lightsOn = Boolean(on);
-      for (const item of glowMaterials) item.material.emissiveIntensity = cabin.lightsOn ? item.base : 0.025;
-      for (const item of lights) item.light.intensity = cabin.lightsOn ? item.base : 0;
-      for (const halo of halos) halo.visible = cabin.lightsOn;
+      cabin.applyGlow();
+    },
+    setGlowScale(scale) {
+      const numeric = Number(scale);
+      cabin.glowScale = Number.isFinite(numeric) ? THREE.MathUtils.clamp(numeric, 0.6, 1.8) : 1;
+      if (cabin.lightsOn) cabin.applyGlow();
+    },
+    applyGlow() {
+      const on = cabin.lightsOn;
+      const scale = cabin.glowScale;
+      for (const item of glowMaterials) item.material.emissiveIntensity = on ? item.base * scale : 0.025;
+      for (const item of lights) item.light.intensity = on ? item.base * scale : 0;
+      for (const halo of halos) {
+        halo.visible = on;
+        halo.material.opacity = 0.25 * Math.min(1.6, scale);
+      }
     },
     update(time, motion) {
       const localTime = time * motion;
@@ -1250,8 +1191,8 @@ function buildCabin({ scene, anchors, water }) {
 /* Scene API: lights, mood, picking, update, optional GLB/HDR hooks    */
 /* ------------------------------------------------------------------ */
 
-function attachSceneApi(world, env, cabin) {
-  const { scene, camera, renderer, controls, anchors } = world;
+function attachSceneApi(world, env, cabin, environment) {
+  const { camera, renderer, controls } = world;
   const raycaster = new THREE.Raycaster();
 
   world.setCabinLights = (on) => {
@@ -1260,44 +1201,7 @@ function attachSceneApi(world, env, cabin) {
     if (typeof world.onLightsChange === 'function') world.onLightsChange(world.cabinLightsOn);
   };
 
-  world.applyMood = (moodId) => {
-    const id = MOOD_PALETTES[moodId] ? moodId : 'sunlit';
-    const palette = MOOD_PALETTES[id];
-    world.mood = id;
-    env.skyUniforms.uTop.value.setHex(palette.skyTop);
-    env.skyUniforms.uHorizon.value.setHex(palette.skyHorizon);
-    env.skyUniforms.uSunColor.value.setHex(palette.sunGlow);
-    const skySun = id === 'dusk' ? [-0.72, 0.07, -0.48] : id === 'golden' ? [-0.68, 0.22, -0.44] : [-0.52, 0.46, -0.55];
-    env.skyUniforms.uSunDirection.value.set(skySun[0], skySun[1], skySun[2]).normalize();
-    scene.fog.color.setHex(palette.fogColor);
-    scene.fog.density = palette.fogDensity;
-    renderer.toneMappingExposure = palette.exposure;
-    env.sun.color.setHex(palette.sunColor);
-    env.sun.intensity = palette.sunIntensity;
-    env.sun.position.set(...palette.sunPosition);
-    env.sun.target.updateMatrixWorld();
-    env.hemi.color.setHex(palette.hemiSky);
-    env.hemi.groundColor.setHex(palette.hemiGround);
-    env.hemi.intensity = palette.hemiIntensity;
-    env.fill.color.setHex(palette.fillColor);
-    env.fill.intensity = palette.fillIntensity;
-    scene.environmentIntensity = palette.envIntensity;
-    if (world.bloomPass) world.bloomPass.strength = palette.bloom;
-    if (env.water) {
-      env.water.waterMaterial.color.setHex(palette.waterShallow);
-      env.water.poolMaterial.color.setHex(palette.waterShallow);
-      env.water.moteUniforms.uColor.value.setHex(id === 'dusk' ? 0xffd7a3 : 0xffe9b8);
-      env.water.fall.material.uniforms.uTime.value = env.water.fallUniforms.uTime.value;
-    }
-    if (env.backdrop?.clouds) {
-      env.backdrop.clouds.children.forEach((bank) => {
-        bank.children.forEach((puff) => {
-          puff.material.color.setHex(id === 'dusk' ? 0x8b8fa8 : id === 'golden' ? 0xffd7b0 : 0xfff8ec);
-        });
-      });
-    }
-    if (env.backdrop?.rays) env.backdrop.rays.visible = id !== 'dusk';
-  };
+  world.applyMood = (moodId) => environment.applyMood(moodId);
 
   world.setCalm = (on) => {
     world.calm = Boolean(on);
@@ -1305,6 +1209,7 @@ function attachSceneApi(world, env, cabin) {
 
   world.setReducedMotion = (on) => {
     world.reducedMotion = Boolean(on);
+    environment.setReducedMotion(world.reducedMotion);
   };
 
   world.ndcFromEvent = (event) => {
@@ -1321,18 +1226,9 @@ function attachSceneApi(world, env, cabin) {
   };
 
   world.update = (dt, time) => {
-    const step = Math.min(dt, 0.05);
     controls.update();
     const motion = world.reducedMotion ? 0 : world.calm ? 0.5 : 1;
-    const water = env.water;
-    if (water) {
-      water.waterTexture.offset.y -= step * 0.032 * motion;
-      water.waterTexture.offset.x = Math.sin(time * 0.11) * 0.018 * motion;
-      water.fallUniforms.uTime.value = time * motion;
-      water.mistUniforms.uTime.value = time * motion;
-      water.moteUniforms.uTime.value = time * motion;
-      water.motes.visible = !world.reducedMotion;
-    }
+    environment.update(dt, time, motion);
     cabin.update(time, motion);
   };
 
@@ -1342,73 +1238,8 @@ function attachSceneApi(world, env, cabin) {
   };
 
   // Apply the opening mood + default Lights On state.
-  world.applyMood('sunlit');
+  world.applyMood(DEFAULT_MOOD);
   world.setCabinLights(true);
-
-  world.ready = (async () => {
-    const tasks = [];
-
-    // 1) Optional HDRI environment for PBR reflections.
-    tasks.push(loadOptionalHDR(ASSET_SLOTS.environment.skyHdri).then((texture) => {
-      if (!texture) return;
-      texture.mapping = THREE.EquirectangularReflectionMapping;
-      scene.environment = texture;
-      scene.environmentIntensity = MOOD_PALETTES[world.mood]?.envIntensity ?? 0.55;
-      world.assetsLoaded.skyHdri = true;
-      world.onAsset?.('skyHdri');
-    }));
-
-    // 2) Optional ridge backdrop GLB (replaces procedural far peaks/clouds).
-    tasks.push(loadOptionalGLTF(ASSET_SLOTS.environment.ridgeBackdrop).then((gltf) => {
-      if (!gltf) return;
-      const model = gltf.scene;
-      model.name = 'RidgeBackdropGLB';
-      model.traverse((node) => {
-        if (!node.isMesh) return;
-        node.castShadow = true;
-        node.receiveShadow = true;
-      });
-      scene.add(model);
-      if (env.backdrop?.group) env.backdrop.group.visible = false;
-      world.assetsLoaded.ridgeBackdrop = true;
-      world.onAsset?.('ridgeBackdrop');
-    }));
-
-    // 3) Optional cabin GLB (replaces procedural cabin shell, keeps light rig).
-    tasks.push(loadOptionalGLTF(ASSET_SLOTS.environment.cabin).then((gltf) => {
-      if (!gltf) return;
-      const model = gltf.scene;
-      model.name = 'CabinGLB';
-      const newGlow = [];
-      model.traverse((node) => {
-        if (!node.isMesh) return;
-        node.castShadow = true;
-        node.receiveShadow = true;
-        const materials = Array.isArray(node.material) ? node.material : [node.material];
-        for (const material of materials) {
-          if (!material || !material.emissive) continue;
-          const namedGlow = /glow|window|lantern|lamp/i.test(material.name || node.name || '');
-          const emissiveEnergy = material.emissive.r + material.emissive.g + material.emissive.b;
-          if (namedGlow || emissiveEnergy > 0.08) {
-            if (!newGlow.includes(material)) newGlow.push(material);
-          }
-        }
-      });
-      // Keep the real light rig active; move it out before hiding procedural visuals.
-      cabin.glowLights.forEach(({ light }) => cabin.group.attach(light));
-      cabin.procedural.visible = false;
-      cabin.group.add(model);
-      for (const material of newGlow) {
-        const base = Number.isFinite(material.emissiveIntensity) ? material.emissiveIntensity : 1;
-        cabin.glowMaterials.push({ material, base });
-      }
-      cabin.setLights(world.cabinLightsOn);
-      world.assetsLoaded.cabin = true;
-      world.onAsset?.('cabin');
-    }));
-
-    await Promise.all(tasks);
-  })();
 
   return world;
 }

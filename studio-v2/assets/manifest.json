@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "name": "Wisdom & Forever: Ridge Builder",
+  "description": "Optional 3D asset drop-in manifest. Every GLB is optional; if a file is missing or invalid, the scene keeps its procedural fallback mesh so the valley always runs on tablet and iPad browsers.",
+  "basePath": "public",
+  "fallback": "procedural",
+  "slots": [
+    {
+      "id": "wisdom",
+      "file": "wisdom.glb",
+      "path": "assets/models/characters/wisdom.glb",
+      "category": "character",
+      "format": "glb",
+      "optional": true,
+      "height": 2.35,
+      "fallback": "Procedural Wisdom mesh in src/characters.js"
+    },
+    {
+      "id": "forever",
+      "file": "forever.glb",
+      "path": "assets/models/characters/forever.glb",
+      "category": "character",
+      "format": "glb",
+      "optional": true,
+      "height": 1.72,
+      "fallback": "Procedural Forever mesh in src/characters.js"
+    },
+    {
+      "id": "cat",
+      "file": "cat.glb",
+      "path": "assets/models/characters/cat.glb",
+      "category": "character",
+      "format": "glb",
+      "optional": true,
+      "height": 0.84,
+      "fallback": "Procedural Cat mesh in src/characters.js"
+    },
+    {
+      "id": "owl",
+      "file": "owl.glb",
+      "path": "assets/models/characters/owl.glb",
+      "category": "character",
+      "format": "glb",
+      "optional": true,
+      "height": 0.95,
+      "fallback": "Procedural Owl mesh in src/characters.js"
+    },
+    {
+      "id": "duck",
+      "file": "duck.glb",
+      "path": "assets/models/characters/duck.glb",
+      "category": "character",
+      "format": "glb",
+      "optional": true,
+      "height": 0.52,
+      "fallback": "Procedural creek duck in src/environment.js"
+    },
+    {
+      "id": "frog",
+      "file": "frog.glb",
+      "path": "assets/models/characters/frog.glb",
+      "category": "character",
+      "format": "glb",
+      "optional": true,
+      "height": 0.32,
+      "fallback": "Procedural creek-bank frog in src/environment.js"
+    },
+    {
+      "id": "valley_cliffs",
+      "file": "valley_cliffs.glb",
+      "path": "assets/models/environment/valley_cliffs.glb",
+      "legacyPath": "assets/models/environment/ridge-backdrop.glb",
+      "category": "environment",
+      "format": "glb",
+      "optional": true,
+      "fallback": "Layered procedural mossy cliff ridges and far backdrop in src/environment.js / src/scene.js"
+    },
+    {
+      "id": "timber_bridge",
+      "file": "timber_bridge.glb",
+      "path": "assets/models/build/timber_bridge.glb",
+      "legacyPath": "assets/models/build/timber-bridge-piece.glb",
+      "category": "build",
+      "format": "glb",
+      "optional": true,
+      "fallback": "Procedural timber bridge module in src/pieces.js"
+    },
+    {
+      "id": "ridge_cabin",
+      "file": "ridge_cabin.glb",
+      "path": "assets/models/environment/ridge_cabin.glb",
+      "legacyPath": "assets/models/environment/cabin.glb",
+      "category": "environment",
+      "format": "glb",
+      "optional": true,
+      "fallback": "Procedural timber ridge cabin and light rig in src/scene.js"
+    },
+    {
+      "id": "cliffside_step",
+      "file": "cliffside-step.glb",
+      "path": "assets/models/build/cliffside-step.glb",
+      "category": "build",
+      "format": "glb",
+      "optional": true,
+      "fallback": "Procedural stone landing in src/pieces.js"
+    },
+    {
+      "id": "lantern_post",
+      "file": "lantern-post.glb",
+      "path": "assets/models/build/lantern-post.glb",
+      "category": "build",
+      "format": "glb",
+      "optional": true,
+      "fallback": "Procedural lantern post in src/pieces.js"
+    },
+    {
+      "id": "pnw_sky",
+      "file": "pnw-sky.hdr",
+      "path": "assets/env/pnw-sky.hdr",
+      "category": "environment",
+      "format": "hdr",
+      "optional": true,
+      "fallback": "Procedural gradient sky dome and mood palettes in src/environment.js"
+    }
+  ]
+}
