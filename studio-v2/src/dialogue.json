@@ -38,7 +38,7 @@
     },
     "wisdom.steps_intro": {
       "speaker": "wisdom",
-      "text": "Golden previews show where each stone snaps. Tap the glow or press Add.",
+      "text": "Golden previews show where each stone snaps. Tap the glow or press Place.",
       "caption": "The cliffside steps climb toward the cabin."
     },
     "cat.steps_check": {
@@ -170,6 +170,134 @@
       "speaker": "forever",
       "text": "Ready to explore the whole valley again!",
       "caption": "Calm mode is off."
+    }
+  },
+  "bubbles": {
+    "forever": {
+      "place": [
+        {
+          "text": "We made a new trail!",
+          "caption": "Forever runs over to see the new piece."
+        },
+        {
+          "text": "That looks awesome!",
+          "caption": "Forever dashes up and admires it."
+        },
+        {
+          "text": "Ooh, it fits right in!",
+          "caption": "Forever bounces beside the new piece."
+        },
+        {
+          "text": "I love building with you!",
+          "caption": "Forever beams at the ridge."
+        }
+      ]
+    }
+  },
+  "clues": {
+    "cat": {
+      "steps": [
+        {
+          "text": "Meow! Check by the steps!",
+          "caption": "Cat pads toward the foot of the climb."
+        },
+        {
+          "text": "Meow! The glow shows the next step.",
+          "caption": "Cat watches the golden preview."
+        }
+      ],
+      "bridge": [
+        {
+          "text": "Meow! The creek is waiting for a bridge.",
+          "caption": "Cat looks toward the west bank."
+        },
+        {
+          "text": "Meow! Try a timber section by the water.",
+          "caption": "Cat flicks a paw toward the crossing."
+        }
+      ],
+      "lanterns": [
+        {
+          "text": "Meow! A little light for the trail?",
+          "caption": "Cat looks toward the first lantern post."
+        },
+        {
+          "text": "Meow! Try placing a lantern post.",
+          "caption": "Cat blinks at the golden glow."
+        }
+      ],
+      "free": [
+        {
+          "text": "Meow! Pick any piece in Free build.",
+          "caption": "Cat curls around the open ridge."
+        },
+        {
+          "text": "Meow! Tap the ridge to set your glow.",
+          "caption": "Cat pads across the sunlit ground."
+        }
+      ],
+      "complete": [
+        {
+          "text": "Meow! Best ridge ever!",
+          "caption": "Cat curls up by the warm steps."
+        },
+        {
+          "text": "Meow! Try adding a pine tree or flowers.",
+          "caption": "Cat stretches happily."
+        }
+      ]
+    },
+    "owl": {
+      "steps": [
+        {
+          "text": "Hoo! The steps lead up to the cabin.",
+          "caption": "Owl swivels toward the cliffside climb."
+        },
+        {
+          "text": "Hoo! One step at a time is plenty.",
+          "caption": "Owl settles calmly on the perch."
+        }
+      ],
+      "bridge": [
+        {
+          "text": "Hoo! The bridge needs one more stone!",
+          "caption": "Owl lifts a wing toward the crossing."
+        },
+        {
+          "text": "Hoo! The west bank is a fine place to start.",
+          "caption": "Owl swivels toward the creek."
+        }
+      ],
+      "lanterns": [
+        {
+          "text": "Hoo! One more lantern for the ridge.",
+          "caption": "Owl's feathers ruffle softly."
+        },
+        {
+          "text": "Hoo! Lanterns glow when the lights are on.",
+          "caption": "Owl looks toward the cabin windows."
+        }
+      ],
+      "free": [
+        {
+          "text": "Hoo! Shape the ridge however you like.",
+          "caption": "Owl surveys the open valley."
+        },
+        {
+          "text": "Hoo! A garden lantern adds a warm glow.",
+          "caption": "Owl tilts its head toward the trail."
+        }
+      ],
+      "complete": [
+        {
+          "text": "Hoo! A fine place to rest.",
+          "caption": "Owl settles on the perch."
+        },
+        {
+          "text": "Hoo! The whole ridge is glowing.",
+          "caption": "Owl blinks slowly at the warm lights."
+        }
+      ]
     }
   },
   "sequences": {

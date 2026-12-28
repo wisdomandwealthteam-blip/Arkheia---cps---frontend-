@@ -232,6 +232,50 @@ export class SensoryController {
     }
   }
 
+  /**
+   * Gentle tactile place sound: a soft filtered noise tap plus a low wood/stone body.
+   * Built entirely from Web Audio scheduling (no timers).
+   */
+  snap(material = 'stone') {
+    if (!this.state.sound || !this.audio) return;
+    const { ctx, master, snapNoise } = this.audio;
+    if (ctx.state !== 'running') return;
+    const scale = this.state.volume * (this.state.calm ? 0.5 : 0.85);
+    if (scale <= 0.001) return;
+    const wood = material === 'wood';
+    const now = ctx.currentTime;
+
+    const source = ctx.createBufferSource();
+    source.buffer = snapNoise;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(wood ? 540 : 1180, now);
+    filter.Q.value = wood ? 1.15 : 0.85;
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.0001, now);
+    noiseGain.gain.exponentialRampToValueAtTime((wood ? 0.13 : 0.1) * scale, now + 0.008);
+    noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + (wood ? 0.1 : 0.075));
+    source.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(master);
+    source.start(now);
+    source.stop(now + 0.13);
+
+    const body = ctx.createOscillator();
+    body.type = 'sine';
+    const baseFrequency = wood ? 142 : 188;
+    body.frequency.setValueAtTime(baseFrequency, now);
+    body.frequency.exponentialRampToValueAtTime(baseFrequency * 0.62, now + 0.13);
+    const bodyGain = ctx.createGain();
+    bodyGain.gain.setValueAtTime(0.0001, now);
+    bodyGain.gain.exponentialRampToValueAtTime((wood ? 0.15 : 0.115) * scale, now + 0.012);
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + (wood ? 0.18 : 0.15));
+    body.connect(bodyGain);
+    bodyGain.connect(master);
+    body.start(now);
+    body.stop(now + 0.2);
+  }
+
   _ensureAudio() {
     if (this.audio) return this.audio;
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -283,7 +327,7 @@ export class SensoryController {
       lfoDepth.connect(breezeGain.gain);
       lfo.start();
 
-      this.audio = { ctx, master, ambient };
+      this.audio = { ctx, master, ambient, snapNoise: makeNoiseBuffer(ctx, 0.18, false) };
       return this.audio;
     } catch {
       return null;

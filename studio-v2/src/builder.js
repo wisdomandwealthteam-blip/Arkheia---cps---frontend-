@@ -1,9 +1,16 @@
 import * as THREE from 'three';
 import { ASSET_SLOTS, loadOptionalGLTF } from './assets.js';
+import {
+  PIECE_DEFS, ghostMaterial, ghostBeaconMaterial, ghostMarkerMaterial,
+  createProceduralPiece, makeHitVolume, applyGhostMaterial, markShadows, attachLanternGlow,
+} from './pieces.js';
+import { createDustFx } from './fx.js';
+import { loadLayout, saveLayout, clearLayout } from './layout-store.js';
 
 /**
- * builder.js — Snap-together architecture with golden previews, instant undo,
- * and zero fail states. Every blueprint is always completable in any order.
+ * builder.js — Tactile snap-together building with golden previews, freeform
+ * placement, rotate/lift/remove, instant undo, and automatic layout saving.
+ * Zero timers and zero fail states: every action is reversible.
  */
 
 export const BLUEPRINTS = Object.freeze({
@@ -23,239 +30,38 @@ export const BLUEPRINTS = Object.freeze({
 
 export const BLUEPRINT_ORDER = Object.freeze(['steps', 'bridge', 'lanterns']);
 
-const M = {
-  stone: new THREE.MeshStandardMaterial({ color: 0xaaa79a, roughness: 0.98, flatShading: true }),
-  stoneLight: new THREE.MeshStandardMaterial({ color: 0xc0bbab, roughness: 0.96, flatShading: true }),
-  stoneDark: new THREE.MeshStandardMaterial({ color: 0x7e7e77, roughness: 1, flatShading: true }),
-  stoneWarm: new THREE.MeshStandardMaterial({ color: 0xb9ad94, roughness: 0.96, flatShading: true }),
-  wood: new THREE.MeshStandardMaterial({ color: 0x8d5b3a, roughness: 0.9 }),
-  woodLight: new THREE.MeshStandardMaterial({ color: 0xad784b, roughness: 0.88 }),
-  woodDark: new THREE.MeshStandardMaterial({ color: 0x5c3c2b, roughness: 0.92 }),
-  woodEnd: new THREE.MeshStandardMaterial({ color: 0xc18a58, roughness: 0.86 }),
-  metal: new THREE.MeshStandardMaterial({ color: 0x3b3835, roughness: 0.55, metalness: 0.45 }),
-  moss: new THREE.MeshStandardMaterial({ color: 0x628550, roughness: 1, flatShading: true }),
-  gold: new THREE.MeshStandardMaterial({ color: 0xf5c35a, roughness: 0.55, metalness: 0.25 }),
-};
-
-const GEO = {
-  box: new THREE.BoxGeometry(1, 1, 1),
-  cylinder: new THREE.CylinderGeometry(1, 1, 1, 12),
-  cone: new THREE.ConeGeometry(1, 1, 12),
-  dodeca: new THREE.DodecahedronGeometry(1, 0),
-  icosa: new THREE.IcosahedronGeometry(1, 0),
-  sphere: new THREE.SphereGeometry(1, 12, 9),
-};
-
-const ghostMaterial = new THREE.MeshStandardMaterial({
-  color: 0xffd46f, emissive: 0xffa92e, emissiveIntensity: 1.85, roughness: 0.3, metalness: 0.12,
-  transparent: true, opacity: 0.82, depthWrite: false,
-});
-const ghostEdgeMaterial = new THREE.LineBasicMaterial({ color: 0xfff2c4, transparent: true, opacity: 1 });
-const ghostBeaconMaterial = new THREE.MeshBasicMaterial({
-  color: 0xffcf6a, transparent: true, opacity: 0.2, depthWrite: false,
-  blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
-});
-const ghostMarkerMaterial = new THREE.MeshStandardMaterial({
-  color: 0xffdc80, emissive: 0xffb12f, emissiveIntensity: 2.4, roughness: 0.24, metalness: 0.2,
+export const FREEFORM_PIECES = Object.freeze({
+  'stone-steps': Object.freeze({ id: 'stone-steps', label: 'Stone Steps', short: 'Stone Steps', hint: 'A warm stone landing for any slope.' }),
+  'timber-bridge': Object.freeze({ id: 'timber-bridge', label: 'Timber Bridge', short: 'Timber Bridge', hint: 'A cedar bridge section, ready to span.' }),
+  'pine-tree': Object.freeze({ id: 'pine-tree', label: 'Pine Tree', short: 'Pine Tree', hint: 'A tall evergreen for the ridge.' }),
+  wildflowers: Object.freeze({ id: 'wildflowers', label: 'Wildflowers', short: 'Wildflowers', hint: 'A soft patch of wildflowers.' }),
+  'moss-boulder': Object.freeze({ id: 'moss-boulder', label: 'Moss Boulder', short: 'Moss Boulder', hint: 'A mossy boulder to shape the ground.' }),
+  'garden-lantern': Object.freeze({ id: 'garden-lantern', label: 'Garden Lantern', short: 'Garden Lantern', hint: 'A warm lantern that glows with the cabin lights.' }),
 });
 
-function addPart(parent, geometry, material, { p = [0, 0, 0], s = [1, 1, 1], r = [0, 0, 0], ghost = false, cast = true } = {}) {
-  const mesh = new THREE.Mesh(geometry, ghost ? ghostMaterial : material);
-  mesh.position.set(p[0], p[1], p[2]);
-  mesh.scale.set(s[0], s[1], s[2]);
-  mesh.rotation.set(r[0], r[1], r[2]);
-  mesh.castShadow = !ghost && cast;
-  mesh.receiveShadow = !ghost;
-  parent.add(mesh);
-  if (ghost) {
-    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 28), ghostEdgeMaterial);
-    edges.position.copy(mesh.position);
-    edges.scale.copy(mesh.scale);
-    edges.rotation.copy(mesh.rotation);
-    edges.renderOrder = 6;
-    parent.add(edges);
-  }
-  return mesh;
-}
+export const FREEFORM_ORDER = Object.freeze([
+  'stone-steps', 'timber-bridge', 'pine-tree', 'wildflowers', 'moss-boulder', 'garden-lantern',
+]);
 
-/* ------------------------------------------------------------------ */
-/* Procedural piece factories                                          */
-/* Local +Z is forward / uphill; bridge spans local X.                 */
-/* ------------------------------------------------------------------ */
+export const TOTAL_GUIDED = BLUEPRINT_ORDER.reduce((sum, id) => sum + BLUEPRINTS[id].total, 0);
 
-function makeStepPiece(index, ghost = false) {
-  const group = new THREE.Group();
-  const slabMat = index % 2 === 0 ? M.stoneLight : M.stoneWarm;
-  // Slab top is local y = 0 (the snap anchor).
-  addPart(group, GEO.box, slabMat, { p: [0, -0.14, 0], s: [2.18, 0.28, 1.38], ghost });
-  addPart(group, GEO.box, M.stone, { p: [0, -0.05, 0.61], s: [2.3, 0.2, 0.2], ghost });
-  addPart(group, GEO.box, M.stoneDark, { p: [-0.58, -0.58, -0.05], s: [0.68, 0.62, 0.98], ghost });
-  addPart(group, GEO.box, M.stone, { p: [0.58, -0.62, 0.02], s: [0.7, 0.7, 0.9], ghost });
-  addPart(group, GEO.box, M.stoneDark, { p: [0.05, -0.3, 0.56], s: [1.92, 0.24, 0.18], ghost });
-  // Small edge stones and moss make each landing feel hand-set.
-  const side = index % 2 === 0 ? 1 : -1;
-  addPart(group, GEO.dodeca, M.stone, { p: [side * 1.12, -0.16, -0.25], s: [0.24, 0.2, 0.3], r: [0.2, 0.6, 0.1], ghost });
-  addPart(group, GEO.dodeca, M.stoneLight, { p: [-side * 1.06, -0.1, 0.38], s: [0.2, 0.16, 0.22], r: [0.1, 0.3, 0.2], ghost });
-  addPart(group, GEO.icosa, M.moss, { p: [-side * 0.96, 0.02, -0.52], s: [0.26, 0.1, 0.18], ghost: ghost, cast: false });
-  addPart(group, GEO.box, M.stoneLight, { p: [side * 0.15, -0.01, 0.43], s: [0.5, 0.04, 0.24], ghost, cast: false });
-  return group;
-}
+const ROTATION_STEP = Math.PI / 4;
+const LIFT_STEP = 0.25;
+const LIFT_MIN = -0.45;
+const LIFT_MAX = 2.5;
+const CURSOR_BOUNDS = Object.freeze({ minX: -11.5, maxX: 18.5, minZ: -15.5, maxZ: 21.0 });
+const DEFAULT_CURSOR = Object.freeze({ x: 6.6, z: 9.2 });
 
-function makeBridgePiece(index, ghost = false) {
-  const group = new THREE.Group();
-  // Deck top is local y = 0. Span runs along local X (1.4 m per piece).
-  for (let i = 0; i < 5; i += 1) {
-    const x = -0.56 + i * 0.28;
-    addPart(group, GEO.box, i % 2 === 0 ? M.woodLight : M.wood, {
-      p: [x, -0.065, 0], s: [0.245, 0.13, 2.12], r: [0, 0, (i % 2 ? 1 : -1) * 0.008], ghost,
-    });
-    addPart(group, GEO.box, M.woodEnd, { p: [x, -0.07, 1.065], s: [0.235, 0.105, 0.035], ghost, cast: false });
-    addPart(group, GEO.box, M.woodEnd, { p: [x, -0.07, -1.065], s: [0.235, 0.105, 0.035], ghost, cast: false });
-  }
-  // Stringers under the deck.
-  for (const z of [-0.8, 0.8]) {
-    addPart(group, GEO.box, M.woodDark, { p: [0, -0.21, z], s: [1.4, 0.22, 0.16], ghost });
-  }
-  // Posts, top rail, and mid rail on both sides.
-  for (const z of [-0.94, 0.94]) {
-    for (const x of [-0.56, 0.56]) {
-      addPart(group, GEO.box, M.woodDark, { p: [x, 0.48, z], s: [0.12, 1.04, 0.12], ghost });
-      addPart(group, GEO.box, M.woodEnd, { p: [x, 1.02, z], s: [0.15, 0.06, 0.15], ghost });
-    }
-    addPart(group, GEO.box, M.wood, { p: [0, 0.9, z], s: [1.4, 0.09, 0.1], ghost });
-    addPart(group, GEO.box, M.woodDark, { p: [0, 0.48, z], s: [1.32, 0.065, 0.075], ghost });
-  }
-  // Stone pier that drops into the creek bed.
-  addPart(group, GEO.box, index % 2 === 0 ? M.stone : M.stoneDark, { p: [0, -0.64, 0], s: [0.74, 0.72, 0.62], ghost });
-  addPart(group, GEO.box, M.stoneLight, { p: [0, -0.92, 0], s: [0.96, 0.28, 0.82], ghost });
-  addPart(group, GEO.icosa, M.moss, { p: [0.24, -0.26, 0.76], s: [0.2, 0.09, 0.15], ghost, cast: false });
-  return group;
-}
-
-function makeLanternPiece(index, ghost = false) {
-  const group = new THREE.Group();
-  const glassMaterial = ghost ? ghostMaterial : new THREE.MeshStandardMaterial({
-    color: 0xffdf9e, emissive: 0xffb14d, emissiveIntensity: 1.9, roughness: 0.3, metalness: 0,
-  });
-  addPart(group, GEO.cylinder, M.stoneDark, { p: [0, 0.11, 0], s: [0.34, 0.22, 0.34], ghost });
-  addPart(group, GEO.dodeca, M.stone, { p: [0.3, 0.12, 0.12], s: [0.22, 0.15, 0.24], r: [0.2, 0.4, 0], ghost });
-  addPart(group, GEO.icosa, M.moss, { p: [-0.24, 0.18, 0.16], s: [0.2, 0.11, 0.16], ghost, cast: false });
-  addPart(group, GEO.box, M.woodDark, { p: [0, 1.23, 0], s: [0.17, 2.05, 0.17], ghost });
-  addPart(group, GEO.box, M.wood, { p: [0, 2.22, 0], s: [0.82, 0.13, 0.15], ghost });
-  addPart(group, GEO.box, M.woodDark, { p: [0, 2.02, 0], s: [0.56, 0.085, 0.11], r: [0, 0, -0.55], ghost });
-  addPart(group, GEO.box, M.woodEnd, { p: [0.38, 2.14, 0], s: [0.18, 0.16, 0.18], ghost });
-  // Hanging lantern under the right end of the crossarm.
-  const lx = 0.28;
-  addPart(group, GEO.cylinder, M.metal, { p: [lx, 2.1, 0], s: [0.025, 0.14, 0.025], ghost });
-  addPart(group, GEO.cone, M.metal, { p: [lx, 1.98, 0], s: [0.21, 0.16, 0.21], r: [0, Math.PI / 4, 0], ghost });
-  addPart(group, GEO.box, glassMaterial, { p: [lx, 1.8, 0], s: [0.23, 0.28, 0.23], ghost });
-  addPart(group, GEO.box, M.metal, { p: [lx, 1.65, 0], s: [0.27, 0.055, 0.27], ghost });
-  for (const sx of [-1, 1]) {
-    for (const sz of [-1, 1]) {
-      addPart(group, GEO.box, M.metal, { p: [lx + sx * 0.125, 1.8, sz * 0.125], s: [0.035, 0.34, 0.035], ghost, cast: false });
-    }
-  }
-  if (!ghost) {
-    const light = new THREE.PointLight(0xffb45e, 15, 8.5, 2);
-    light.position.set(lx, 1.82, 0);
-    group.add(light);
-    group.userData.glow = [{ material: glassMaterial, base: 1.9 }];
-    group.userData.light = light;
-    group.userData.baseLight = 15;
-  }
-  return group;
-}
-
-function createProceduralPiece(kind, index, ghost = false) {
-  if (kind === 'steps') return makeStepPiece(index, ghost);
-  if (kind === 'bridge') return makeBridgePiece(index, ghost);
-  return makeLanternPiece(index, ghost);
-}
-
-/* ------------------------------------------------------------------ */
-/* GLB piece template helpers                                          */
-/* ------------------------------------------------------------------ */
-
-function markShadows(root) {
-  root.traverse((node) => {
-    if (!node.isMesh) return;
-    node.castShadow = true;
-    node.receiveShadow = true;
-  });
-}
-
-function applyGhostMaterial(root) {
-  const meshes = [];
-  root.traverse((node) => {
-    if (node.isMesh) meshes.push(node);
-  });
-  for (const mesh of meshes) {
-    mesh.material = ghostMaterial;
-    mesh.castShadow = false;
-    mesh.receiveShadow = false;
-    if (mesh.geometry) {
-      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 28), ghostEdgeMaterial);
-      edges.renderOrder = 6;
-      mesh.add(edges);
-    }
-  }
-}
-
-function attachLanternGlow(group, root) {
-  const glow = [];
-  root.traverse((node) => {
-    if (!node.isMesh) return;
-    const materials = Array.isArray(node.material) ? node.material : [node.material];
-    for (const mat of materials) {
-      if (!mat || !mat.emissive) continue;
-      if (/glow|glass|lantern|flame|lamp/i.test(`${mat.name} ${node.name}`) || mat.emissive.r + mat.emissive.g + mat.emissive.b > 0.08) {
-        if (!glow.some((item) => item.material === mat)) {
-          glow.push({ material: mat, base: Number.isFinite(mat.emissiveIntensity) ? mat.emissiveIntensity : 1.5 });
-        }
-      }
-    }
-  });
-  const light = new THREE.PointLight(0xffb45e, 15, 8.5, 2);
-  light.position.set(0.15, 1.85, 0);
-  group.add(light);
-  group.userData.glow = glow;
-  group.userData.light = light;
-  group.userData.baseLight = 15;
-}
-
-/* ------------------------------------------------------------------ */
-/* Builder runtime                                                     */
-/* ------------------------------------------------------------------ */
-
-function makeHitVolume(kind) {
-  const material = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
-  let geometry;
-  let position;
-  if (kind === 'lanterns') {
-    geometry = new THREE.CylinderGeometry(0.62, 0.62, 2.6, 8);
-    position = [0, 1.3, 0];
-  } else if (kind === 'bridge') {
-    geometry = new THREE.BoxGeometry(1.55, 1.45, 2.5);
-    position = [0, 0.5, 0];
-  } else {
-    geometry = new THREE.BoxGeometry(2.6, 1.5, 1.9);
-    position = [0, 0.25, 0];
-  }
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.position.set(position[0], position[1], position[2]);
-  mesh.userData.isGhostHit = true;
-  return mesh;
-}
-
-function easeOutCubic(t) {
-  return 1 - (1 - t) ** 3;
-}
-
-function easeOutBack(t) {
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const easeOutCubic = (t) => 1 - (1 - t) ** 3;
+const easeOutBack = (t) => {
   const c1 = 1.70158;
   const c3 = c1 + 1;
   return 1 + c3 * (t - 1) ** 3 + c1 * (t - 1) ** 2;
-}
+};
+const wrapAngle = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
+const lerpAngle = (current, target, alpha) => current + wrapAngle(target - current) * alpha;
+const isLanternKind = (kind) => kind === 'lanterns' || kind === 'garden-lantern';
 
 export function createBuilder({ world, onChange = () => {}, onEvent = () => {}, onFocus = () => {} }) {
   const scene = world.scene;
@@ -266,23 +72,73 @@ export function createBuilder({ world, onChange = () => {}, onEvent = () => {}, 
   const ghostLayer = new THREE.Group();
   ghostLayer.name = 'GoldenPreviewLayer';
   scene.add(ghostLayer);
+  const selectionLayer = new THREE.Group();
+  selectionLayer.name = 'SelectionLayer';
+  scene.add(selectionLayer);
+
+  const dustFx = createDustFx({ scene });
+
+  // Fixed pool of warm lantern lights (always present, zero intensity when unused)
+  // so placing a lantern never changes the scene's light count or recompiles shaders.
+  const LANTERN_LIGHT_POOL_SIZE = 4;
+  const LANTERN_OFFSETS = {
+    lanterns: { lx: 0.28, ly: 1.82, base: 15 },
+    'garden-lantern': { lx: 0.25, ly: 1.3, base: 13 },
+  };
+  const lanternLightPool = [];
+  for (let i = 0; i < LANTERN_LIGHT_POOL_SIZE; i += 1) {
+    const light = new THREE.PointLight(0xffb45e, 0, 8.5, 2);
+    light.name = `LanternPoolLight${i + 1}`;
+    light.position.set(0, -60, 0);
+    scene.add(light);
+    lanternLightPool.push(light);
+  }
 
   const templates = {};
-  const placedGroups = { steps: [], bridge: [], lanterns: [] };
   const history = [];
-  const pops = [];
+  const guidedSlots = { steps: new Map(), bridge: new Map(), lanterns: new Map() };
   const lanterns = [];
-  const state = {
-    active: 'steps',
-    placed: { steps: 0, bridge: 0, lanterns: 0 },
-    complete: { steps: false, bridge: false, lanterns: false },
-  };
+  const pops = [];
+  let nextId = 1;
+
+  let mode = 'guided';
+  let active = 'steps';
+  let freeformKind = 'stone-steps';
+  const cursor = new THREE.Vector3(DEFAULT_CURSOR.x, 0, DEFAULT_CURSOR.z);
+  let selectedId = null;
   let lanternsLit = true;
+
   let ghostGroup = null;
   let ghostBaseY = 0;
   let ghostMarker = null;
   let ghostMarkerY = 1.95;
   let previewAnchor = null;
+  let previewAnchorYaw = 0;
+  let previewGroundY = 0;
+  let previewRotation = 0;
+  let previewRotationTarget = 0;
+  let previewLift = 0;
+  let previewLiftTarget = 0;
+
+  // Soft golden selection ring + floating marker for a placed piece.
+  const selectionRingMaterial = new THREE.MeshBasicMaterial({
+    color: 0xffd46f, transparent: true, opacity: 0.5, depthWrite: false,
+    blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
+  });
+  const selectionRing = new THREE.Mesh(new THREE.TorusGeometry(1, 0.035, 6, 40), selectionRingMaterial);
+  selectionRing.rotation.x = Math.PI / 2;
+  selectionRing.renderOrder = 5;
+  selectionRing.visible = false;
+  const selectionMarker = new THREE.Mesh(new THREE.OctahedronGeometry(0.2, 0), ghostMarkerMaterial);
+  selectionMarker.scale.set(0.8, 1.3, 0.8);
+  selectionMarker.renderOrder = 7;
+  selectionMarker.visible = false;
+  selectionLayer.add(selectionRing, selectionMarker);
+
+  const activeKind = () => (mode === 'free' ? freeformKind : active);
+  const isGuided = (kind) => BLUEPRINT_ORDER.includes(kind);
+  const getRecord = (id) => history.find((record) => record.id === id) || null;
+  const getSelectedRecord = () => (selectedId ? getRecord(selectedId) : null);
 
   const anchorFor = (kind, index) => {
     if (kind === 'steps') return anchors.steps.points[index];
@@ -290,42 +146,58 @@ export function createBuilder({ world, onChange = () => {}, onEvent = () => {}, 
     return anchors.lanterns[index];
   };
 
-  const getState = () => {
-    const bp = BLUEPRINTS[state.active];
-    const placed = state.placed[state.active];
-    const remaining = Math.max(0, bp.total - placed);
-    const allComplete = BLUEPRINT_ORDER.every((id) => state.complete[id]);
-    return {
-      active: state.active,
-      placed: { ...state.placed },
-      totals: { steps: BLUEPRINTS.steps.total, bridge: BLUEPRINTS.bridge.total, lanterns: BLUEPRINTS.lanterns.total },
-      complete: { ...state.complete },
-      activeComplete: state.complete[state.active],
-      remaining,
-      allComplete,
-      canUndo: history.length > 0,
-      canReset: history.length > 0,
-      historyLength: history.length,
-      hint: bp.hint,
-      addLabel: remaining > 0 ? bp.addLabel : bp.doneLabel,
-      nextPieceNumber: remaining > 0 ? placed + 1 : bp.total,
-    };
+  const nextGuidedIndex = (kind) => {
+    const total = BLUEPRINTS[kind].total;
+    for (let i = 0; i < total; i += 1) {
+      if (!guidedSlots[kind].has(i)) return i;
+    }
+    return null;
   };
 
-  const emitChange = () => onChange(getState());
+  const previewExists = () => mode === 'free' || nextGuidedIndex(active) !== null;
 
-  const applyLanternLight = (group) => {
+  const resetPreviewOffsets = () => {
+    previewRotation = 0;
+    previewRotationTarget = 0;
+    previewLift = 0;
+    previewLiftTarget = 0;
+  };
+
+  const syncLanternLights = () => {
+    for (let i = 0; i < lanternLightPool.length; i += 1) {
+      const light = lanternLightPool[i];
+      const record = lanterns[i];
+      if (!record) {
+        light.intensity = 0;
+        light.position.set(0, -60, 0);
+        continue;
+      }
+      const offset = LANTERN_OFFSETS[record.kind] || LANTERN_OFFSETS.lanterns;
+      const rot = record.group.rotation.y;
+      const cos = Math.cos(rot);
+      const sin = Math.sin(rot);
+      light.position.set(
+        record.group.position.x + offset.lx * cos,
+        record.group.position.y + offset.ly,
+        record.group.position.z - offset.lx * sin,
+      );
+      light.intensity = lanternsLit ? offset.base : 0;
+    }
+  };
+
+  const applyLanternLight = (record) => {
+    const group = record.group;
     const glow = group.userData.glow || [];
     for (const item of glow) {
       item.material.emissiveIntensity = lanternsLit ? item.base : 0.025;
     }
-    const light = group.userData.light;
-    if (light) light.intensity = lanternsLit ? (group.userData.baseLight ?? 15) : 0;
+    syncLanternLights();
   };
 
   const buildPiece = (kind, index, ghost) => {
     const group = new THREE.Group();
-    const template = templates[kind];
+    const templateKey = PIECE_DEFS[kind]?.template;
+    const template = templateKey ? templates[templateKey] : null;
     if (template) {
       const clone = template.clone(true);
       if (ghost) {
@@ -338,11 +210,16 @@ export function createBuilder({ world, onChange = () => {}, onEvent = () => {}, 
     } else {
       const piece = createProceduralPiece(kind, index, ghost);
       group.add(piece);
-      if (!ghost && kind === 'lanterns') {
+      if (!ghost && isLanternKind(kind)) {
         group.userData.glow = piece.userData.glow;
         group.userData.light = piece.userData.light;
         group.userData.baseLight = piece.userData.baseLight;
       }
+    }
+    if (!ghost) {
+      const hit = makeHitVolume(kind, false);
+      hit.userData.recordId = group.userData.recordId || null;
+      group.add(hit);
     }
     return group;
   };
@@ -355,142 +232,427 @@ export function createBuilder({ world, onChange = () => {}, onEvent = () => {}, 
     ghostMarker = null;
   };
 
+  const buildGhost = (kind, index, x, y, z, baseYaw, groundY) => {
+    const def = PIECE_DEFS[kind];
+    ghostGroup = new THREE.Group();
+    ghostGroup.name = 'GoldenSnapPreview';
+    ghostGroup.position.set(x, groundY + previewLift, z);
+    ghostGroup.rotation.y = baseYaw + previewRotation;
+    ghostBaseY = groundY + previewLift;
+
+    ghostGroup.add(buildPiece(kind, index, true));
+    const hit = makeHitVolume(kind, true);
+    ghostGroup.add(hit);
+
+    const beamHeight = kind === 'pine-tree' ? 3.2 : 2.5;
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.4, beamHeight, 12, 1, true), ghostBeaconMaterial);
+    beam.position.y = kind === 'pine-tree' ? 3.0 : kind === 'lanterns' || kind === 'garden-lantern' ? 2.6 : 1.35;
+    beam.renderOrder = 5;
+    ghostGroup.add(beam);
+
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(def.ringRadius, 0.04, 6, 36), ghostBeaconMaterial);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.035;
+    ring.renderOrder = 5;
+    ghostGroup.add(ring);
+
+    ghostMarkerY = def.markerY;
+    ghostMarker = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), ghostMarkerMaterial);
+    ghostMarker.scale.set(0.85, 1.4, 0.85);
+    ghostMarker.position.y = ghostMarkerY;
+    ghostMarker.renderOrder = 7;
+    ghostGroup.add(ghostMarker);
+
+    ghostLayer.add(ghostGroup);
+  };
+
   const refreshGhost = () => {
     clearGhost();
-    const kind = state.active;
-    const bp = BLUEPRINTS[kind];
-    const index = state.placed[kind];
-
-    if (index < bp.total) {
-      const anchor = anchorFor(kind, index);
-      previewAnchor = anchor.position;
-      ghostGroup = new THREE.Group();
-      ghostGroup.name = 'GoldenSnapPreview';
-      ghostGroup.position.copy(anchor.position);
-      ghostGroup.rotation.y = anchor.yaw || 0;
-      ghostBaseY = anchor.position.y;
-
-      ghostGroup.add(buildPiece(kind, index, true));
-      ghostGroup.add(makeHitVolume(kind));
-
-      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.4, 2.5, 12, 1, true), ghostBeaconMaterial);
-      beam.position.y = kind === 'lanterns' ? 2.95 : 1.35;
-      beam.renderOrder = 5;
-      ghostGroup.add(beam);
-
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(kind === 'lanterns' ? 0.64 : 1.02, 0.04, 6, 36), ghostBeaconMaterial);
-      ring.rotation.x = Math.PI / 2;
-      ring.position.y = 0.035;
-      ring.renderOrder = 5;
-      ghostGroup.add(ring);
-
-      ghostMarkerY = kind === 'lanterns' ? 3.45 : 1.95;
-      ghostMarker = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), ghostMarkerMaterial);
-      ghostMarker.scale.set(0.85, 1.4, 0.85);
-      ghostMarker.position.y = ghostMarkerY;
-      ghostMarker.renderOrder = 7;
-      ghostGroup.add(ghostMarker);
-
-      ghostLayer.add(ghostGroup);
+    const kind = activeKind();
+    if (mode === 'guided') {
+      const bp = BLUEPRINTS[active];
+      const index = nextGuidedIndex(active);
+      if (index !== null) {
+        const anchor = anchorFor(active, index);
+        previewAnchor = anchor.position;
+        previewAnchorYaw = anchor.yaw || 0;
+        previewGroundY = anchor.position.y;
+        buildGhost(kind, index, anchor.position.x, anchor.position.y, anchor.position.z, previewAnchorYaw, previewGroundY);
+      } else {
+        previewAnchor = anchorFor(active, bp.total - 1).position;
+        previewAnchorYaw = 0;
+        previewGroundY = previewAnchor.y;
+      }
     } else {
-      previewAnchor = anchorFor(kind, bp.total - 1).position;
+      const groundY = world.heightAt(cursor.x, cursor.z) + 0.02;
+      cursor.y = groundY;
+      previewAnchor = cursor;
+      previewAnchorYaw = 0;
+      previewGroundY = groundY;
+      buildGhost(kind, history.length, cursor.x, cursor.y, cursor.z, 0, groundY);
     }
-
     onFocus(kind, previewAnchor);
   };
 
-  const select = (kind) => {
-    if (!BLUEPRINTS[kind] || kind === state.active) return false;
-    state.active = kind;
-    refreshGhost();
-    emitChange();
-    onEvent({ type: 'select', blueprint: kind });
-    return true;
+  const getState = () => {
+    const selected = getSelectedRecord();
+    const bp = BLUEPRINTS[active];
+    const placed = {
+      steps: guidedSlots.steps.size,
+      bridge: guidedSlots.bridge.size,
+      lanterns: guidedSlots.lanterns.size,
+    };
+    const complete = {
+      steps: placed.steps >= BLUEPRINTS.steps.total,
+      bridge: placed.bridge >= BLUEPRINTS.bridge.total,
+      lanterns: placed.lanterns >= BLUEPRINTS.lanterns.total,
+    };
+    const remaining = Math.max(0, bp.total - placed[active]);
+    const allComplete = BLUEPRINT_ORDER.every((id) => complete[id]);
+    const freeformCount = history.filter((record) => record.mode === 'free').length;
+    const hasPreview = previewExists();
+    const kind = activeKind();
+    const def = PIECE_DEFS[kind];
+    const nextIndex = mode === 'guided' ? nextGuidedIndex(active) : null;
+
+    let hint;
+    if (selected) {
+      hint = `${PIECE_DEFS[selected.kind].label} selected. Rotate, lift, lower, or remove it.`;
+    } else if (mode === 'free') {
+      hint = `${def.label}: tap the ridge to move the golden glow, then Place.`;
+    } else if (complete[active]) {
+      hint = `${bp.label} complete. Open Free build to keep shaping the ridge.`;
+    } else {
+      hint = bp.hint;
+    }
+
+    return {
+      mode,
+      active,
+      activeKind: kind,
+      freeform: mode === 'free' ? freeformKind : null,
+      placed,
+      totals: { steps: BLUEPRINTS.steps.total, bridge: BLUEPRINTS.bridge.total, lanterns: BLUEPRINTS.lanterns.total },
+      complete,
+      activeComplete: mode === 'guided' ? complete[active] : false,
+      remaining,
+      allComplete,
+      hasPreview,
+      canUndo: history.length > 0,
+      canReset: history.length > 0,
+      historyLength: history.length,
+      freeformCount,
+      totalPlaced: history.length,
+      selectedId: selected?.id ?? null,
+      selectedKind: selected?.kind ?? null,
+      selectedMode: selected?.mode ?? null,
+      previewRotationDeg: Math.round(THREE.MathUtils.radToDeg(previewRotationTarget)),
+      previewLift: Number(previewLiftTarget.toFixed(2)),
+      liftMin: LIFT_MIN,
+      liftMax: LIFT_MAX,
+      activeLift: Number((selected ? selected.lift : previewLiftTarget).toFixed(2)),
+      selectedRotationDeg: selected ? Math.round(THREE.MathUtils.radToDeg(selected.rotation)) : 0,
+      selectedLift: selected ? Number(selected.lift.toFixed(2)) : 0,
+      hint,
+      addLabel: mode === 'free' ? `Place ${def.short.toLowerCase()}` : (remaining > 0 ? bp.addLabel : bp.doneLabel),
+      nextPieceNumber: mode === 'guided' ? (nextIndex !== null ? nextIndex + 1 : bp.total) : freeformCount + 1,
+    };
+  };
+
+  const emitChange = () => onChange(getState());
+
+  const snapshotLayout = () => ({
+    mode,
+    guidedActive: active,
+    freeformKind,
+    cursor: { x: Number(cursor.x.toFixed(2)), z: Number(cursor.z.toFixed(2)) },
+    previewRotation: mode === 'free' ? previewRotationTarget : 0,
+    pieces: history.map((record) => ({
+      kind: record.kind,
+      mode: record.mode,
+      index: record.index,
+      x: Number(record.x.toFixed(2)),
+      z: Number(record.z.toFixed(2)),
+      lift: Number(record.lift.toFixed(3)),
+      rotation: Number(record.rotation.toFixed(4)),
+    })),
+  });
+  const persist = () => saveLayout(snapshotLayout());
+
+  const registerRecord = (record, { silent = false } = {}) => {
+    piecesGroup.add(record.group);
+    record.group.userData.recordId = record.id;
+    record.group.traverse((node) => {
+      if (node.userData?.isPieceHit) node.userData.recordId = record.id;
+    });
+    history.push(record);
+    if (record.mode === 'guided') guidedSlots[record.kind].set(record.index, record);
+    if (isLanternKind(record.kind)) {
+      lanterns.push(record);
+      applyLanternLight(record);
+    }
+    if (!silent) {
+      record.group.position.y = record.baseY;
+      record.group.rotation.y = record.rotation;
+    }
+  };
+
+  const makeRecord = ({ kind, pieceMode, index, x, z, groundY, lift, rotation }) => {
+    const id = `p${nextId}`;
+    nextId += 1;
+    const group = buildPiece(kind, index, false);
+    group.userData.kind = kind;
+    group.userData.pieceId = id;
+    group.userData.mode = pieceMode;
+    group.position.set(x, groundY + lift, z);
+    group.rotation.y = rotation;
+    return {
+      id, kind, mode: pieceMode, index, x, z, groundY, lift, rotation, baseY: groundY + lift, group,
+    };
+  };
+
+  const removeRecord = (record) => {
+    piecesGroup.remove(record.group);
+    if (record.mode === 'guided' && guidedSlots[record.kind]) guidedSlots[record.kind].delete(record.index);
+    if (isLanternKind(record.kind)) {
+      const lanternIndex = lanterns.indexOf(record);
+      if (lanternIndex >= 0) lanterns.splice(lanternIndex, 1);
+      syncLanternLights();
+    }
+    const historyIndex = history.indexOf(record);
+    if (historyIndex >= 0) history.splice(historyIndex, 1);
+    for (let i = pops.length - 1; i >= 0; i -= 1) {
+      if (pops[i].record === record) pops.splice(i, 1);
+    }
+    if (selectedId === record.id) selectedId = null;
+  };
+
+  const spawnDust = (kind, x, baseY, z) => {
+    if (world.reducedMotion) return;
+    const def = PIECE_DEFS[kind] || PIECE_DEFS.steps;
+    const motion = world.calm ? 0.5 : 1;
+    const count = kind === 'pine-tree' ? 12 : kind === 'wildflowers' ? 6 : 9;
+    dustFx.spawn(new THREE.Vector3(x, baseY, z), { color: def.dust, count, motion });
   };
 
   const place = () => {
-    const kind = state.active;
-    const bp = BLUEPRINTS[kind];
-    const index = state.placed[kind];
-    if (index >= bp.total) return false;
-
-    const anchor = anchorFor(kind, index);
-    const piece = buildPiece(kind, index, false);
-    piece.position.copy(anchor.position);
-    piece.rotation.y = anchor.yaw || 0;
-    piece.userData.kind = kind;
-    piece.userData.index = index;
-    piecesGroup.add(piece);
-    placedGroups[kind].push(piece);
-    history.push({ kind, index, group: piece });
-
-    if (kind === 'lanterns') {
-      lanterns.push(piece);
-      applyLanternLight(piece);
+    const kind = activeKind();
+    const def = PIECE_DEFS[kind];
+    let x; let z; let groundY; let index; let baseYaw = 0;
+    if (mode === 'guided') {
+      const nextIndex = nextGuidedIndex(active);
+      if (nextIndex === null) return false;
+      const anchor = anchorFor(active, nextIndex);
+      index = nextIndex;
+      x = anchor.position.x;
+      z = anchor.position.z;
+      groundY = anchor.position.y;
+      baseYaw = anchor.yaw || 0;
+    } else {
+      x = cursor.x;
+      z = cursor.z;
+      groundY = world.heightAt(x, z) + 0.02;
+      index = history.length;
     }
+    const rotation = baseYaw + previewRotationTarget;
+    const lift = previewLiftTarget;
+    const record = makeRecord({ kind, pieceMode: mode, index, x, z, groundY, lift, rotation });
+    registerRecord(record);
 
-    state.placed[kind] += 1;
-    state.complete[kind] = state.placed[kind] >= bp.total;
     if (!world.reducedMotion) {
-      pops.push({ group: piece, t: 0, baseY: anchor.position.y, baseRotY: piece.rotation.y });
+      pops.push({ record, t: 0, duration: 0.52 });
     }
+    spawnDust(kind, x, record.baseY, z);
 
+    selectedId = null;
+    resetPreviewOffsets();
+    if (mode === 'free') {
+      // Slide the golden preview beside the piece that just settled so the real
+      // piece stays visible and repeated Place taps feel like laying a row.
+      const right = new THREE.Vector3().setFromMatrixColumn(world.camera.matrixWorld, 0);
+      right.y = 0;
+      if (right.lengthSq() < 1e-4) right.set(1, 0, 0);
+      right.normalize();
+      const nudge = kind === 'timber-bridge' ? 2.1 : 1.75;
+      let nx = cursor.x + right.x * nudge;
+      let nz = cursor.z + right.z * nudge;
+      if (nx < CURSOR_BOUNDS.minX || nx > CURSOR_BOUNDS.maxX || nz < CURSOR_BOUNDS.minZ || nz > CURSOR_BOUNDS.maxZ) {
+        nx = cursor.x - right.x * nudge;
+        nz = cursor.z - right.z * nudge;
+      }
+      nx = clamp(nx, CURSOR_BOUNDS.minX, CURSOR_BOUNDS.maxX);
+      nz = clamp(nz, CURSOR_BOUNDS.minZ, CURSOR_BOUNDS.maxZ);
+      cursor.set(nx, world.heightAt(nx, nz) + 0.02, nz);
+    }
     refreshGhost();
     emitChange();
+    persist();
+
+    const placedCount = mode === 'guided' ? guidedSlots[kind].size : history.filter((r) => r.mode === 'free').length;
+    const bp = mode === 'guided' ? BLUEPRINTS[kind] : null;
+    const remaining = bp ? Math.max(0, bp.total - placedCount) : null;
+    const justCompleted = bp ? placedCount >= bp.total : false;
+    const allComplete = Boolean(bp) && justCompleted && BLUEPRINT_ORDER.every((id) => guidedSlots[id].size >= BLUEPRINTS[id].total);
+
     onEvent({
       type: 'place',
-      blueprint: kind,
+      id: record.id,
+      kind,
+      blueprint: mode === 'guided' ? kind : null,
+      mode,
       index,
-      placed: state.placed[kind],
-      total: bp.total,
-      remaining: bp.total - state.placed[kind],
-      justCompleted: state.complete[kind],
-      allComplete: BLUEPRINT_ORDER.every((id) => state.complete[id]),
+      x,
+      y: record.baseY,
+      z,
+      rotation,
+      lift,
+      placed: placedCount,
+      total: bp ? bp.total : null,
+      remaining,
+      justCompleted,
+      allComplete,
+      freeformCount: history.filter((r) => r.mode === 'free').length,
+      sound: def.sound,
+      dust: def.dust,
     });
     return true;
   };
 
   const undo = () => {
-    const last = history.pop();
-    if (!last) return false;
-    const { kind, index, group } = last;
-    piecesGroup.remove(group);
-    const list = placedGroups[kind];
-    const listIndex = list.indexOf(group);
-    if (listIndex >= 0) list.splice(listIndex, 1);
-    if (kind === 'lanterns') {
-      const lanternIndex = lanterns.indexOf(group);
-      if (lanternIndex >= 0) lanterns.splice(lanternIndex, 1);
-    }
-    state.placed[kind] = Math.max(0, state.placed[kind] - 1);
-    state.complete[kind] = state.placed[kind] >= BLUEPRINTS[kind].total;
-    state.active = kind;
+    const record = history[history.length - 1];
+    if (!record) return false;
+    removeRecord(record);
+    resetPreviewOffsets();
     refreshGhost();
     emitChange();
+    persist();
     onEvent({
       type: 'undo',
-      blueprint: kind,
-      index,
-      remaining: BLUEPRINTS[kind].total - state.placed[kind],
-      allComplete: BLUEPRINT_ORDER.every((id) => state.complete[id]),
+      id: record.id,
+      kind: record.kind,
+      blueprint: record.mode === 'guided' ? record.kind : null,
+      mode: record.mode,
+      remaining: record.mode === 'guided' ? BLUEPRINTS[record.kind].total - guidedSlots[record.kind].size : null,
+      allComplete: false,
     });
+    return true;
+  };
+
+  const removeSelected = () => {
+    const record = getSelectedRecord();
+    if (!record) return undo();
+    removeRecord(record);
+    selectedId = null;
+    resetPreviewOffsets();
+    refreshGhost();
+    emitChange();
+    persist();
+    onEvent({
+      type: 'remove',
+      id: record.id,
+      kind: record.kind,
+      blueprint: record.mode === 'guided' ? record.kind : null,
+      mode: record.mode,
+      remaining: record.mode === 'guided' ? BLUEPRINTS[record.kind].total - guidedSlots[record.kind].size : null,
+      allComplete: false,
+    });
+    return true;
+  };
+
+  const clearSelection = () => {
+    if (!selectedId) return false;
+    selectedId = null;
+    emitChange();
+    return true;
+  };
+
+  const select = (kind) => {
+    if (!BLUEPRINTS[kind]) return false;
+    if (mode === 'guided' && active === kind) return false;
+    mode = 'guided';
+    active = kind;
+    selectedId = null;
+    resetPreviewOffsets();
+    refreshGhost();
+    emitChange();
+    persist();
+    onEvent({ type: 'select', blueprint: kind, mode: 'guided' });
+    return true;
+  };
+
+  const selectFreeform = (kind) => {
+    if (!FREEFORM_PIECES[kind]) return false;
+    mode = 'free';
+    freeformKind = kind;
+    selectedId = null;
+    resetPreviewOffsets();
+    refreshGhost();
+    emitChange();
+    persist();
+    onEvent({ type: 'selectFreeform', kind });
+    return true;
+  };
+
+  const rotate = () => {
+    const selected = getSelectedRecord();
+    if (selected) {
+      selected.rotation = wrapAngle(selected.rotation + ROTATION_STEP);
+      if (world.reducedMotion) selected.group.rotation.y = selected.rotation;
+      emitChange();
+      persist();
+      onEvent({ type: 'rotate', target: 'piece', id: selected.id, kind: selected.kind, rotation: selected.rotation });
+      return true;
+    }
+    if (!previewExists()) return false;
+    previewRotationTarget = wrapAngle(previewRotationTarget + ROTATION_STEP);
+    if (world.reducedMotion && ghostGroup) {
+      previewRotation = previewRotationTarget;
+      ghostGroup.rotation.y = previewAnchorYaw + previewRotation;
+    }
+    emitChange();
+    if (mode === 'free') persist();
+    onEvent({ type: 'rotate', target: 'preview', kind: activeKind(), rotation: previewRotationTarget });
+    return true;
+  };
+
+  const lift = (delta = LIFT_STEP) => {
+    const step = Number(delta) || 0;
+    if (!step) return false;
+    const selected = getSelectedRecord();
+    if (selected) {
+      selected.lift = clamp(selected.lift + step, LIFT_MIN, LIFT_MAX);
+      selected.baseY = selected.groundY + selected.lift;
+      if (world.reducedMotion) selected.group.position.y = selected.baseY;
+      emitChange();
+      persist();
+      onEvent({ type: 'lift', target: 'piece', id: selected.id, kind: selected.kind, lift: selected.lift });
+      return true;
+    }
+    if (!previewExists()) return false;
+    previewLiftTarget = clamp(previewLiftTarget + step, LIFT_MIN, LIFT_MAX);
+    if (world.reducedMotion && ghostGroup) {
+      previewLift = previewLiftTarget;
+      ghostBaseY = previewGroundY + previewLift;
+      ghostGroup.position.y = ghostBaseY;
+    }
+    emitChange();
+    if (mode === 'free') persist();
+    onEvent({ type: 'lift', target: 'preview', kind: activeKind(), lift: previewLiftTarget });
     return true;
   };
 
   const reset = () => {
     if (history.length === 0) return false;
+    for (const record of [...history]) removeRecord(record);
     history.length = 0;
-    pops.length = 0;
     lanterns.length = 0;
-    for (const kind of BLUEPRINT_ORDER) {
-      for (const group of placedGroups[kind]) piecesGroup.remove(group);
-      placedGroups[kind].length = 0;
-      state.placed[kind] = 0;
-      state.complete[kind] = false;
-    }
+    selectedId = null;
+    pops.length = 0;
+    resetPreviewOffsets();
     refreshGhost();
     emitChange();
-    onEvent({ type: 'reset', blueprint: state.active });
+    clearLayout();
+    onEvent({ type: 'reset', blueprint: active, mode });
     return true;
   };
 
@@ -501,67 +663,221 @@ export function createBuilder({ world, onChange = () => {}, onEvent = () => {}, 
     return place();
   };
 
+  const selectAt = (ndc) => {
+    const hits = world.pick(ndc, [piecesGroup]);
+    if (!hits.length) return null;
+    let node = hits[0].object;
+    let id = null;
+    while (node) {
+      if (node.userData?.recordId) {
+        id = node.userData.recordId;
+        break;
+      }
+      node = node.parent;
+    }
+    if (!id) return null;
+    if (selectedId === id) {
+      selectedId = null;
+      emitChange();
+      return 'deselected';
+    }
+    selectedId = id;
+    const record = getRecord(id);
+    emitChange();
+    onEvent({ type: 'selectPiece', id, kind: record?.kind, mode: record?.mode });
+    return 'selected';
+  };
+
+  const moveCursorToPoint = (point, { silent = false, persist: shouldPersist = true } = {}) => {
+    if (mode !== 'free' || !point) return false;
+    const x = clamp(point.x, CURSOR_BOUNDS.minX, CURSOR_BOUNDS.maxX);
+    const z = clamp(point.z, CURSOR_BOUNDS.minZ, CURSOR_BOUNDS.maxZ);
+    const y = world.heightAt(x, z) + 0.02;
+    cursor.set(x, y, z);
+    previewAnchor = cursor;
+    previewGroundY = y;
+    if (ghostGroup) {
+      ghostGroup.position.x = x;
+      ghostGroup.position.z = z;
+      ghostBaseY = y + previewLift;
+      ghostGroup.position.y = ghostBaseY;
+    }
+    if (!silent) {
+      onFocus(freeformKind, previewAnchor);
+      emitChange();
+      if (shouldPersist) persist();
+    }
+    return true;
+  };
+
+  const moveCursorToNdc = (ndc, options = {}) => {
+    if (mode !== 'free' || !world.terrain) return false;
+    const hits = world.pick(ndc, [world.terrain]);
+    if (!hits.length) return false;
+    return moveCursorToPoint(hits[0].point, options);
+  };
+
   const setLanternsLit = (on) => {
     lanternsLit = Boolean(on);
-    for (const group of lanterns) applyLanternLight(group);
+    for (const record of lanterns) applyLanternLight(record);
   };
 
   const update = (dt, time) => {
+    const step = Math.min(dt, 0.05);
     const motion = world.reducedMotion ? 0 : world.calm ? 0.5 : 1;
     const pulse = Math.sin(time * 2.15);
     ghostMaterial.emissiveIntensity = 1.85 + pulse * 0.3 * motion;
     ghostMaterial.opacity = 0.82 + pulse * 0.045 * motion;
     ghostBeaconMaterial.opacity = 0.2 + Math.sin(time * 1.55) * 0.04 * motion;
-    if (ghostGroup) ghostGroup.position.y = ghostBaseY + pulse * 0.042 * motion;
+
+    if (ghostGroup) {
+      if (world.reducedMotion) {
+        previewRotation = previewRotationTarget;
+        previewLift = previewLiftTarget;
+      } else {
+        const alpha = 1 - Math.exp(-12 * step);
+        previewRotation = lerpAngle(previewRotation, previewRotationTarget, alpha);
+        previewLift = THREE.MathUtils.lerp(previewLift, previewLiftTarget, alpha);
+      }
+      ghostGroup.rotation.y = previewAnchorYaw + previewRotation;
+      ghostBaseY = previewGroundY + previewLift;
+      ghostGroup.position.y = ghostBaseY + pulse * 0.042 * motion;
+    }
     if (ghostMarker) {
       ghostMarker.rotation.y = time * 0.9 * motion;
       ghostMarker.position.y = ghostMarkerY + Math.sin(time * 2.15 + 1.2) * 0.09 * motion;
     }
 
+    // Smooth rotate / lift for placed pieces, then apply settle-bounce offsets.
+    const smooth = 1 - Math.exp(-11 * step);
+    for (const record of history) {
+      if (world.reducedMotion) {
+        record.group.rotation.y = record.rotation;
+        record.group.position.y = record.baseY;
+      } else {
+        record.group.rotation.y = lerpAngle(record.group.rotation.y, record.rotation, smooth);
+        record.group.position.y = THREE.MathUtils.lerp(record.group.position.y, record.baseY, smooth);
+      }
+    }
+
     for (let i = pops.length - 1; i >= 0; i -= 1) {
       const pop = pops[i];
-      if (!pop.group.parent || world.reducedMotion) {
-        if (pop.group.parent) {
-          pop.group.scale.setScalar(1);
-          pop.group.position.y = pop.baseY;
+      const { record } = pop;
+      if (!record.group.parent || world.reducedMotion) {
+        if (record.group.parent) {
+          record.group.scale.setScalar(1);
+          record.group.position.y = record.baseY;
         }
         pops.splice(i, 1);
         continue;
       }
-      pop.t += Math.min(dt, 0.05);
-      const k = Math.min(1, pop.t / 0.38);
-      const s = 0.84 + 0.16 * easeOutBack(k);
-      pop.group.scale.setScalar(s);
-      pop.group.position.y = pop.baseY + 0.13 * (1 - easeOutCubic(k));
+      pop.t += step;
+      const k = Math.min(1, pop.t / pop.duration);
+      const settle = 1 - easeOutCubic(k);
+      const softBounce = Math.sin(k * Math.PI * 2.2) * 0.055 * (1 - k) ** 2;
+      record.group.scale.setScalar(0.92 + 0.08 * easeOutBack(k));
+      record.group.position.y = record.baseY + 0.34 * settle + softBounce;
       if (k >= 1) {
-        pop.group.scale.setScalar(1);
-        pop.group.position.y = pop.baseY;
+        record.group.scale.setScalar(1);
+        record.group.position.y = record.baseY;
         pops.splice(i, 1);
       }
     }
+
+    // Selected-piece ring + floating marker.
+    const selected = getSelectedRecord();
+    if (selected) {
+      const def = PIECE_DEFS[selected.kind] || PIECE_DEFS.steps;
+      selectionRing.visible = true;
+      selectionMarker.visible = true;
+      selectionRing.position.set(selected.x, selected.baseY + 0.06, selected.z);
+      selectionRing.scale.setScalar(def.ringRadius);
+      selectionRingMaterial.opacity = 0.44 + Math.sin(time * 1.8) * 0.08 * motion;
+      selectionMarker.position.set(selected.x, selected.baseY + def.markerY + Math.sin(time * 2.0 + 0.6) * 0.07 * motion, selected.z);
+      selectionMarker.rotation.y = time * 0.8 * motion;
+    } else {
+      selectionRing.visible = false;
+      selectionMarker.visible = false;
+    }
+
+    syncLanternLights();
+    dustFx.update(dt);
   };
 
-  // Optional GLB piece templates: swap in without reloading when dropped into public/assets.
+  // Optional GLB templates for guided and matching freeform pieces.
   for (const kind of BLUEPRINT_ORDER) {
     loadOptionalGLTF(ASSET_SLOTS.build[kind]).then((gltf) => {
       if (!gltf?.scene) return;
       templates[kind] = gltf.scene;
-      if (state.active === kind) refreshGhost();
+      if (mode === 'guided' && active === kind) refreshGhost();
       emitChange();
       onEvent({ type: 'asset', kind });
     }).catch(() => {});
   }
 
+  // Restore a saved layout (guided + freeform pieces, mode, cursor).
+  const restoreLayout = () => {
+    const saved = loadLayout();
+    if (!saved) return;
+    if (saved.mode === 'free' || saved.mode === 'guided') mode = saved.mode;
+    if (BLUEPRINTS[saved.guidedActive]) active = saved.guidedActive;
+    if (FREEFORM_PIECES[saved.freeformKind]) freeformKind = saved.freeformKind;
+    if (saved.cursor && Number.isFinite(saved.cursor.x) && Number.isFinite(saved.cursor.z)) {
+      const x = clamp(saved.cursor.x, CURSOR_BOUNDS.minX, CURSOR_BOUNDS.maxX);
+      const z = clamp(saved.cursor.z, CURSOR_BOUNDS.minZ, CURSOR_BOUNDS.maxZ);
+      cursor.set(x, world.heightAt(x, z) + 0.02, z);
+    }
+    for (const item of saved.pieces) {
+      if (!item || !PIECE_DEFS[item.kind]) continue;
+      const lift = clamp(Number(item.lift) || 0, LIFT_MIN, LIFT_MAX);
+      if (isGuided(item.kind)) {
+        const bp = BLUEPRINTS[item.kind];
+        const index = Number(item.index);
+        if (!Number.isInteger(index) || index < 0 || index >= bp.total || guidedSlots[item.kind].has(index)) continue;
+        const anchor = anchorFor(item.kind, index);
+        const rotation = Number.isFinite(item.rotation) ? item.rotation : (anchor.yaw || 0);
+        const record = makeRecord({
+          kind: item.kind, pieceMode: 'guided', index,
+          x: anchor.position.x, z: anchor.position.z, groundY: anchor.position.y, lift, rotation,
+        });
+        registerRecord(record);
+      } else if (FREEFORM_ORDER.includes(item.kind)) {
+        if (!Number.isFinite(item.x) || !Number.isFinite(item.z)) continue;
+        const x = clamp(item.x, CURSOR_BOUNDS.minX, CURSOR_BOUNDS.maxX);
+        const z = clamp(item.z, CURSOR_BOUNDS.minZ, CURSOR_BOUNDS.maxZ);
+        const rotation = Number.isFinite(item.rotation) ? item.rotation : 0;
+        const record = makeRecord({
+          kind: item.kind, pieceMode: 'free', index: history.length,
+          x, z, groundY: world.heightAt(x, z) + 0.02, lift, rotation,
+        });
+        registerRecord(record);
+      }
+    }
+    if (mode === 'free' && Number.isFinite(saved.previewRotation)) {
+      previewRotationTarget = wrapAngle(saved.previewRotation);
+      previewRotation = previewRotationTarget;
+    }
+  };
+
+  restoreLayout();
   refreshGhost();
   emitChange();
 
   return {
     getState,
     select,
+    selectFreeform,
     place,
     undo,
+    removeSelected,
+    clearSelection,
+    rotate,
+    lift,
     reset,
     pickAt,
+    selectAt,
+    moveCursorToPoint,
+    moveCursorToNdc,
     setLanternsLit,
     update,
     refreshGhost,

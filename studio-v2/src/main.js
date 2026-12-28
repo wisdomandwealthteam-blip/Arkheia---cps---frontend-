@@ -3,7 +3,8 @@ import dialogueData from './dialogue.json';
 import { SensoryController, MOODS } from './sensory.js';
 import { createRidgeScene } from './scene.js';
 import { createCast } from './characters.js';
-import { createBuilder, BLUEPRINT_ORDER } from './builder.js';
+import { createBuilder } from './builder.js';
+import { createHudActions } from './hud-actions.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -13,8 +14,6 @@ const dom = {
   canvas: $('ridge-canvas'),
   webglFallback: $('webgl-fallback'),
   loadingVeil: $('loading-veil'),
-  lightsToggle: $('lights-toggle'),
-  lightsState: $('lights-state'),
   calmToggle: $('calm-toggle'),
   calmState: $('calm-state'),
   controlsToggle: $('controls-toggle'),
@@ -30,14 +29,7 @@ const dom = {
   moodButtons: Array.from(document.querySelectorAll('.mood-button')),
   moodHint: $('mood-hint'),
   buildTotal: $('build-total'),
-  tabs: Array.from(document.querySelectorAll('.blueprint-tab')),
-  progress: Object.fromEntries(BLUEPRINT_ORDER.map((id) => [id, $(`bp-progress-${id}`)])),
-  dots: Object.fromEntries(BLUEPRINT_ORDER.map((id) => [id, $(`bp-dots-${id}`)])),
   buildHint: $('build-hint'),
-  placeButton: $('place-button'),
-  placeLabel: $('place-label'),
-  undoButton: $('undo-button'),
-  resetButton: $('reset-button'),
   speakerBadge: $('speaker-badge'),
   speakerName: $('dialogue-speaker'),
   speakerRole: $('dialogue-role'),
@@ -56,6 +48,7 @@ let world = null;
 let cast = null;
 let builder = null;
 let sensory = null;
+let hudActions = null;
 let readyMarked = false;
 
 let lightsOn = (() => {
@@ -136,45 +129,8 @@ dom.dialogueLine.setAttribute('aria-live', 'polite');
 /* Builder events + UI sync                                            */
 /* ------------------------------------------------------------------ */
 
-function renderDots(id, placed, total) {
-  const container = dom.dots[id];
-  if (!container) return;
-  container.replaceChildren();
-  for (let i = 0; i < total; i += 1) {
-    const dot = document.createElement('span');
-    dot.className = 'bp-dot';
-    if (i < placed) dot.classList.add('is-filled');
-    else if (i === placed) dot.classList.add('is-next');
-    container.append(dot);
-  }
-}
-
 function handleBuilderChange(state) {
-  let placedTotal = 0;
-  let totalAll = 0;
-  for (const id of BLUEPRINT_ORDER) {
-    const total = state.totals[id];
-    const placed = state.placed[id];
-    placedTotal += placed;
-    totalAll += total;
-    if (dom.progress[id]) dom.progress[id].textContent = `${placed} / ${total}`;
-    renderDots(id, placed, total);
-    const tab = dom.tabs.find((item) => item.dataset.blueprint === id);
-    if (tab) {
-      const selected = state.active === id;
-      tab.setAttribute('aria-selected', String(selected));
-      tab.classList.toggle('is-complete', state.complete[id]);
-      tab.setAttribute('aria-label', `${tab.querySelector('.bp-name')?.textContent || id}, ${placed} of ${total} placed${state.complete[id] ? ', complete' : ''}`);
-      if (selected) tab.setAttribute('tabindex', '0');
-      else tab.setAttribute('tabindex', '-1');
-    }
-  }
-  dom.buildTotal.textContent = `${placedTotal} / ${totalAll} placed`;
-  dom.buildHint.textContent = state.hint;
-  dom.placeLabel.textContent = state.addLabel;
-  dom.placeButton.disabled = state.activeComplete;
-  dom.undoButton.disabled = !state.canUndo;
-  dom.resetButton.disabled = !state.canReset;
+  hudActions?.sync(state, lightsOn);
 }
 
 function handleBuilderEvent(event) {
@@ -190,6 +146,8 @@ function handleBuilderEvent(event) {
       break;
     }
     case 'place': {
+      // Gentle wood/stone snap on every placement.
+      sensory?.snap(event.sound);
       if (event.allComplete) {
         cast?.reactAll('celebrate');
         showSequence('all_complete');
@@ -197,19 +155,20 @@ function handleBuilderEvent(event) {
       } else if (event.justCompleted) {
         showSequence(`${event.blueprint}_done`);
         sensory?.chime('complete');
-      } else if (event.remaining === 1) {
+      } else if (event.mode === 'guided' && event.remaining === 1) {
         showSequence(`${event.blueprint}_almost`);
-        sensory?.chime('snap');
       } else if (!seenFirstBuild) {
         seenFirstBuild = true;
         showSequence('first_build');
-        sensory?.chime('snap');
-      } else {
-        sensory?.chime('snap');
       }
+      // Live companion reaction: every Place (guided or freeform) sends Forever
+      // dashing toward the new piece with a short bubble line.
+      cast?.reactToPlace({ point: { x: event.x, y: event.y, z: event.z }, kind: event.kind });
+      hudActions?.reactForeverPlace();
       break;
     }
-    case 'undo': {
+    case 'undo':
+    case 'remove': {
       showSequence('undo');
       sensory?.chime('undo');
       break;
@@ -217,27 +176,13 @@ function handleBuilderEvent(event) {
     case 'reset': {
       showSequence('reset');
       sensory?.chime('reset');
+      hudActions?.hideBubble();
       break;
     }
     default:
       break;
   }
 }
-
-for (const tab of dom.tabs) {
-  tab.addEventListener('click', () => {
-    if (!builder) return;
-    const kind = tab.dataset.blueprint;
-    const changed = builder.select(kind);
-    if (!changed && builder.getState().active === kind) {
-      // Re-selecting the active blueprint is a calm no-op.
-    }
-  });
-}
-
-dom.placeButton.addEventListener('click', () => builder?.place());
-dom.undoButton.addEventListener('click', () => builder?.undo());
-dom.resetButton.addEventListener('click', () => builder?.reset());
 
 /* ------------------------------------------------------------------ */
 /* Lights, sensory controls, and calm panel                            */
@@ -252,9 +197,14 @@ function saveLights() {
 }
 
 function syncLightsUI() {
-  dom.lightsState.textContent = lightsOn ? 'On' : 'Off';
-  dom.lightsToggle.setAttribute('aria-pressed', String(lightsOn));
-  dom.lightsToggle.setAttribute('aria-label', `Cabin and lantern lights ${lightsOn ? 'on' : 'off'}. Toggle lights`);
+  hudActions?.sync(builder?.getState() ?? null, lightsOn);
+}
+
+function toggleLights() {
+  lightsOn = !lightsOn;
+  saveLights();
+  world?.setCabinLights(lightsOn);
+  syncLightsUI();
 }
 
 function syncSensoryUI(snapshot) {
@@ -294,13 +244,6 @@ function setCalmPanelOpen(open, restoreFocus = false) {
   if (open) dom.controlsClose.focus({ preventScroll: true });
   else if (restoreFocus) dom.controlsToggle.focus({ preventScroll: true });
 }
-
-dom.lightsToggle.addEventListener('click', () => {
-  lightsOn = !lightsOn;
-  saveLights();
-  syncLightsUI();
-  world?.setCabinLights(lightsOn);
-});
 
 dom.calmToggle.addEventListener('click', () => {
   if (!sensory) return;
@@ -348,6 +291,16 @@ sensory = new SensoryController({
     world?.applyMood(mood);
   },
 });
+
+hudActions = createHudActions({
+  getWorld: () => world,
+  getCast: () => cast,
+  getBuilder: () => builder,
+  dialogueData,
+  getLightsOn: () => lightsOn,
+  onLightsToggle: toggleLights,
+});
+
 syncSensoryUI(sensory.snapshot());
 syncLightsUI();
 
@@ -357,11 +310,61 @@ syncLightsUI();
 
 let pointerStart = null;
 
-function isGhostHit(event) {
+function pickPlacedAt(ndc) {
   if (!world || !builder) return false;
-  const ghost = builder.getPreviewObject();
-  if (!ghost) return false;
-  return world.pick(world.ndcFromEvent(event), [ghost]).length > 0;
+  return world.pick(ndc, [builder.getPlacedGroup()]).length > 0;
+}
+
+function handleCanvasTap(event) {
+  if (!world || !builder) return;
+  const ndc = world.ndcFromEvent(event);
+  const state = builder.getState();
+
+  // Cat and Owl are gentle clue friends: tapping them always wins.
+  const clueSpeaker = cast?.pickAt(ndc);
+  if (clueSpeaker) {
+    hudActions?.tapClue(clueSpeaker);
+    return;
+  }
+
+  // Guided mode: tapping the golden preview drops the piece into place.
+  if (state.mode === 'guided' && builder.pickAt(ndc)) return;
+
+  // Tapping a placed piece selects it for rotate / lift / remove.
+  if (builder.selectAt(ndc)) return;
+
+  // Freeform mode: tapping open ground moves the golden glow there.
+  if (state.mode === 'free') {
+    builder.moveCursorToNdc(ndc);
+    return;
+  }
+
+  builder.clearSelection();
+}
+
+function updateHoverCursor(event) {
+  if (!world || !builder) return;
+  const ndc = world.ndcFromEvent(event);
+  const state = builder.getState();
+  if (state.mode === 'free') {
+    builder.moveCursorToNdc(ndc, { silent: true, persist: false });
+  }
+  if (cast?.pickAt(ndc)) {
+    dom.canvas.style.cursor = 'pointer';
+    return;
+  }
+  if (state.mode === 'guided') {
+    const ghost = builder.getPreviewObject();
+    if (ghost && world.pick(ndc, [ghost]).length) {
+      dom.canvas.style.cursor = 'pointer';
+      return;
+    }
+  }
+  if (pickPlacedAt(ndc)) {
+    dom.canvas.style.cursor = 'pointer';
+    return;
+  }
+  dom.canvas.style.cursor = state.mode === 'free' ? 'crosshair' : 'grab';
 }
 
 function setupCanvasInput() {
@@ -373,7 +376,7 @@ function setupCanvasInput() {
     if (!pointerStart || pointerStart.id !== event.pointerId) return;
     const distance = Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y);
     pointerStart = null;
-    if (distance < 8 && builder) builder.pickAt(world.ndcFromEvent(event));
+    if (distance < 8) handleCanvasTap(event);
     dom.canvas.style.cursor = 'grab';
   });
   dom.canvas.addEventListener('pointercancel', () => {
@@ -382,7 +385,7 @@ function setupCanvasInput() {
   });
   dom.canvas.addEventListener('pointermove', (event) => {
     if (event.pointerType !== 'mouse' || event.buttons !== 0) return;
-    dom.canvas.style.cursor = isGhostHit(event) ? 'pointer' : 'grab';
+    updateHoverCursor(event);
   });
   dom.canvas.addEventListener('pointerleave', () => {
     if (!pointerStart) dom.canvas.style.cursor = 'grab';
@@ -406,10 +409,7 @@ function initFallback(reason) {
   dom.webglFallback.hidden = false;
   dom.loadingVeil.style.display = 'none';
   dom.app.dataset.ready = 'true';
-  for (const tab of dom.tabs) tab.disabled = true;
-  dom.placeButton.disabled = true;
-  dom.undoButton.disabled = true;
-  dom.resetButton.disabled = true;
+  hudActions?.setFallback();
   dom.buildHint.textContent = 'The 3D valley could not start in this browser. Calm controls and dialogue still work.';
   dom.buildTotal.textContent = '3D view unavailable';
   startDialogue([...sequences.welcome, ...sequences.steps_intro], 'welcome');
@@ -426,6 +426,7 @@ function frame(now) {
     world.update(dt, time);
     cast?.update(dt, time);
     builder?.update(dt, time);
+    hudActions?.update(dt);
     world.render();
     markReady();
   }
@@ -462,6 +463,7 @@ function boot() {
     onEvent: handleBuilderEvent,
     onFocus: (kind, point) => cast.setFocus(kind, point),
   });
+  hudActions.sync(builder.getState(), lightsOn);
   builder.setLanternsLit(lightsOn);
   world.setCabinLights(lightsOn);
 

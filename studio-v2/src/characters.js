@@ -370,6 +370,17 @@ class CastMember {
     this.visual = new THREE.Group();
     this.root.add(this.visual);
 
+    // Generous invisible hit volumes for Cat and Owl clue taps.
+    if (id === 'cat' || id === 'owl') {
+      const hitMaterial = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
+      this.hitMesh = new THREE.Mesh(new THREE.SphereGeometry(id === 'owl' ? 0.72 : 0.64, 10, 8), hitMaterial);
+      this.hitMesh.position.y = id === 'owl' ? 0.48 : 0.42;
+      this.hitMesh.userData.castId = id;
+      this.root.add(this.hitMesh);
+    } else {
+      this.hitMesh = null;
+    }
+
     const built = this.spec.build();
     this.procedural = built.root;
     this.rig = built.rig;
@@ -390,6 +401,11 @@ class CastMember {
 
     this.target = home.clone();
     this.lookTarget = home.clone().add(new THREE.Vector3(0, 1, 0));
+    this.focusLook = this.lookTarget.clone();
+    this.lookOverride = new THREE.Vector3();
+    this.lookHold = 0;
+    this.forceBlink = 0;
+    this.dash = null;
     this.yaw = this.spec.homeYaw;
     this.headYaw = 0;
     this.headPitch = 0;
@@ -467,7 +483,34 @@ class CastMember {
     this.transition(next, STATE_DURATION[next]);
   }
 
+  tapReact(mode = 'clue') {
+    this.forceBlink = 0.62;
+    this.lookAt(this.world.camera.position, 1.8);
+    this.react(mode);
+  }
+
+  lookAt(position, hold = 1.8) {
+    this.lookOverride.copy(position);
+    this.lookHold = hold;
+    this.lookTarget.copy(position);
+  }
+
+  dashTo(target, { maxTravel = 1.6, speakFor = 1.7 } = {}) {
+    if (this.world.reducedMotion) {
+      this.lookAt(target.clone().add(new THREE.Vector3(0, 0.8, 0)), 1.8);
+      this.react('speak');
+      return;
+    }
+    this.dash = { elapsed: 0, maxTravel, speakFor, returnTarget: this.target.clone() };
+    this.target.copy(target);
+    if (this.state !== 'follow') this.transition('follow');
+  }
+
   setTarget(position) {
+    if (this.dash) {
+      this.dash.returnTarget.copy(position);
+      return;
+    }
     this.target.copy(position);
     const distance = Math.hypot(this.target.x - this.root.position.x, this.target.z - this.root.position.z);
     if (distance > 0.22 && ['idle', 'speak', 'celebrate'].includes(this.state)) {
@@ -478,7 +521,8 @@ class CastMember {
   }
 
   setLookTarget(position) {
-    this.lookTarget.copy(position);
+    this.focusLook.copy(position);
+    if (this.lookHold <= 0) this.lookTarget.copy(position);
   }
 
   update(rawDt, time) {
@@ -494,10 +538,21 @@ class CastMember {
       this.transition(distance > 0.16 ? 'follow' : 'idle');
     }
 
+    if (this.dash) {
+      this.dash.elapsed += dt;
+      const dashDistance = Math.hypot(this.target.x - position.x, this.target.z - position.z);
+      if (dashDistance < 0.34 || this.dash.elapsed >= this.dash.maxTravel) {
+        const { speakFor, returnTarget } = this.dash;
+        this.dash = null;
+        this.target.copy(returnTarget);
+        if (this.state === 'follow' || this.state === 'idle') this.transition('speak', speakFor);
+      }
+    }
+
     const canWalk = this.state === 'follow' || this.state === 'idle';
     if (canWalk && distance > 0.03) {
       if (this.state === 'idle') this.transition('follow');
-      const walkSpeed = this.spec.speed * (this.world.calm ? 0.55 : 1);
+      const walkSpeed = this.spec.speed * (this.world.calm ? 0.55 : 1) * (this.dash ? 1.65 : 1);
       const step = this.world.reducedMotion ? distance : Math.min(distance, walkSpeed * dt);
       position.x += (dx / distance) * step;
       position.z += (dz / distance) * step;
@@ -519,12 +574,22 @@ class CastMember {
     }
     this.root.rotation.y = this.yaw;
 
-    // Blink micro-state (natural, slow; independent of timers).
-    const blinkCycle = (time + this.seed * this.spec.blinkInterval * 2.3) % this.spec.blinkInterval;
-    this.blinkFlag = blinkCycle < 0.14;
+    // Blink micro-state (natural, slow; independent of timers). Tap reactions force one gentle blink.
+    if (this.forceBlink > 0) {
+      this.forceBlink = Math.max(0, this.forceBlink - dt);
+      this.blinkFlag = true;
+    } else {
+      const blinkCycle = (time + this.seed * this.spec.blinkInterval * 2.3) % this.spec.blinkInterval;
+      this.blinkFlag = blinkCycle < 0.14;
+    }
     this.blink = this.blinkFlag ? 0.12 : 1;
 
     // Head-turn micro-state: look toward the active piece without snapping.
+    if (this.lookHold > 0) {
+      this.lookHold = Math.max(0, this.lookHold - dt);
+      if (this.lookHold > 0) this.lookTarget.copy(this.lookOverride);
+      else this.lookTarget.copy(this.focusLook);
+    }
     const lookDx = this.lookTarget.x - position.x;
     const lookDz = this.lookTarget.z - position.z;
     const lookHorizontal = Math.max(0.01, Math.hypot(lookDx, lookDz));
@@ -723,6 +788,47 @@ export function createCast({ world, onAsset = () => {} }) {
 
     react(speakerId, mode = 'speak') {
       members[speakerId]?.react(mode);
+    },
+
+    tap(speakerId, mode = 'clue') {
+      members[speakerId]?.tapReact(mode);
+    },
+
+    pickAt(ndc) {
+      const pickables = Object.values(members).map((member) => member.hitMesh).filter(Boolean);
+      if (!pickables.length) return null;
+      const hits = world.pick(ndc, pickables);
+      if (!hits.length) return null;
+      return hits[0].object?.userData?.castId || null;
+    },
+
+    getBubbleAnchor(speakerId) {
+      const member = members[speakerId];
+      if (!member) return null;
+      return member.root.position.clone().add(new THREE.Vector3(0, member.spec.height + 0.42, 0));
+    },
+
+    reactToPlace({ point, kind = 'steps' } = {}) {
+      if (!point) return;
+      const forever = members.forever;
+      if (!forever) return;
+      const placePoint = point.isVector3
+        ? point.clone()
+        : new THREE.Vector3(point.x, point.y, point.z);
+      const lookPoint = placePoint.clone().add(new THREE.Vector3(0, 0.78, 0));
+      for (const id of ['wisdom', 'cat', 'owl']) {
+        members[id]?.lookAt(lookPoint, 2.2);
+      }
+      forever.lookAt(lookPoint, 2.2);
+      const dir = new THREE.Vector3().subVectors(forever.root.position, placePoint);
+      dir.y = 0;
+      if (dir.lengthSq() < 0.04) dir.set(-1, 0, 1);
+      dir.normalize();
+      const offset = kind === 'pine-tree' ? 2.0 : kind === 'timber-bridge' || kind === 'bridge' ? 1.7 : 1.45;
+      const tx = placePoint.x + dir.x * offset;
+      const tz = placePoint.z + dir.z * offset;
+      const target = new THREE.Vector3(tx, world.heightAt(tx, tz) + 0.02, tz);
+      forever.dashTo(target);
     },
 
     reactAll(mode = 'celebrate') {

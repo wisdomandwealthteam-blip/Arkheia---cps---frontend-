@@ -18,7 +18,7 @@
           id="ridge-canvas"
           class="ridge-canvas"
           tabindex="0"
-          aria-label="Interactive 3D Pacific Northwest valley: a waterfall and creek, a timber cabin with lights on, golden snap-preview steps, a bridge site, lantern posts, Wisdom, Forever, Cat, and Owl. Drag to look around; scroll or pinch to zoom; tap a golden preview to place a piece."
+          aria-label="Interactive 3D Pacific Northwest valley: a waterfall and creek, a timber cabin with lights on, golden snap-preview steps, a bridge site, lantern posts, Wisdom, Forever, Cat, and Owl. Drag to look around; scroll or pinch to zoom; tap a golden preview to place a piece, tap a placed piece to adjust it, or tap Cat or Owl for a clue."
         ></canvas>
         <div class="scene-vignette" aria-hidden="true"></div>
         <div id="webgl-fallback" class="webgl-fallback" hidden>
@@ -48,10 +48,6 @@
         </div>
 
         <div class="top-actions" role="group" aria-label="Scene controls">
-          <button id="lights-toggle" class="pill" type="button" aria-pressed="true" title="Toggle cabin and lantern lights">
-            <svg class="pill-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M9.5 20v-5h5v5"/></svg>
-            <span class="pill-text">Lights <strong id="lights-state">On</strong></span>
-          </button>
           <button id="calm-toggle" class="pill" type="button" aria-pressed="false" title="Soften motion, light, and sound">
             <svg class="pill-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9c2.5-2 5-2 7.5 0s5 2 7.5 0"/><path d="M3 14c2.5-2 5-2 7.5 0s5 2 7.5 0"/><path d="M3 19c2.5-2 5-2 7.5 0s5 2 7.5 0"/></svg>
             <span class="pill-text">Calm <strong id="calm-state">Off</strong></span>
@@ -77,7 +73,7 @@
         <div class="control-row">
           <div class="control-copy">
             <span class="control-label" id="sound-label">Sound</span>
-            <span class="control-help">Soft creek, breeze, and gentle snap chimes.</span>
+            <span class="control-help">Soft creek, breeze, and gentle snap sounds.</span>
           </div>
           <button id="sound-toggle" class="switch" type="button" aria-pressed="false" aria-labelledby="sound-label sound-state">
             <span id="sound-state">Off</span>
@@ -125,8 +121,56 @@
       </aside>
 
       <p class="look-hint" id="look-hint" aria-hidden="true">
-        <span>Drag to look</span><span>Scroll or pinch to zoom</span><span>Tap the gold glow to snap a piece</span>
+        <span>Drag to look</span><span>Scroll or pinch to zoom</span><span>Tap the glow or press Place</span>
       </p>
+
+      <div id="reaction-bubble" class="reaction-bubble" role="status" aria-live="polite" hidden>
+        <span id="reaction-avatar" class="reaction-avatar" aria-hidden="true">F</span>
+        <span class="reaction-copy">
+          <span id="reaction-speaker" class="reaction-speaker">Forever</span>
+          <span id="reaction-text" class="reaction-text"></span>
+        </span>
+      </div>
+
+      <aside id="palette-drawer" class="palette-drawer" aria-labelledby="palette-title" hidden>
+        <div class="palette-head">
+          <div>
+            <p class="panel-eyebrow">Free build</p>
+            <h2 id="palette-title">Choose a piece</h2>
+          </div>
+          <button id="palette-close" class="icon-button" type="button" aria-label="Close free build palette">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <p class="palette-copy">Pick a piece, tap the ridge to set the golden glow, then press Place.</p>
+        <div class="palette-grid" role="group" aria-label="Freeform pieces">
+          <button class="palette-item" type="button" data-freeform="stone-steps" aria-pressed="false">
+            <svg class="palette-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 25h8v-6h6v-6h6V7h5"/><path d="M4 29h24"/></svg>
+            <span class="palette-name">Stone Steps</span>
+          </button>
+          <button class="palette-item" type="button" data-freeform="timber-bridge" aria-pressed="false">
+            <svg class="palette-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 24h26"/><path d="M5 24c1-10 6-15 11-15s10 5 11 15"/><path d="M10 24v-7M16 24V9M22 24v-7"/></svg>
+            <span class="palette-name">Timber Bridge</span>
+          </button>
+          <button class="palette-item" type="button" data-freeform="pine-tree" aria-pressed="false">
+            <svg class="palette-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4 7 15h5l-3 6h6l-3 5h8l-3-5h6l-3-6h5z"/><path d="M16 26v3"/></svg>
+            <span class="palette-name">Pine Tree</span>
+          </button>
+          <button class="palette-item" type="button" data-freeform="wildflowers" aria-pressed="false">
+            <svg class="palette-icon" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="12" r="3"/><path d="M16 4v5M16 15v4M9 8l4 3M19 13l4 3M9 20l4-3M19 17l4-3"/><path d="M16 22v7"/></svg>
+            <span class="palette-name">Wildflowers</span>
+          </button>
+          <button class="palette-item" type="button" data-freeform="moss-boulder" aria-pressed="false">
+            <svg class="palette-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 25c0-8 5-13 11-13s11 5 11 13z"/><path d="M10 18c2-2 5-3 8-2"/><path d="M4 28h24"/></svg>
+            <span class="palette-name">Moss Boulder</span>
+          </button>
+          <button class="palette-item" type="button" data-freeform="garden-lantern" aria-pressed="false">
+            <svg class="palette-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4v3"/><path d="M11 9h10l2 4H9z"/><path d="M11 13h10v9H11z"/><path d="M13 22h6v4h-6z"/><path d="M9 29h14"/><path d="M16 16v3"/></svg>
+            <span class="palette-name">Garden Lantern</span>
+          </button>
+        </div>
+        <p class="palette-tip">Your layout saves automatically on this device.</p>
+      </aside>
 
       <div class="hud-bottom">
         <section id="build-dock" class="panel build-dock" aria-labelledby="build-title">
@@ -135,41 +179,62 @@
               <p class="panel-eyebrow">Build together</p>
               <h2 id="build-title">Choose a piece</h2>
             </div>
-            <span id="build-total" class="progress-chip">0 / 13 placed</span>
+            <div class="heading-actions">
+              <span id="build-total" class="progress-chip">0 / 13 guided</span>
+              <button id="reset-button" class="btn btn-quiet reset-button" type="button" disabled aria-label="Reset layout" title="Reset layout">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 5v5h5"/></svg>
+                <span class="reset-label">Reset</span>
+              </button>
+            </div>
           </div>
 
           <div class="blueprint-tabs" role="tablist" aria-label="Build blueprints">
             <button class="blueprint-tab" type="button" role="tab" id="tab-steps" data-blueprint="steps" aria-selected="true" aria-controls="build-hint">
               <svg class="bp-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 25h8v-6h6v-6h6V7h5"/><path d="M4 29h24"/></svg>
               <span class="bp-text"><span class="bp-name">Steps</span><span class="bp-progress" id="bp-progress-steps">0 / 5</span></span>
-              <span class="bp-dots" id="bp-dots-steps" aria-hidden="true"></span>
             </button>
             <button class="blueprint-tab" type="button" role="tab" id="tab-bridge" data-blueprint="bridge" aria-selected="false" aria-controls="build-hint">
               <svg class="bp-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 24h26"/><path d="M5 24c1-10 6-15 11-15s10 5 11 15"/><path d="M10 24v-7M16 24V9M22 24v-7"/></svg>
               <span class="bp-text"><span class="bp-name">Bridge</span><span class="bp-progress" id="bp-progress-bridge">0 / 4</span></span>
-              <span class="bp-dots" id="bp-dots-bridge" aria-hidden="true"></span>
             </button>
             <button class="blueprint-tab" type="button" role="tab" id="tab-lanterns" data-blueprint="lanterns" aria-selected="false" aria-controls="build-hint">
               <svg class="bp-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v4"/><path d="M11 10h10l2 4H9z"/><path d="M11 14h10v9H11z"/><path d="M13 23h6v4h-6z"/><path d="M10 29h12"/><path d="M16 17v3"/></svg>
               <span class="bp-text"><span class="bp-name">Lanterns</span><span class="bp-progress" id="bp-progress-lanterns">0 / 4</span></span>
-              <span class="bp-dots" id="bp-dots-lanterns" aria-hidden="true"></span>
+            </button>
+            <button class="blueprint-tab" type="button" role="tab" id="tab-free" data-blueprint="free" aria-selected="false" aria-expanded="false" aria-controls="palette-drawer">
+              <svg class="bp-icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><rect x="18" y="5" width="9" height="9" rx="2"/><rect x="5" y="18" width="9" height="9" rx="2"/><path d="M22.5 18v9M18 22.5h9"/></svg>
+              <span class="bp-text"><span class="bp-name">Free</span><span class="bp-progress" id="bp-progress-free">6 pieces</span></span>
             </button>
           </div>
 
           <p class="build-hint" id="build-hint">Five warm stone landings climb to the cabin porch.</p>
+        </section>
 
-          <div class="build-actions">
-            <button id="place-button" class="btn btn-primary" type="button">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-              <span id="place-label">Add step</span>
+        <section id="action-bar" class="panel action-bar" aria-label="Build actions">
+          <div class="action-bar-grid" role="group" aria-label="Tactile build actions">
+            <button id="place-button" class="action-btn action-place" type="button" title="Place the glowing preview piece">
+              <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 19h14"/></svg>
+              <span class="action-label" id="place-label">Place</span>
             </button>
-            <button id="undo-button" class="btn btn-quiet" type="button" disabled>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5"/><path d="M5 12h9a5 5 0 0 1 0 10h-1"/></svg>
-              <span>Undo</span>
+            <button id="rotate-button" class="action-btn" type="button" title="Rotate 45 degrees">
+              <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
+              <span class="action-label">Rotate</span>
             </button>
-            <button id="reset-button" class="btn btn-quiet" type="button" disabled>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 5v5h5"/></svg>
-              <span>Reset</span>
+            <button id="lift-button" class="action-btn" type="button" title="Lift gently">
+              <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6"/><path d="m6 12 6-6 6 6"/><path d="M5 21h14"/></svg>
+              <span class="action-label">Lift</span>
+            </button>
+            <button id="lower-button" class="action-btn" type="button" title="Lower gently">
+              <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13"/><path d="m6 12 6 6 6-6"/><path d="M5 3h14"/></svg>
+              <span class="action-label">Lower</span>
+            </button>
+            <button id="undo-button" class="action-btn" type="button" disabled title="Undo last placement or remove selected piece">
+              <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5"/><path d="M5 12h9a5 5 0 0 1 0 10h-1"/></svg>
+              <span class="action-label" id="undo-label">Undo</span>
+            </button>
+            <button id="lights-toggle" class="action-btn action-lights" type="button" aria-pressed="true" title="Toggle cabin and lantern lights">
+              <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.45 1.1 1.2 1.1 2.2h5c0-1 .5-1.75 1.1-2.2A6 6 0 0 0 12 3Z"/></svg>
+              <span class="action-label" id="lights-label">Lights On</span>
             </button>
           </div>
         </section>
@@ -188,7 +253,7 @@
           <p class="dialogue-caption" id="dialogue-caption">Forever waves you toward the sunlit ridge.</p>
 
           <div class="dialogue-footer">
-            <div class="cast-chips" aria-label="Friends on the ridge">
+            <div class="cast-chips" aria-label="Friends on the ridge. Tap Cat or Owl in the scene for a clue.">
               <span class="cast-chip" data-speaker="wisdom"><span class="chip-dot" style="--dot:#d9794f">W</span><span class="chip-label">Wisdom</span></span>
               <span class="cast-chip" data-speaker="forever"><span class="chip-dot" style="--dot:#e6b52f">F</span><span class="chip-label">Forever</span></span>
               <span class="cast-chip" data-speaker="cat"><span class="chip-dot" style="--dot:#df965d">C</span><span class="chip-label">Cat</span></span>
