@@ -5963,10 +5963,11 @@ function hexToRgb(hex) {
    }
    calmPathIndex = next;
    syncCalmPlayUI();
-   if (typeof hero3D !== "undefined" && hero3D) {
-     try { syncHouseExtras(hero3D); } catch (err) {}
-     try { if (getCalmPathMode() !== "off") startCatWalk(hero3D, 0.25); } catch (err) {}
-   }
+  if (typeof hero3D !== "undefined" && hero3D) {
+    try { syncHouseExtras(hero3D); } catch (err) {}
+    try { if (hero3D.houseExtras) hero3D.houseExtras.pathPulse = { t: 0, dur: 0.7 }; } catch (err) {}
+    try { if (getCalmPathMode() !== "off") startCatWalk(hero3D, 0.25); } catch (err) {}
+  }
    refreshTutorBridge();
    return getCalmPathMode();
  }
@@ -8529,7 +8530,7 @@ function createSculptedOrganicGroup(THREE, type, primaryMatId) {
     const furTex = makeTex("fur", baseColor, darkColor);
     const lightTex = makeTex("fur", lightColor, baseColor);
     const darkTex = makeTex("fur", darkColor, baseColor);
-    const furMat = coatMat(furTex, { roughness: 0.92, sheenColor: mixHex(baseColor, "#FFFFFF", 0.6), bumpScale: 0.022 });
+    const furMat = coatMat(furTex, { roughness: 0.92, sheenColor: mixHex(baseColor, "#FFFFFF", 0.6), bumpScale: 0.03 });
     const lightMat = coatMat(lightTex, { roughness: 0.94, sheenColor: "#FFF8EE", bumpScale: 0.018 });
     const darkMat = coatMat(darkTex, { roughness: 0.9, sheenColor: mixHex(baseColor, "#FFFFFF", 0.35), bumpScale: 0.02 });
     const pinkMat = solidMat(mixHex("#C88279", baseColor, 0.2), { roughness: 0.62, sheen: 0.35, sheenColor: "#FFE4DE" });
@@ -8537,7 +8538,9 @@ function createSculptedOrganicGroup(THREE, type, primaryMatId) {
     const irisMat = solidMat("#B7C24C", { roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.015, emissive: "#3A420C", emissiveIntensity: 0.15 });
     const pupilMat = solidMat("#0B0C0B", { roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.01 });
     const glintMat = solidMat("#FFFFFF", { roughness: 0.05, emissive: "#FFFFFF", emissiveIntensity: 0.7 });
-    const whiskerMat = solidMat("#F4EEE2", { roughness: 0.7 });
+    /* Rim-lit whiskers: faint warm emissive so they read against dark fur at golden hour. */
+    const whiskerMat = solidMat("#F4EEE2", { roughness: 0.7, emissive: "#FFE9CC", emissiveIntensity: 0.22 });
+    whiskerMat.envMapIntensity = 1.4;
     whiskerMat.transparent = true;
     whiskerMat.opacity = 0.86;
     whiskerMat.userData.baseOpacity = 0.86;
@@ -8547,7 +8550,28 @@ function createSculptedOrganicGroup(THREE, type, primaryMatId) {
       [0.03, 0.0], [0.44, 0.0], [0.62, 0.18], [0.78, 0.52], [0.82, 0.9],
       [0.74, 1.23], [0.58, 1.5], [0.43, 1.74], [0.34, 1.92], [0.03, 1.98]
     ].map(function (p) { return new THREE.Vector2(p[0], p[1]); });
-    add(new THREE.LatheGeometry(bodyProfile, 40), furMat, [0, 0.05, 0], null, [0.92, 1, 1.04]);
+    const torsoGeo = new THREE.LatheGeometry(bodyProfile, 40);
+    add(torsoGeo, furMat, [0, 0.05, 0], null, [0.92, 1, 1.04]);
+    /* Lightweight shell fur: two alpha-mapped shells around the torso catch rim light like soft down. */
+    const shellAlpha = createFurShellAlphaTexture(THREE);
+    textures.push(shellAlpha);
+    for (let sf = 0; sf < 2; sf++) {
+      /* Standard (not physical) material keeps the two extra shells cheap on iPad GPUs. */
+      const shellMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(lightColor), alphaMap: shellAlpha, transparent: true, opacity: sf === 0 ? 0.42 : 0.26,
+        depthWrite: false, side: THREE.DoubleSide, roughness: 0.95, metalness: 0
+      });
+      shellMat.userData.baseOpacity = shellMat.opacity;
+      mats.push(shellMat);
+      const shellK = sf === 0 ? 1.04 : 1.075;
+      const shell = new THREE.Mesh(torsoGeo, shellMat);
+      shell.position.set(0, 0.05, 0);
+      shell.scale.set(0.92 * shellK, shellK, 1.04 * shellK);
+      shell.castShadow = false;
+      shell.receiveShadow = false;
+      shell.renderOrder = 3;
+      group.add(shell);
+    }
     // Chest ruff.
     add(sphere(0.5, 28, 20), lightMat, [0, 1.45, 0.5], null, [0.88, 1.12, 0.42]);
     // Haunches and hind paws.
@@ -8581,7 +8605,13 @@ function createSculptedOrganicGroup(THREE, type, primaryMatId) {
       add(new THREE.ConeGeometry(0.16, 0.42, 20), pinkMat, [side * 0.38, 0.55, 0.12], [-0.08, 0, side * -0.16], [1, 1, 0.38], head);
       add(new THREE.ConeGeometry(0.1, 0.24, 16), darkMat, [side * 0.405, 0.8, -0.01], [-0.08, 0, side * -0.16], [1, 1, 0.48], head);
     });
-    // Glossy eyes with vertical feline pupils and highlights.
+    // Glossy eyes with vertical feline pupils, highlights and a clearcoat cornea dome reflecting the live PMREM sky.
+    const catCorneaMat = solidMat("#FFFFFF", { roughness: 0.02, clearcoat: 1, clearcoatRoughness: 0.01 });
+    catCorneaMat.transparent = true;
+    catCorneaMat.opacity = 0.22;
+    catCorneaMat.userData.baseOpacity = 0.22;
+    catCorneaMat.depthWrite = false;
+    catCorneaMat.envMapIntensity = 2.4;
     [-1, 1].forEach(function (side) {
       const ex = side * 0.27;
       const ey = 0.06;
@@ -8591,8 +8621,10 @@ function createSculptedOrganicGroup(THREE, type, primaryMatId) {
       add(sphere(0.026, 12, 10), glintMat, [ex - 0.03, ey + 0.04, 0.705], null, [1, 1, 0.5], head);
       const rim = new THREE.TorusGeometry(0.148, 0.024, 8, 28);
       add(rim, darkMat, [ex, ey, 0.535], null, [1, 1, 0.7], head);
+      add(sphere(0.158, 24, 18), catCorneaMat, [ex, ey, 0.535], null, [1, 1, 0.86], head).renderOrder = 4;
     });
     // Whiskers, three per side.
+    const whiskers = [];
     [-1, 1].forEach(function (side) {
       const specs = [
         [[0.18, -0.18, 0.62], [0.55, -0.14, 0.78], [0.95, -0.1, 0.8]],
@@ -8601,7 +8633,8 @@ function createSculptedOrganicGroup(THREE, type, primaryMatId) {
       ];
       for (let w = 0; w < specs.length; w++) {
         const pts = specs[w].map(function (p) { return [side * p[0], p[1], p[2]]; });
-        add(tapered(pts, 0.009, 0.003, 16, 5), whiskerMat, null, null, null, head);
+        const wm = add(tapered(pts, 0.009, 0.003, 16, 5), whiskerMat, null, null, null, head);
+        whiskers.push({ mesh: wm, side: side, phase: w * 1.1 + (side > 0 ? 0.6 : 0) });
       }
     });
     // Curving tapered tail.
@@ -8610,7 +8643,7 @@ function createSculptedOrganicGroup(THREE, type, primaryMatId) {
     group.add(tail);
     add(tapered([[0, 0, 0], [0.55, -0.04, 0.02], [0.88, 0.16, 0.34], [0.86, 0.6, 0.58], [0.78, 1.04, 0.68], [0.94, 1.35, 0.72]], 0.155, 0.065, 46, 12), furMat, null, null, null, tail);
     add(sphere(0.095, 18, 14), darkMat, [0.94, 1.35, 0.72], null, [1, 0.85, 1], tail);
-    group.userData.anim = { type: "cat", tail: tail, tailBaseY: 0 };
+    group.userData.anim = { type: "cat", tail: tail, tailBaseY: 0, whiskers: whiskers };
     group.userData.materials = mats;
     group.userData.textures = textures;
     return group;
@@ -8785,6 +8818,12 @@ function createSculptedOrganicGroup(THREE, type, primaryMatId) {
     head.position.set(0, 2.92, 0.12);
     owl.add(head);
     add(sphere(0.74, 34, 26), featherMat, [0, 0, 0], null, [1.05, 0.98, 0.9], head);
+    const owlCorneaMat = solidMat("#FFFFFF", { roughness: 0.02, clearcoat: 1, clearcoatRoughness: 0.01 });
+    owlCorneaMat.transparent = true;
+    owlCorneaMat.opacity = 0.2;
+    owlCorneaMat.userData.baseOpacity = 0.2;
+    owlCorneaMat.depthWrite = false;
+    owlCorneaMat.envMapIntensity = 2.4;
     const eyeMeshes = [];
     [-1, 1].forEach(function (side) {
       add(sphere(0.5, 26, 18), darkMat, [side * 0.31, 0.0, 0.55], null, [1.02, 1.12, 0.24], head);
@@ -8798,6 +8837,7 @@ function createSculptedOrganicGroup(THREE, type, primaryMatId) {
       const rim = new THREE.TorusGeometry(0.21, 0.035, 8, 30);
       const rimEye = add(rim, darkMat, [ex, ey, 0.86], null, [1, 1, 0.72], head);
       eyeMeshes.push({ mesh: amberEye, baseY: 1 }, { mesh: pupilEye, baseY: 1 }, { mesh: glintEye, baseY: 1 }, { mesh: rimEye, baseY: 1 });
+      add(sphere(0.222, 26, 18), owlCorneaMat, [ex, ey, 0.86], null, [1, 1, 0.64], head).renderOrder = 4;
       // Feathery brow.
       add(tapered([[side * 0.06, 0.32, 0.7], [side * 0.28, 0.36, 0.74], [side * 0.48, 0.3, 0.64]], 0.085, 0.025, 18, 8), darkMat, null, null, null, head);
       // Great horned ear tufts, two overlapping feathers per side.
@@ -8815,7 +8855,43 @@ function createSculptedOrganicGroup(THREE, type, primaryMatId) {
         add(new THREE.ConeGeometry(0.045, 0.16, 12), beakMat, [side * 0.31 + t * 0.08, -0.28, 0.42], [1.2, 0, 0], null, owl);
       }
     });
-    group.userData.anim = { type: "owl", head: head, baseY: head.rotation.y, owl: owl, baseScale: 0.92, eyes: eyeMeshes };
+    /* Alpha-mapped feather cards: layered vane silhouettes along wings, tail and chest that sway in the shared wind. */
+    const featherCards = [];
+    const cardTexA = createFeatherCardTexture(THREE, baseColor, darkColor);
+    const cardTexB = createFeatherCardTexture(THREE, lightColor, baseColor);
+    textures.push(cardTexA, cardTexB);
+    const cardGeo = new THREE.PlaneGeometry(0.36, 0.66);
+    cardGeo.translate(0, -0.33, 0);
+    const mkCardMat = function (tex) {
+      const m = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.32, side: THREE.DoubleSide, roughness: 0.9, metalness: 0 });
+      return finishMat(m);
+    };
+    const cardMatA = mkCardMat(cardTexA);
+    const cardMatB = mkCardMat(cardTexB);
+    const cardSpecs = [
+      { x: 0, y: 0.56, z: -0.72, rx: 0.5, ry: 0, rz: 0, s: 1.25, phase: 0.3, amp: 0.05, mat: 0 },
+      { x: -0.2, y: 0.58, z: -0.68, rx: 0.46, ry: 0.18, rz: -0.2, s: 1.1, phase: 1.2, amp: 0.06, mat: 0 },
+      { x: 0.2, y: 0.58, z: -0.68, rx: 0.46, ry: -0.18, rz: 0.2, s: 1.1, phase: 2.1, amp: 0.06, mat: 0 },
+      { x: -0.84, y: 1.38, z: 0.02, rx: 0.06, ry: -0.5, rz: -0.3, s: 1.2, phase: 0.8, amp: 0.08, mat: 0 },
+      { x: -0.9, y: 0.92, z: 0.06, rx: 0.06, ry: -0.5, rz: -0.42, s: 1.15, phase: 2.6, amp: 0.09, mat: 0 },
+      { x: 0.84, y: 1.38, z: 0.02, rx: 0.06, ry: 0.5, rz: 0.3, s: 1.2, phase: 1.9, amp: 0.08, mat: 0 },
+      { x: 0.9, y: 0.92, z: 0.06, rx: 0.06, ry: 0.5, rz: 0.42, s: 1.15, phase: 3.3, amp: 0.09, mat: 0 },
+      { x: -0.17, y: 1.88, z: 0.72, rx: -0.08, ry: -0.14, rz: -0.08, s: 0.95, phase: 4.0, amp: 0.03, mat: 1 },
+      { x: 0.17, y: 1.88, z: 0.72, rx: -0.08, ry: 0.14, rz: 0.08, s: 0.95, phase: 4.9, amp: 0.03, mat: 1 }
+    ];
+    for (let c = 0; c < cardSpecs.length; c++) {
+      const cs = cardSpecs[c];
+      const card = new THREE.Mesh(cardGeo, cs.mat ? cardMatB : cardMatA);
+      card.position.set(cs.x, cs.y, cs.z);
+      card.rotation.set(cs.rx, cs.ry || 0, cs.rz);
+      card.scale.setScalar(cs.s);
+      card.castShadow = false;
+      card.receiveShadow = false;
+      card.renderOrder = 2;
+      owl.add(card);
+      featherCards.push({ mesh: card, baseRx: cs.rx, baseRz: cs.rz, phase: cs.phase, amp: cs.amp });
+    }
+    group.userData.anim = { type: "owl", head: head, baseY: head.rotation.y, owl: owl, baseScale: 0.92, eyes: eyeMeshes, featherCards: featherCards };
     group.userData.materials = mats;
     group.userData.textures = textures;
     return group;
@@ -9025,6 +9101,32 @@ function createArchCanvasTexture(THREE, kind) {
       ctx.fillStyle = "rgba(255,230,194,0.16)";
       ctx.fillRect(x0 + 2, 0, 1, H);
     }
+  } else if (kind === "shingle") {
+    /* Wet cedar shakes: staggered tabs with dark shadow lines so the roof reads as real shingles. */
+    ctx.fillStyle = "#5E5148";
+    ctx.fillRect(0, 0, W, H);
+    const rows = 8;
+    const rh = H / rows;
+    for (let r = 0; r < rows; r++) {
+      const y0 = r * rh;
+      const off = (r % 2) * 0.5;
+      for (let c = -1; c < 6; c++) {
+        const x0 = (c + off) * (W / 5);
+        const tone = rnd();
+        ctx.fillStyle = tone > 0.62 ? "#6E6054" : tone > 0.3 ? "#5A4D43" : "#4C4139";
+        ctx.fillRect(x0 + 1, y0 + 1, W / 5 - 2, rh - 2);
+        ctx.fillStyle = "rgba(255,236,210,0.08)";
+        ctx.fillRect(x0 + 2, y0 + 1.5, W / 5 - 4, 2);
+      }
+      ctx.fillStyle = "rgba(18,14,12,0.55)";
+      ctx.fillRect(0, y0, W, 2.4);
+      ctx.fillStyle = "rgba(255,232,204,0.10)";
+      ctx.fillRect(0, y0 + rh - 1.6, W, 1.2);
+    }
+    for (let i = 0; i < 900; i++) {
+      ctx.fillStyle = rnd() > 0.5 ? "rgba(255,240,220,0.05)" : "rgba(20,16,12,0.07)";
+      ctx.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 3, 1 + rnd() * 2);
+    }
   } else if (kind === "grass") {
     ctx.fillStyle = "#ECEFE1";
     ctx.fillRect(0, 0, W, H);
@@ -9117,7 +9219,7 @@ function createArchCanvasTexture(THREE, kind) {
   map.anisotropy = 4;
   map.needsUpdate = true;
   let bump = null;
-  if (kind === "cedar" || kind === "limestone" || kind === "plaster" || kind === "oak" || kind === "grass" || kind === "leaf") {
+  if (kind === "cedar" || kind === "limestone" || kind === "plaster" || kind === "oak" || kind === "grass" || kind === "leaf" || kind === "shingle") {
     bump = new THREE.CanvasTexture(canvas);
     bump.colorSpace = THREE.NoColorSpace;
     bump.wrapS = THREE.RepeatWrapping;
@@ -9125,7 +9227,152 @@ function createArchCanvasTexture(THREE, kind) {
     bump.anisotropy = 4;
     bump.needsUpdate = true;
   }
-  return { map: map, bump: bump };
+  /* Compact procedural roughness map: dark blobs = damp/smooth (wet PBR sheen), light = dry & rough. */
+  let rough = null;
+  if (kind === "cedar" || kind === "limestone" || kind === "plaster" || kind === "oak" || kind === "grass" || kind === "leaf" || kind === "shingle") {
+    const rc = document.createElement("canvas");
+    rc.width = 128;
+    rc.height = 128;
+    const rx = rc.getContext("2d");
+    const rr = heroRand(4111 + kind.length * 17);
+    rx.fillStyle = "#B8B8B8";
+    rx.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 30; i++) {
+      const gx = rr() * 128;
+      const gy = rr() * 128;
+      const gr = 9 + rr() * 26;
+      const g = rx.createRadialGradient(gx, gy, 0, gx, gy, gr);
+      g.addColorStop(0, rr() > 0.42 ? "rgba(38,38,38,0.60)" : "rgba(236,236,236,0.38)");
+      g.addColorStop(1, "rgba(128,128,128,0)");
+      rx.fillStyle = g;
+      rx.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
+    }
+    if (kind === "cedar" || kind === "oak" || kind === "shingle") {
+      for (let i = 0; i < 64; i++) {
+        rx.strokeStyle = rr() > 0.5 ? "rgba(46,46,46,0.34)" : "rgba(226,226,226,0.26)";
+        rx.lineWidth = 1 + rr() * 2;
+        const yy = rr() * 128;
+        rx.beginPath();
+        rx.moveTo(-4, yy);
+        rx.lineTo(132, yy + (rr() - 0.5) * 6);
+        rx.stroke();
+      }
+    }
+    rough = new THREE.CanvasTexture(rc);
+    rough.colorSpace = THREE.NoColorSpace;
+    rough.wrapS = THREE.RepeatWrapping;
+    rough.wrapT = THREE.RepeatWrapping;
+    rough.anisotropy = 4;
+    rough.needsUpdate = true;
+  }
+  return { map: map, bump: bump, rough: rough };
+}
+
+/* Slice 13: compact offline helpers for the wet, filmic waterfront (each kept well under 40 lines). */
+function createShaftCanvasTexture(THREE) {
+  const c = document.createElement("canvas");
+  c.width = 64;
+  c.height = 256;
+  const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, "rgba(255,255,255,0)");
+  g.addColorStop(0.12, "rgba(255,255,255,0.5)");
+  g.addColorStop(0.5, "rgba(255,255,255,0.3)");
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  x.fillStyle = g;
+  x.fillRect(0, 0, 64, 256);
+  x.globalCompositeOperation = "destination-in";
+  const h = x.createLinearGradient(0, 0, 64, 0);
+  h.addColorStop(0, "rgba(0,0,0,0)");
+  h.addColorStop(0.35, "rgba(0,0,0,0.6)");
+  h.addColorStop(0.5, "rgba(0,0,0,1)");
+  h.addColorStop(0.65, "rgba(0,0,0,0.6)");
+  h.addColorStop(1, "rgba(0,0,0,0)");
+  x.fillStyle = h;
+  x.fillRect(0, 0, 64, 256);
+  x.globalCompositeOperation = "source-over";
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.needsUpdate = true;
+  return t;
+}
+
+function createFeatherCardTexture(THREE, baseHex, tipHex) {
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 256;
+  const x = c.getContext("2d");
+  x.clearRect(0, 0, 128, 256);
+  /* Slender feather vane: narrow shoulder, widest mid, pointed tip. */
+  x.fillStyle = baseHex;
+  x.beginPath();
+  x.moveTo(64, 4);
+  x.bezierCurveTo(92, 46, 104, 136, 64, 252);
+  x.bezierCurveTo(24, 136, 36, 46, 64, 4);
+  x.fill();
+  /* Tip shading over the vane only. */
+  const tipG = x.createLinearGradient(0, 30, 0, 252);
+  tipG.addColorStop(0, "rgba(0,0,0,0)");
+  tipG.addColorStop(1, tipHex);
+  x.globalAlpha = 0.42;
+  x.fillStyle = tipG;
+  x.beginPath();
+  x.moveTo(64, 4);
+  x.bezierCurveTo(92, 46, 104, 136, 64, 252);
+  x.bezierCurveTo(24, 136, 36, 46, 64, 4);
+  x.fill();
+  x.globalAlpha = 1;
+  /* Fringed barbs: alternating warm highlights and dark separations that overhang the vane edge. */
+  for (let i = 0; i < 36; i++) {
+    const yy = 14 + i * 6.4;
+    const span = 0.35 + 0.65 * Math.sin((i / 36) * Math.PI);
+    const reach = 30 * span + 12;
+    x.strokeStyle = i % 3 === 0 ? "rgba(255,246,230,0.34)" : "rgba(28,20,14,0.4)";
+    x.lineWidth = 1.5;
+    x.beginPath();
+    x.moveTo(64, yy);
+    x.lineTo(64 + reach, yy + 15);
+    x.moveTo(64, yy);
+    x.lineTo(64 - reach, yy + 15);
+    x.stroke();
+  }
+  x.strokeStyle = tipHex;
+  x.lineWidth = 4;
+  x.beginPath();
+  x.moveTo(64, 6);
+  x.lineTo(64, 248);
+  x.stroke();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.needsUpdate = true;
+  return t;
+}
+
+function createFurShellAlphaTexture(THREE) {
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 128;
+  const x = c.getContext("2d");
+  const rnd = heroRand(5521);
+  x.fillStyle = "#000000";
+  x.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 620; i++) {
+    const px = rnd() * 128;
+    const py = rnd() * 128;
+    const len = 6 + rnd() * 14;
+    x.strokeStyle = "rgba(255,255,255," + (0.25 + rnd() * 0.6).toFixed(2) + ")";
+    x.lineWidth = 0.8 + rnd() * 1.4;
+    x.beginPath();
+    x.moveTo(px, py);
+    x.quadraticCurveTo(px + (rnd() - 0.5) * 5, py + len * 0.5, px + (rnd() - 0.5) * 7, py + len);
+    x.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.NoColorSpace;
+  t.wrapS = THREE.RepeatWrapping;
+  t.wrapT = THREE.RepeatWrapping;
+  t.needsUpdate = true;
+  return t;
 }
 
 function createWaterfrontEnvironment(THREE, scene, opts) {
@@ -9293,6 +9540,20 @@ function createWaterfrontEnvironment(THREE, scene, opts) {
   scene.add(island);
   env.island = island;
 
+  /* --- Damp shoreline sheen: wet sand band catching sky reflections just above the waterline --- */
+  const wetMat = new THREE.MeshPhysicalMaterial({
+    color: 0x6B5B47, roughness: 0.18, metalness: 0.04, clearcoat: 1, clearcoatRoughness: 0.12,
+    transparent: true, opacity: 0.3, envMapIntensity: 0.9, depthWrite: false
+  });
+  env.materials.push(wetMat);
+  const wetShore = new THREE.Mesh(new THREE.RingGeometry(5.55, 6.62, 96, 1), wetMat);
+  wetShore.rotation.x = -Math.PI / 2;
+  wetShore.position.y = WATER_Y + 0.022;
+  wetShore.renderOrder = 1;
+  wetShore.name = "WetShoreline";
+  scene.add(wetShore);
+  env.wetShore = wetShore;
+
   /* --- Water --- */
   const waterNormals = createWaterNormalCanvas(THREE, 1);
   waterNormals.wrapS = THREE.RepeatWrapping;
@@ -9315,6 +9576,27 @@ function createWaterfrontEnvironment(THREE, scene, opts) {
         alpha: 1.0
       });
       water.material.uniforms.size.value = 8.4;
+      /* Wet-water upgrade (surgical shader patch): dual-layer scrolling ripple breakup, stronger Fresnel sky
+         reflection and shoreline contact darkening where the bay meets the bank. */
+      try {
+        const wm = water.material;
+        if (wm && typeof wm.fragmentShader === "string") {
+          let wfs = wm.fragmentShader;
+          const anchorNoise = "vec4 noise = getNoise( worldPosition.xz * size );";
+          if (wfs.indexOf(anchorNoise) !== -1) {
+            wfs = wfs.replace(anchorNoise, anchorNoise + "\n\t\t\t\t\tvec4 noiseB = getNoise( worldPosition.xz * size * 2.63 + vec2( time * 0.9, -time * 0.55 ) + vec2( 17.0, 5.0 ) );\n\t\t\t\t\tnoise = noise * 0.64 + noiseB * 0.36;");
+          }
+          const anchorOut = "vec3 outgoingLight = albedo;";
+          if (wfs.indexOf(anchorOut) !== -1) {
+            wfs = wfs.replace(anchorOut, anchorOut + "\n\t\t\t\t\tfloat shoreD = length( worldPosition.xz );\n\t\t\t\t\tfloat shoreContact = 1.0 - smoothstep( 5.2, 7.8, shoreD );\n\t\t\t\t\toutgoingLight *= mix( 1.0, 0.45, shoreContact );\n\t\t\t\t\toutgoingLight += waterColor * shoreContact * 0.22;");
+          }
+          wfs = wfs.replace("float rf0 = 0.3;", "float rf0 = 0.07;");
+          if (wfs !== wm.fragmentShader) {
+            wm.fragmentShader = wfs;
+            wm.needsUpdate = true;
+          }
+        }
+      } catch (err) {}
       water.rotation.x = -Math.PI / 2;
       water.position.y = WATER_Y;
       water.name = "WaterfrontWater";
@@ -9359,7 +9641,7 @@ function createWaterfrontEnvironment(THREE, scene, opts) {
   const shoreMat = new THREE.MeshBasicMaterial({
     map: shoreSet.map,
     transparent: true,
-    opacity: 0.6,
+    opacity: 0.42,
     depthWrite: false,
     fog: true
   });
@@ -9427,7 +9709,8 @@ function createWaterfrontEnvironment(THREE, scene, opts) {
   if (leafSet.bump) leafSet.bump.repeat.set(2, 2);
   env.textures.push(leafSet.map);
   if (leafSet.bump) env.textures.push(leafSet.bump);
-  const leafShades = [0x4E7C39, 0x5D8D44, 0x6E9C51, 0x427033];
+  /* Filmic grade: desaturated Pacific-Northwest greens with only a whisper of emissive lift. */
+  const leafShades = [0x4B6B3A, 0x577A44, 0x64884F, 0x405F35];
   const leafMats = [];
   for (let i = 0; i < leafShades.length; i++) {
     const m = new THREE.MeshStandardMaterial({
@@ -9437,12 +9720,75 @@ function createWaterfrontEnvironment(THREE, scene, opts) {
       bumpScale: 0.02,
       roughness: 0.9,
       metalness: 0,
-      emissive: new THREE.Color(leafShades[i]).multiplyScalar(0.35),
-      emissiveIntensity: 0.18
+      emissive: new THREE.Color(leafShades[i]).multiplyScalar(0.22),
+      emissiveIntensity: 0.06
     });
     leafMats.push(m);
     env.materials.push(m);
   }
+
+  /* --- Dense wind-swaying grass blades: one InstancedMesh, shared wind uniform, AO-darkened vertex colors --- */
+  const windUniform = { value: 0 };
+  env.windUniform = windUniform;
+  const bladeGeo = new THREE.PlaneGeometry(0.075, 0.5, 1, 4);
+  bladeGeo.translate(0, 0.25, 0);
+  const bladePos = bladeGeo.attributes.position;
+  const bladeCol = new Float32Array(bladePos.count * 3);
+  for (let i = 0; i < bladePos.count; i++) {
+    const bt = Math.max(0, Math.min(1, bladePos.getY(i) / 0.5));
+    bladePos.setX(i, bladePos.getX(i) * (1 - 0.82 * bt));
+    const ao = 0.3 + 0.7 * bt;
+    bladeCol[i * 3] = ao;
+    bladeCol[i * 3 + 1] = ao;
+    bladeCol[i * 3 + 2] = ao;
+  }
+  bladeGeo.setAttribute("color", new THREE.BufferAttribute(bladeCol, 3));
+  bladeGeo.computeVertexNormals();
+  const bladeMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.86, metalness: 0, side: THREE.DoubleSide, vertexColors: true });
+  bladeMat.onBeforeCompile = function (shader) {
+    shader.uniforms.uWind = windUniform;
+    shader.vertexShader = "uniform float uWind;\n" + shader.vertexShader.replace(
+      "#include <begin_vertex>",
+      "#include <begin_vertex>\n#ifdef USE_INSTANCING\n  float wph = instanceMatrix[3].x * 0.73 + instanceMatrix[3].z * 0.91;\n  float wh = clamp(position.y / 0.5, 0.0, 1.0);\n  float wsw = sin(uWind * 0.9 + wph) * 0.6 + sin(uWind * 1.7 + wph * 1.7) * 0.25;\n  transformed.x += wsw * wh * wh * 0.2;\n  transformed.z += cos(uWind * 0.6 + wph * 1.3) * wh * wh * 0.06;\n#endif\n"
+    );
+  };
+  bladeMat.customProgramCacheKey = function () { return "eduitGrassWind"; };
+  env.materials.push(bladeMat);
+  const bladeCount = 900;
+  const blades = new THREE.InstancedMesh(bladeGeo, bladeMat, bladeCount);
+  const bDummy = new THREE.Object3D();
+  const bColor = new THREE.Color();
+  let bPlaced = 0;
+  let bGuard = 0;
+  while (bPlaced < bladeCount && bGuard < 9000) {
+    bGuard++;
+    const ba = rand() * Math.PI * 2;
+    const br = 2.3 + rand() * 2.85;
+    const bx = Math.cos(ba) * br;
+    const bz = Math.sin(ba) * br;
+    if (Math.abs(bx) < 3.35 && bz > -2.6 && bz < 3.7) continue;
+    if (Math.abs(bx - HOUSE_PATH_X) < 1.0 && bz > 2.2 && bz < 6.5) continue;
+    const by = islandHeight(bx, bz);
+    if (by < -0.48) continue;
+    bDummy.position.set(bx, by + 0.004, bz);
+    bDummy.rotation.set(0, rand() * Math.PI, 0);
+    const bs = 0.55 + rand() * 0.65;
+    bDummy.scale.set(bs, bs * (0.75 + rand() * 0.55), bs);
+    bDummy.updateMatrix();
+    blades.setMatrixAt(bPlaced, bDummy.matrix);
+    bColor.setHex(leafShades[Math.floor(rand() * leafShades.length)]).lerp(new THREE.Color(0xA6BD7C), 0.2 + rand() * 0.4);
+    blades.setColorAt(bPlaced, bColor);
+    bPlaced++;
+  }
+  blades.count = bPlaced;
+  blades.instanceMatrix.needsUpdate = true;
+  if (blades.instanceColor) blades.instanceColor.needsUpdate = true;
+  blades.name = "GrassBlades";
+  blades.castShadow = false;
+  blades.receiveShadow = false;
+  blades.frustumCulled = false;
+  scene.add(blades);
+  env.grassBlades = blades;
 
   function addTree(x, z, height, spread, phase, scale) {
     const baseY = islandHeight(x, z) - 0.14;
@@ -9530,7 +9876,8 @@ function createWaterfrontEnvironment(THREE, scene, opts) {
   env.materials.push(flowerMat);
   const flowerCount = 90;
   const flowers = new THREE.InstancedMesh(flowerGeo, flowerMat, flowerCount);
-  const flowerPalette = [0xFFF8E8, 0xFFD86B, 0xF2A6B8, 0xC6B2F0, 0xFFB36B];
+  /* Muted wildflower palette: warm cream, wheat, dusty rose, lavender, apricot. */
+  const flowerPalette = [0xF3EEDF, 0xE8C87A, 0xD9A8AE, 0xB9AFD2, 0xE0A878];
   const dummy = new THREE.Object3D();
   const tmpColor = new THREE.Color();
   let placed = 0;
@@ -9609,6 +9956,32 @@ function createWaterfrontEnvironment(THREE, scene, opts) {
     env.beams.push(beam);
   }
 
+  /* --- Subtle volumetric light shafts: additive soft-fade planes drifting slowly across house & waterfront --- */
+  const shaftTex = createShaftCanvasTexture(THREE);
+  env.textures.push(shaftTex);
+  const shaftSpecs = [
+    { x: -2.4, y: 5.5, z: 0.8, w: 2.2, h: 8.2, rot: 0.24, tilt: -0.34, phase: 0.0 },
+    { x: 1.7, y: 5.3, z: 2.3, w: 1.8, h: 7.6, rot: -0.2, tilt: -0.3, phase: 1.7 },
+    { x: 4.7, y: 4.8, z: 4.3, w: 2.0, h: 7.2, rot: 0.52, tilt: -0.38, phase: 3.1 },
+    { x: -5.3, y: 4.6, z: 3.1, w: 1.9, h: 7.0, rot: -0.5, tilt: -0.36, phase: 4.4 }
+  ];
+  env.shafts = [];
+  for (let s = 0; s < shaftSpecs.length; s++) {
+    const sp = shaftSpecs[s];
+    const shaftMat = new THREE.MeshBasicMaterial({
+      map: shaftTex, color: 0xFFE3B8, transparent: true, opacity: 0,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false
+    });
+    const shaft = new THREE.Mesh(new THREE.PlaneGeometry(sp.w, sp.h), shaftMat);
+    shaft.position.set(sp.x, sp.y, sp.z);
+    shaft.rotation.set(0, sp.rot, sp.tilt);
+    shaft.renderOrder = 6;
+    shaft.visible = false;
+    shaft.name = "LightShaft" + s;
+    scene.add(shaft);
+    env.shafts.push({ mesh: shaft, phase: sp.phase, baseX: sp.x, baseRot: sp.rot, baseTilt: sp.tilt });
+  }
+
   return env;
 }
 
@@ -9629,10 +10002,12 @@ function createArchitecturalHome(THREE, variant) {
       texCache[kind] = set;
       textures.push(set.map);
       if (set.bump) textures.push(set.bump);
+      if (set.rough) textures.push(set.rough);
     }
     if (repeat && set.map) {
       set.map.repeat.set(repeat[0], repeat[1]);
       if (set.bump) set.bump.repeat.set(repeat[0], repeat[1]);
+      if (set.rough) set.rough.repeat.set(repeat[0], repeat[1]);
     }
     return set;
   }
@@ -9653,9 +10028,11 @@ function createArchitecturalHome(THREE, variant) {
       map: texSet.map,
       bumpMap: texSet.bump || null,
       bumpScale: bumpScale !== undefined ? bumpScale : 0.03,
+      roughnessMap: texSet.rough || null,
       roughness: roughness !== undefined ? roughness : 0.85,
       metalness: metalness || 0
     });
+    m.envMapIntensity = 0.9;
     m.userData.baseOpacity = 1;
     materials.push(m);
     return m;
@@ -9751,10 +10128,12 @@ function createArchitecturalHome(THREE, variant) {
     return l;
   }
 
-  const cedarMat = texMat(getTex("cedar", [2, 2]), 0xFFFFFF, 0.7, 0.045);
-  const limestoneMat = texMat(getTex("limestone", [2, 2]), 0xFFFFFF, 0.86, 0.03);
+  /* Damp Pacific-Northwest PBR: roughness maps darken into wet streaks, bump carries the grain. */
+  const cedarMat = texMat(getTex("cedar", [2, 2]), 0xFFFFFF, 0.62, 0.05);
+  const shingleMat = texMat(getTex("shingle", [3, 3]), 0xFFFFFF, 0.7, 0.055);
+  const limestoneMat = texMat(getTex("limestone", [2, 2]), 0xFFFFFF, 0.78, 0.032);
   const plasterMat = texMat(getTex("plaster", [2, 2]), 0xFFFFFF, 0.9, 0.012);
-  const oakMat = texMat(getTex("oak", [2, 2]), 0xFFFFFF, 0.68, 0.025);
+  const oakMat = texMat(getTex("oak", [2, 2]), 0xFFFFFF, 0.6, 0.028);
   const cedarDarkMat = std(0x7C4A2C, 0.74, 0);
   const limestoneDarkMat = std(0xBCB29F, 0.84, 0);
   const bronzeMat = std(0x2C2A27, 0.42, 0.55);
@@ -9944,12 +10323,22 @@ function createArchitecturalHome(THREE, variant) {
     addBox(group, 0.16, 2.62, 4.48, limestoneMat, -2.92, 0.24 + 1.31, 0);
     // Front glass wall
     addBox(group, 5.78, 2.5, 0.05, glassMatBig, 0, 0.3 + 1.25, 2.21, { castShadow: false });
-    const fMullX = [-2.9, -1.45, 0, 1.45, 2.9];
+    const fMullX = [-2.9, -1.45, 1.45, 2.9];
     for (let m = 0; m < fMullX.length; m++) {
       addBox(group, 0.075, 2.62, 0.09, bronzeMat, fMullX[m], 0.24 + 1.31, 2.22);
     }
     addBox(group, 5.86, 0.1, 0.1, bronzeMat, 0, 2.82, 2.22);
     addBox(group, 5.86, 0.08, 0.1, bronzeMat, 0, 0.28, 2.22);
+    // Recessed front door aligned with the garden path: cedar jambs + lintel, oak leaf, glass slit, brass pull
+    addBox(group, 0.14, 2.22, 0.2, cedarMat, -0.64, 0.3 + 1.11, 2.26);
+    addBox(group, 0.14, 2.22, 0.2, cedarMat, 0.34, 0.3 + 1.11, 2.26);
+    addBox(group, 1.12, 0.16, 0.22, cedarMat, -0.15, 2.58, 2.26);
+    addBox(group, 0.86, 2.12, 0.07, oakMat, -0.15, 0.3 + 1.06, 2.27);
+    addBox(group, 0.6, 0.46, 0.02, glassMatBig, -0.15, 0.3 + 1.62, 2.312, { castShadow: false });
+    addBox(group, 0.05, 0.5, 0.035, bronzeMat, -0.15, 0.3 + 1.62, 2.325, { castShadow: false });
+    addCyl(group, 0.028, 0.028, 0.34, 10, bronzeMat, -0.47, 1.42, 2.35);
+    addBox(group, 0.1, 0.04, 0.08, bronzeMat, -0.47, 1.58, 2.32, { castShadow: false });
+    addBox(group, 0.1, 0.04, 0.08, bronzeMat, -0.47, 1.26, 2.32, { castShadow: false });
     // Right glass wall
     addBox(group, 0.05, 2.5, 4.36, glassMatBig, 2.9, 0.3 + 1.25, 0, { castShadow: false });
     const rMullZ = [-2.18, -0.72, 0.72, 2.18];
@@ -9960,6 +10349,10 @@ function createArchitecturalHome(THREE, variant) {
     // Ceiling slab / ground roof (thin overhang to front)
     addBox(group, 6.35, 0.16, 5.05, cedarMat, 0, 2.94, 0.05);
     addBox(group, 6.39, 0.035, 5.09, darkMat, 0, 2.85, 0.05);
+    // Wet cedar-shake shingle caps on the exposed roof planes (front overhang + east terrace roof + upper roof)
+    addBox(group, 6.39, 0.05, 0.74, shingleMat, 0, 3.045, 2.2);
+    addBox(group, 1.9, 0.05, 5.03, shingleMat, 2.22, 3.045, 0.05);
+    addBox(group, 5.09, 0.05, 4.94, shingleMat, -0.88, 4.29, -0.25);
     // Soffit downlights under front overhang
     for (let d = 0; d < 4; d++) {
       addCyl(group, 0.055, 0.055, 0.02, 12, lampShadeMat, -2.1 + d * 1.4, 2.855, 2.34, { castShadow: false });
@@ -9975,6 +10368,11 @@ function createArchitecturalHome(THREE, variant) {
     for (let m = 0; m < uMullX.length; m++) {
       addBox(group, 0.06, 0.68, 0.09, bronzeMat, uMullX[m], 3.62, 1.885, { castShadow: false });
     }
+    // Recessed cedar trim framing the upper ribbon window
+    addBox(group, 3.3, 0.1, 0.1, cedarMat, -1.0, 3.99, 1.92);
+    addBox(group, 3.3, 0.1, 0.1, cedarMat, -1.0, 3.25, 1.92);
+    addBox(group, 0.1, 0.84, 0.1, cedarMat, -2.62, 3.62, 1.92);
+    addBox(group, 0.1, 0.84, 0.1, cedarMat, 0.62, 3.62, 1.92);
     // Upper side window (east face)
     addBox(group, 0.05, 0.58, 1.0, windowGlowMat, 1.28, 3.62, -0.35, { castShadow: false });
     addBox(group, 0.04, 0.58, 1.0, glassMatBig, 1.315, 3.62, -0.35, { castShadow: false });
@@ -10026,6 +10424,11 @@ function createArchitecturalHome(THREE, variant) {
     addWarmLight(1.5, 2.05, 0.35, 4, 55, 0xFFC27A, 9);
     addWarmLight(-1.65, 1.95, -0.9, 3.5, 48, 0xFFC27A, 9);
     addWarmLight(-0.9, 3.7, 1.2, 1.5, 22, 0xFFB862, 6);
+    // Porch sconce beside the door + warm local spill onto the door, path and terrace
+    addCyl(group, 0.055, 0.075, 0.2, 12, lampShadeMat, 0.62, 2.52, 2.34, { castShadow: false });
+    addBox(group, 0.16, 0.04, 0.12, bronzeMat, 0.62, 2.64, 2.34, { castShadow: false });
+    addHalo(group, 0.62, 2.52, 2.34, 1.5, 0xFFC27A);
+    addWarmLight(-0.15, 2.1, 2.75, 2.4, 30, 0xFFC27A, 5.5);
   }
 
   group.userData.materials = materials;
@@ -10078,21 +10481,40 @@ function createArchitecturalHome(THREE, variant) {
    } else if (anim.type === "cat") {
      const env = reactP >= 0 ? Math.sin(Math.PI * Math.min(1, reactP)) : 0;
      const swish = reactP >= 0 ? Math.sin(reactP * Math.PI * 3) : 0;
-     anim.tail.rotation.z = Math.sin(time * 1.25) * 0.14 + 0.62 * env * swish;
-     anim.tail.rotation.x = Math.sin(time * 0.72 + 0.6) * 0.07 + 0.38 * env;
-     if (anim.root) {
+    anim.tail.rotation.z = Math.sin(time * 1.25) * 0.14 + 0.62 * env * swish;
+    anim.tail.rotation.x = Math.sin(time * 0.72 + 0.6) * 0.07 + 0.38 * env;
+    /* Curved whiskers twitch in the shared wind phase, with an occasional quick flick. */
+    const wind = h.windPhase !== undefined ? h.windPhase : time;
+    if (anim.whiskers) {
+      for (let wi = 0; wi < anim.whiskers.length; wi++) {
+        const wk = anim.whiskers[wi];
+        const tw = Math.pow(Math.max(0, Math.sin(wind * 0.9 + wk.phase * 1.7)), 12);
+        wk.mesh.rotation.z = wk.side * (Math.sin(wind * 2.3 + wk.phase) * 0.035 + tw * 0.09);
+        wk.mesh.rotation.x = Math.sin(wind * 1.4 + wk.phase) * 0.02;
+      }
+    }
+    if (anim.root) {
        anim.root.rotation.x = -0.13 * env;
        anim.root.scale.set(1 + 0.045 * env, 1 + Math.sin(time * 1.5) * 0.008 - 0.07 * env, 1 + 0.045 * env);
      }
-   } else if (anim.type === "owl") {
-     animateOwlRig(anim, time, step);
-   }
- }
+  } else if (anim.type === "owl") {
+     animateOwlRig(anim, time, step, h.windPhase !== undefined ? h.windPhase : time);
+  }
+}
 
- /* Shared owl rig: idle look-around, blink, reaction and a full 360° head spin (tap or cue). */
- function animateOwlRig(anim, time, step) {
-   if (!anim || anim.type !== "owl" || !anim.head) return;
-   const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+/* Shared owl rig: idle look-around, blink, reaction and a full 360° head spin (tap or cue). */
+function animateOwlRig(anim, time, step, wind) {
+  if (!anim || anim.type !== "owl" || !anim.head) return;
+  const w = typeof wind === "number" ? wind : time;
+  /* Feather cards breathe in the shared wind so wing/tail silhouettes feel soft, not sculpted-plastic. */
+  if (anim.featherCards) {
+    for (let fc = 0; fc < anim.featherCards.length; fc++) {
+      const cd = anim.featherCards[fc];
+      cd.mesh.rotation.z = cd.baseRz + Math.sin(w * 1.1 + cd.phase) * cd.amp;
+      cd.mesh.rotation.x = cd.baseRx + Math.sin(w * 0.8 + cd.phase * 1.3) * cd.amp * 0.5;
+    }
+  }
+  const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
    let reactP = -1;
    if (anim.react) {
      anim.react.t += step;
@@ -10734,7 +11156,7 @@ function blocksMatchBlueprint(bp) {
        composer.setPixelRatio(renderer.getPixelRatio());
        composer.setSize(w0, h0);
        composer.addPass(new PostClasses.RenderPass(scene, camera));
-       bloomPass = new PostClasses.UnrealBloomPass(new THREE.Vector2(w0, h0), 0.32, 0.55, 0.82);
+      bloomPass = new PostClasses.UnrealBloomPass(new THREE.Vector2(w0, h0), 0.32, 0.42, 0.82);
        composer.addPass(bloomPass);
        if (PostClasses.OutputPass) composer.addPass(new PostClasses.OutputPass());
      }
@@ -10966,8 +11388,14 @@ function blocksMatchBlueprint(bp) {
      shore: env.shore,
      trees: env.trees,
      shrubs: env.shrubs,
-     beams: env.beams,
-     sunSprite: env.sunSprite,
+    beams: env.beams,
+    sunSprite: env.sunSprite,
+    windUniform: env.windUniform,
+    windPhase: 0,
+    shafts: env.shafts,
+    wetShore: env.wetShore,
+    grassBlades: env.grassBlades,
+    grade: null,
      moonSprite: env.moonSprite,
      bumpTextures: bumpTextures,
      sharpMats: {},
@@ -11462,11 +11890,31 @@ function blocksMatchBlueprint(bp) {
      r.mesh.visible = true;
      r.mesh.scale.set(s, s, 1);
      const fade = Math.sin(Math.PI * Math.min(1, p * 1.08));
-     r.mesh.material.opacity = Math.max(0, 0.5 * fade * (1 - p * 0.25));
-   }
- }
+    r.mesh.material.opacity = Math.max(0, 0.5 * fade * (1 - p * 0.25));
+  }
+}
 
- function triggerOrganicReaction(h) {
+/* Slice 13: subtle additive light shafts drifting across the house & waterfront (disabled with reduced motion). */
+function updateLightShafts(h, reduceMotion) {
+  const shafts = h && h.shafts ? h.shafts : null;
+  if (!shafts || !shafts.length) return;
+  const g = h.grade || { goldenW: 0.5, night: 0, dew: 0, sunCol: null };
+  const time = h.animTime || 0;
+  let baseOp = Math.max(0, 1 - g.night) * (g.goldenW * 0.085 + g.dew * 0.0004 + 0.02);
+  if (reduceMotion) baseOp = 0;
+  for (let i = 0; i < shafts.length; i++) {
+    const s = shafts[i];
+    const m = s.mesh;
+    if (baseOp <= 0.004) { m.visible = false; continue; }
+    m.visible = true;
+    m.position.x = s.baseX + Math.sin(time * 0.12 + s.phase) * 0.5;
+    m.rotation.z = s.baseTilt + Math.sin(time * 0.18 + s.phase) * 0.03;
+    m.material.opacity = baseOp * (0.72 + 0.28 * Math.sin(time * 0.21 + s.phase * 1.9));
+    if (g.sunCol) m.material.color.copy(g.sunCol);
+  }
+}
+
+function triggerOrganicReaction(h) {
    const anim = h && h.organicGroup ? h.organicGroup.userData.anim : null;
    if (!anim) return false;
    const dur = anim.type === "butterfly" ? 6.0 : anim.type === "cat" ? 3.0 : 3.4;
@@ -11525,18 +11973,26 @@ function blocksMatchBlueprint(bp) {
    const g = new THREE.Group();
    g.name = "CalmDock";
    const mats = [];
-   let matA = null;
-   let matB = null;
-   if (cedarSet && cedarSet.map) {
-     cedarSet.map.wrapS = THREE.RepeatWrapping;
-     cedarSet.map.wrapT = THREE.RepeatWrapping;
-     cedarSet.map.repeat.set(1.5, 1);
-     matA = new THREE.MeshStandardMaterial({ map: cedarSet.map, color: 0xE9C59C, roughness: 0.84, metalness: 0 });
-     matB = new THREE.MeshStandardMaterial({ map: cedarSet.map, color: 0xC99B6B, roughness: 0.88, metalness: 0 });
-   } else {
-     matA = new THREE.MeshStandardMaterial({ color: 0xC99B6B, roughness: 0.86, metalness: 0 });
-     matB = new THREE.MeshStandardMaterial({ color: 0xA87C50, roughness: 0.9, metalness: 0 });
-   }
+  let matA = null;
+  let matB = null;
+  if (cedarSet && cedarSet.map) {
+    cedarSet.map.wrapS = THREE.RepeatWrapping;
+    cedarSet.map.wrapT = THREE.RepeatWrapping;
+    cedarSet.map.repeat.set(1.5, 1);
+    /* Wet dock PBR: cloned roughness/bump maps keep independent repeat from the house cedar. */
+    const dRough = cedarSet.rough ? cedarSet.rough.clone() : null;
+    const dBump = cedarSet.bump ? cedarSet.bump.clone() : null;
+    if (dRough) { dRough.needsUpdate = true; dRough.wrapS = dRough.wrapT = THREE.RepeatWrapping; dRough.repeat.set(1.5, 1); }
+    if (dBump) { dBump.needsUpdate = true; dBump.wrapS = dBump.wrapT = THREE.RepeatWrapping; dBump.repeat.set(1.5, 1); }
+    matA = new THREE.MeshStandardMaterial({ map: cedarSet.map, roughnessMap: dRough, bumpMap: dBump, bumpScale: 0.045, color: 0xE9C59C, roughness: 0.62, metalness: 0 });
+    matB = new THREE.MeshStandardMaterial({ map: cedarSet.map, roughnessMap: dRough, bumpMap: dBump, bumpScale: 0.045, color: 0xC99B6B, roughness: 0.68, metalness: 0 });
+    matA.envMapIntensity = 1.15; matB.envMapIntensity = 1.15;
+    matA.userData.pulse = true; matB.userData.pulse = true;
+  } else {
+    matA = new THREE.MeshStandardMaterial({ color: 0xC99B6B, roughness: 0.86, metalness: 0 });
+    matB = new THREE.MeshStandardMaterial({ color: 0xA87C50, roughness: 0.9, metalness: 0 });
+    matA.userData.pulse = true; matB.userData.pulse = true;
+  }
    mats.push(matA, matB);
    const deckTop = -0.33;
    const deckLen = 1.2;
@@ -11573,47 +12029,80 @@ function blocksMatchBlueprint(bp) {
      let matA = null;
      let matB = null;
      if (cedarSet && cedarSet.map) {
-       cedarSet.map.wrapS = THREE.RepeatWrapping;
-       cedarSet.map.wrapT = THREE.RepeatWrapping;
-       cedarSet.map.repeat.set(1.5, 1);
-       matA = new THREE.MeshStandardMaterial({ map: cedarSet.map, color: 0xE4BC8E, roughness: 0.84, metalness: 0 });
-       matB = new THREE.MeshStandardMaterial({ map: cedarSet.map, color: 0xC4935F, roughness: 0.88, metalness: 0 });
-     } else {
-       matA = new THREE.MeshStandardMaterial({ color: 0xD9AE7E, roughness: 0.86, metalness: 0 });
-       matB = new THREE.MeshStandardMaterial({ color: 0xB98856, roughness: 0.9, metalness: 0 });
-     }
-     mats.push(matA, matB);
-     for (let t = 0; t < HOUSE_PATH_PROFILE.length; t++) {
-       const seg = HOUSE_PATH_PROFILE[t];
-       const len = seg.z1 - seg.z0;
-       const n = Math.max(1, Math.round(len / 0.23));
-       const pw = len / n;
-       for (let i = 0; i < n; i++) {
-         const plank = new THREE.Mesh(new THREE.BoxGeometry(halfW * 2, 0.045, pw - 0.022), (i + t) % 2 ? matB : matA);
-         plank.position.set(HOUSE_PATH_X + ((i % 3) - 1) * 0.018, seg.y + 0.026, seg.z0 + pw * (i + 0.5));
-         plank.castShadow = true;
-         plank.receiveShadow = true;
-         group.add(plank);
-       }
-     }
-   } else {
-     let mossMat = null;
-     if (grassSet && grassSet.map) {
-       grassSet.map.wrapS = THREE.RepeatWrapping;
-       grassSet.map.wrapT = THREE.RepeatWrapping;
-       grassSet.map.repeat.set(2, 2);
-       mossMat = new THREE.MeshStandardMaterial({ map: grassSet.map, color: 0xA6CC72, roughness: 0.95, metalness: 0 });
-     } else {
-       mossMat = new THREE.MeshStandardMaterial({ color: 0x7FA958, roughness: 0.95, metalness: 0 });
-     }
-     const stoneMat = new THREE.MeshStandardMaterial({ color: 0xDCD3C0, roughness: 0.82, metalness: 0 });
-     const flowerA = new THREE.MeshStandardMaterial({ color: 0xF6C6D8, roughness: 0.7, metalness: 0 });
-     const flowerB = new THREE.MeshStandardMaterial({ color: 0xF7DE8A, roughness: 0.7, metalness: 0 });
-     mats.push(mossMat, stoneMat, flowerA, flowerB);
-     for (let t = 0; t < HOUSE_PATH_PROFILE.length; t++) {
-       const seg = HOUSE_PATH_PROFILE[t];
-       const len = seg.z1 - seg.z0;
-       const strip = new THREE.Mesh(new THREE.BoxGeometry(halfW * 2, 0.035, len + 0.012), mossMat);
+      cedarSet.map.wrapS = THREE.RepeatWrapping;
+      cedarSet.map.wrapT = THREE.RepeatWrapping;
+      cedarSet.map.repeat.set(1.5, 1);
+      const pRough = cedarSet.rough ? cedarSet.rough.clone() : null;
+      const pBump = cedarSet.bump ? cedarSet.bump.clone() : null;
+      if (pRough) { pRough.needsUpdate = true; pRough.wrapS = pRough.wrapT = THREE.RepeatWrapping; pRough.repeat.set(1.5, 1); }
+      if (pBump) { pBump.needsUpdate = true; pBump.wrapS = pBump.wrapT = THREE.RepeatWrapping; pBump.repeat.set(1.5, 1); }
+      matA = new THREE.MeshStandardMaterial({ map: cedarSet.map, roughnessMap: pRough, bumpMap: pBump, bumpScale: 0.045, color: 0xE4BC8E, roughness: 0.6, metalness: 0 });
+      matB = new THREE.MeshStandardMaterial({ map: cedarSet.map, roughnessMap: pRough, bumpMap: pBump, bumpScale: 0.045, color: 0xC4935F, roughness: 0.66, metalness: 0 });
+      matA.envMapIntensity = 1.15; matB.envMapIntensity = 1.15;
+      matA.userData.pulse = true; matB.userData.pulse = true;
+    } else {
+      matA = new THREE.MeshStandardMaterial({ color: 0xD9AE7E, roughness: 0.86, metalness: 0 });
+      matB = new THREE.MeshStandardMaterial({ color: 0xB98856, roughness: 0.9, metalness: 0 });
+      matA.userData.pulse = true; matB.userData.pulse = true;
+    }
+    mats.push(matA, matB);
+    /* Dark walnut edging gives every plank crisp edge contrast against the grass. */
+    const edgeMat = new THREE.MeshStandardMaterial({ color: 0x4E3420, roughness: 0.72, metalness: 0 });
+    mats.push(edgeMat);
+    for (let t = 0; t < HOUSE_PATH_PROFILE.length; t++) {
+      const seg = HOUSE_PATH_PROFILE[t];
+      const len = seg.z1 - seg.z0;
+      const n = Math.max(1, Math.round(len / 0.23));
+      const pw = len / n;
+      for (let i = 0; i < n; i++) {
+        const plank = new THREE.Mesh(new THREE.BoxGeometry(halfW * 2, 0.045, pw - 0.022), (i + t) % 2 ? matB : matA);
+        plank.position.set(HOUSE_PATH_X + ((i % 3) - 1) * 0.018, seg.y + 0.026, seg.z0 + pw * (i + 0.5));
+        plank.castShadow = true;
+        plank.receiveShadow = true;
+        group.add(plank);
+      }
+      for (let side = -1; side <= 1; side += 2) {
+        const edge = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.052, len + 0.02), edgeMat);
+        edge.position.set(HOUSE_PATH_X + side * (halfW + 0.04), seg.y + 0.026, (seg.z0 + seg.z1) / 2);
+        edge.castShadow = true;
+        edge.receiveShadow = true;
+        group.add(edge);
+      }
+    }
+  } else {
+    let mossMat = null;
+    if (grassSet && grassSet.map) {
+      grassSet.map.wrapS = THREE.RepeatWrapping;
+      grassSet.map.wrapT = THREE.RepeatWrapping;
+      grassSet.map.repeat.set(2, 2);
+      const gRough = grassSet.rough ? grassSet.rough.clone() : null;
+      const gBump = grassSet.bump ? grassSet.bump.clone() : null;
+      if (gRough) { gRough.needsUpdate = true; gRough.wrapS = gRough.wrapT = THREE.RepeatWrapping; gRough.repeat.set(2, 2); }
+      if (gBump) { gBump.needsUpdate = true; gBump.wrapS = gBump.wrapT = THREE.RepeatWrapping; gBump.repeat.set(2, 2); }
+      mossMat = new THREE.MeshStandardMaterial({ map: grassSet.map, roughnessMap: gRough, bumpMap: gBump, bumpScale: 0.04, color: 0xA6CC72, roughness: 0.95, metalness: 0 });
+    } else {
+      mossMat = new THREE.MeshStandardMaterial({ color: 0x7FA958, roughness: 0.95, metalness: 0 });
+    }
+    mossMat.userData.pulse = true;
+    const stoneSet = createArchCanvasTexture(THREE, "limestone");
+    if (stoneSet.map) { stoneSet.map.wrapS = stoneSet.map.wrapT = THREE.RepeatWrapping; stoneSet.map.repeat.set(1, 1); }
+    if (stoneSet.rough) { stoneSet.rough.wrapS = stoneSet.rough.wrapT = THREE.RepeatWrapping; }
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0xDCD3C0, map: stoneSet.map || null, roughnessMap: stoneSet.rough || null, bumpMap: stoneSet.bump || null, bumpScale: 0.03, roughness: 0.78, metalness: 0 });
+    stoneMat.envMapIntensity = 1.1;
+    stoneMat.userData.pulse = true;
+    const soilMat = new THREE.MeshStandardMaterial({ color: 0x57452F, roughness: 0.96, metalness: 0 });
+    const flowerA = new THREE.MeshStandardMaterial({ color: 0xF6C6D8, roughness: 0.7, metalness: 0 });
+    const flowerB = new THREE.MeshStandardMaterial({ color: 0xF7DE8A, roughness: 0.7, metalness: 0 });
+    mats.push(mossMat, stoneMat, soilMat, flowerA, flowerB);
+    for (let t = 0; t < HOUSE_PATH_PROFILE.length; t++) {
+      const seg = HOUSE_PATH_PROFILE[t];
+      const len = seg.z1 - seg.z0;
+      /* Dark damp soil border peeking out from under the moss strip sharpens the grass path silhouette. */
+      const border = new THREE.Mesh(new THREE.BoxGeometry(halfW * 2 + 0.12, 0.03, len + 0.03), soilMat);
+      border.position.set(HOUSE_PATH_X, seg.y + 0.006, (seg.z0 + seg.z1) / 2);
+      border.receiveShadow = true;
+      group.add(border);
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(halfW * 2, 0.035, len + 0.012), mossMat);
        strip.position.set(HOUSE_PATH_X, seg.y + 0.018, (seg.z0 + seg.z1) / 2);
        strip.receiveShadow = true;
        group.add(strip);
@@ -11707,7 +12196,27 @@ function blocksMatchBlueprint(bp) {
        catMats[i].transparent = true;
        if (catMats[i].userData.baseOpacity === undefined) catMats[i].userData.baseOpacity = catMats[i].opacity;
      }
-     group.add(dock, pathGrass, pathWood, perch, cat);
+    group.add(dock, pathGrass, pathWood, perch, cat);
+     /* Warm local spill: porch, path, owl branch and cat rim (Calm/lifelike only; cheap shadowless PointLights). */
+     const mkSpill = function (hex, x, y, z, dist) {
+       const l = new THREE.PointLight(hex, 0, dist, 2);
+       l.position.set(x, y, z);
+       l.castShadow = false;
+       group.add(l);
+       return l;
+     };
+     const spill = {
+       porch: mkSpill(0xFFC98A, HOUSE_PATH_X + 0.35, 1.85, 2.95, 5.2),
+       path: mkSpill(0xFFD6A6, HOUSE_PATH_X, 0.95, 4.9, 4.0),
+       owlRim: mkSpill(0xFFD9B4, -3.15, 2.9, 3.0, 3.4),
+       catRim: mkSpill(0xFFE0BE, HOUSE_PATH_X, 0.6, HOUSE_DOCK_Z, 2.6)
+     };
+     const pulseMats = [];
+     [dock, pathGrass, pathWood].forEach(function (grp) {
+       grp.traverse(function (o) {
+         if (o.isMesh && o.material && o.material.userData && o.material.userData.pulse && pulseMats.indexOf(o.material) < 0) pulseMats.push(o.material);
+       });
+     });
      group.visible = false;
      h.lotGroup.add(group);
      h.houseExtras = {
@@ -11721,7 +12230,10 @@ function blocksMatchBlueprint(bp) {
        catGroup: cat,
        catAnim: cat.userData.anim || null,
        catMats: catMats,
-       catWalk: { state: "idle", start: 0, delay: 0, dur: 5.0, enterDur: 0.9, entered: false, z: HOUSE_DOCK_Z }
+       lights: spill,
+       pulseMats: pulseMats,
+       pathPulse: null,
+       catWalk: { state: "idle", start: 0, delay: 0, elapsed: 0, dur: 5.0, enterDur: 0.9, entered: false, z: HOUSE_DOCK_Z }
      };
      return h.houseExtras;
    } catch (err) {
@@ -11757,6 +12269,7 @@ function blocksMatchBlueprint(bp) {
    walk.z = HOUSE_DOCK_Z;
    walk.start = 0;
    walk.delay = 0;
+   walk.elapsed = 0;
    extras.catGroup.visible = false;
    extras.catGroup.scale.setScalar(0.4);
    extras.catGroup.position.set(HOUSE_PATH_X, housePathHeightAt(HOUSE_DOCK_Z) + 0.02, HOUSE_DOCK_Z);
@@ -11776,6 +12289,7 @@ function blocksMatchBlueprint(bp) {
    walk.entered = false;
    walk.z = HOUSE_DOCK_Z;
    walk.start = now;
+   walk.elapsed = 0;
    walk.delay = Math.max(0, Number(delay) || 0) * 1000;
    walk.dur = reduce ? 1.2 : 5.0;
    walk.enterDur = reduce ? 0.35 : 0.9;
@@ -11801,21 +12315,52 @@ function blocksMatchBlueprint(bp) {
    extras.dock.visible = pathOn;
    extras.pathGrass.visible = pathOn && mode === "grass";
    extras.pathWood.visible = pathOn && mode === "wood";
-   extras.owlGroup.visible = wanted;
-   const walk = extras.catWalk;
+  extras.owlGroup.visible = wanted;
+   if (extras.lights) {
+     const g = h.grade || { goldenW: 0.5, night: 0 };
+     const dim = 1 - 0.45 * g.night;
+     extras.lights.porch.intensity = (2.1 + 1.4 * g.goldenW) * dim;
+     extras.lights.path.intensity = (1.3 + 1.0 * g.goldenW) * dim;
+     extras.lights.owlRim.intensity = (1.5 + 1.2 * g.goldenW) * dim;
+     extras.lights.catRim.intensity = (1.0 + 0.9 * g.goldenW) * dim;
+   }
+  const walk = extras.catWalk;
    extras.catGroup.visible = pathOn && (walk.state === "walking" || walk.state === "entering");
    if ((!wanted || !pathOn) && walk.state !== "idle") resetCatWalk(h);
    return extras;
  }
 
- function updateHouseExtras(h, realDt) {
-   const extras = h && h.houseExtras ? h.houseExtras : null;
-   if (!extras || !extras.group.visible) return;
-   if (extras.owlAnim) animateOwlRig(extras.owlAnim, h.animTime, realDt || 0.016);
-   const walk = extras.catWalk;
+function updateHouseExtras(h, realDt) {
+  const extras = h && h.houseExtras ? h.houseExtras : null;
+  if (!extras || !extras.group.visible) return;
+  const wind = h.windPhase !== undefined ? h.windPhase : h.animTime;
+  if (extras.owlAnim) animateOwlRig(extras.owlAnim, h.animTime, realDt || 0.016, wind);
+  /* Warm rim light travels with the cat while it walks the path. */
+  if (extras.lights && extras.catGroup && extras.catGroup.visible) {
+    extras.lights.catRim.position.set(extras.catGroup.position.x + 0.25, extras.catGroup.position.y + 0.55, extras.catGroup.position.z + 0.25);
+  }
+  /* Tactile feedback: soft warm pulse across dock/path when the Grass/Wood choice changes or is tapped. */
+  if (extras.pathPulse) {
+    const pp = extras.pathPulse;
+    pp.t += realDt || 0.016;
+    const pu = Math.min(1, pp.t / Math.max(0.05, pp.dur));
+    const pk = Math.max(0, Math.sin(Math.PI * pu)) * 0.5;
+    const pm = extras.pulseMats || [];
+    for (let i = 0; i < pm.length; i++) {
+      pm[i].emissive.setHex(0xFFB870);
+      pm[i].emissiveIntensity = pk;
+    }
+    if (pu >= 1) {
+      extras.pathPulse = null;
+      for (let i = 0; i < pm.length; i++) { pm[i].emissiveIntensity = 0; pm[i].emissive.setHex(0x000000); }
+    }
+  }
+  const walk = extras.catWalk;
    if (walk.state !== "walking" && walk.state !== "entering") return;
-   const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
-   const t = (now - walk.start - walk.delay) / 1000;
+   /* Accumulate capped frame time (instead of wall-clock) so the walk never teleports on slow frames. */
+   const stepDt = Math.min(0.5, Math.max(0, realDt || 0.016));
+   walk.elapsed = (walk.elapsed || 0) + stepDt;
+   const t = walk.elapsed - (walk.delay || 0) / 1000;
    if (t < 0) return;
    const cat = extras.catGroup;
    if (walk.state === "walking") {
@@ -11834,7 +12379,7 @@ function blocksMatchBlueprint(bp) {
      walk.z = z;
      if (p >= 1) {
        walk.state = "entering";
-       walk.start = now;
+       walk.elapsed = 0;
        walk.delay = 0;
        if (getAudience() === "calm") { try { playCatSound("purr"); } catch (err) {} }
      }
@@ -11866,12 +12411,13 @@ function blocksMatchBlueprint(bp) {
      if (getAudience() === "calm") playCatSound("meow");
      return true;
    }
-   /* Tapping the dock or the path calls the cat out for another walk home. */
-   const walk = extras.catWalk;
-   if (walk.state === "idle" || walk.state === "inside") {
-     startCatWalk(h, 0.15);
-     return true;
-   }
+  /* Tapping the dock or the path calls the cat out for another walk home. */
+  const walk = extras.catWalk;
+  extras.pathPulse = { t: 0, dur: 0.7 };
+  if (walk.state === "idle" || walk.state === "inside") {
+    startCatWalk(h, 0.15);
+    return true;
+  }
    return false;
  }
 
@@ -12029,34 +12575,39 @@ function blocksMatchBlueprint(bp) {
    const horizonCol = horizonBase.lerp(new THREE.Color(0x16253F), night);
    const hazeCol = hazeBase.lerp(new THREE.Color(0x263756), night);
    const waterCol = waterBase.lerp(new THREE.Color(0x081428), night);
-   const sunCol = new THREE.Color(0xFF9D52).lerp(new THREE.Color(0xFFF4E0), dayW);
+  /* Filmic sun: soft peach-gold at golden hour, warm off-white at noon (never neon). */
+  const sunCol = new THREE.Color(0xFFC07A).lerp(new THREE.Color(0xFFF3E2), dayW);
 
-   if (useMoon) {
-     h.sunLight.color.set(0xA9C2FF);
-     h.sunLight.intensity = 0.55 + 0.35 * night;
-   } else {
-     h.sunLight.color.copy(new THREE.Color(0xFFB067)).lerp(new THREE.Color(0xFFF7EA), t);
-     h.sunLight.intensity = (2.05 + 0.6 * t) * (1 - night * 0.85);
-   }
-   h.hemi.color.copy(topCol).lerp(new THREE.Color(0xFFFFFF), 0.25);
-   h.hemi.groundColor.set("#3b4a3a").lerp(new THREE.Color(0x0B1420), night);
-   h.hemi.intensity = (0.52 + 0.2 * t) * (1 - 0.55 * night);
-   h.ambient.intensity = (0.12 + 0.06 * t) * (1 - 0.4 * night) + 0.04;
-   h.fill.intensity = (0.22 + 0.1 * t) * (1 - 0.5 * night) + 0.05 * night;
+  if (useMoon) {
+    h.sunLight.color.set(0xA9C2FF);
+    h.sunLight.intensity = 0.55 + 0.35 * night;
+  } else {
+    h.sunLight.color.copy(new THREE.Color(0xFFC07A)).lerp(new THREE.Color(0xFFF3E2), t);
+    h.sunLight.intensity = (2.05 + 0.6 * t) * (1 - night * 0.85);
+  }
+  h.hemi.color.copy(topCol).lerp(new THREE.Color(0xFFFFFF), 0.25);
+  h.hemi.groundColor.set("#4a5a48").lerp(new THREE.Color(0x0B1420), night);
+  h.hemi.intensity = (0.5 + 0.18 * t) * (1 - 0.5 * night);
+  /* Lifted shadow floor: 35mm film look keeps deep shadows readable instead of crushing to black. */
+  h.ambient.intensity = (0.16 + 0.05 * t) * (1 - 0.35 * night) + 0.05;
+  h.fill.intensity = (0.22 + 0.1 * t) * (1 - 0.5 * night) + 0.05 * night;
    if (h.tutorHemi) {
      /* Golden-hour hemisphere: warm peach sky at low sun, crisp daylight at noon, dew adds soft bounce */
      h.tutorHemi.color.copy(new THREE.Color(0xFFB870)).lerp(new THREE.Color(0xFFF3DE), dayW);
      h.tutorHemi.groundColor.copy(new THREE.Color(0x4A5636)).lerp(new THREE.Color(0x16202A), night);
      h.tutorHemi.intensity = (0.2 + 0.34 * goldenW + dew * 0.0016) * (1 - 0.55 * night);
    }
-   h.renderer.toneMappingExposure = 1.05 + 0.07 * t - 0.08 * night;
-   if ("environmentIntensity" in h.scene) h.scene.environmentIntensity = (0.62 - 0.28 * night) * (0.85 + 0.15 * dayW);
+  /* Filmic exposure: gentle warm lift at golden hour, dew softens highlights, night stays under 1.0 */
+  h.renderer.toneMappingExposure = 1.03 + 0.05 * t - 0.11 * night + Math.min(0.02, dew * 0.0003);
+  if ("environmentIntensity" in h.scene) h.scene.environmentIntensity = (0.62 - 0.28 * night) * (0.85 + 0.15 * dayW);
+  h.grade = { t: t, dayW: dayW, goldenW: goldenW, night: night, dew: dew, sunCol: sunCol, sunDir: sunDir };
 
-   const fogCol = horizonCol.clone().lerp(hazeCol, 0.35);
-   h.scene.fog.color.copy(fogCol);
-   if (h.scene.fog.isFogExp2) {
-     h.scene.fog.density = 0.0105 + dew * 0.000045 + night * 0.0035;
-   } else {
+  /* Pacific-Northwest haze: warm horizon blended toward cool slate mist so distance reads photographic. */
+  const fogCol = horizonCol.clone().lerp(hazeCol, 0.42).lerp(new THREE.Color(0x6E7F8C), 0.10 + dew * 0.0008);
+  h.scene.fog.color.copy(fogCol);
+  if (h.scene.fog.isFogExp2) {
+    h.scene.fog.density = 0.0088 + goldenW * 0.0032 + dew * 0.00005 + night * 0.0046;
+  } else {
      h.scene.fog.near = Math.max(12, 26 - dew * 0.12);
      h.scene.fog.far = Math.max(46, 88 - dew * 0.25);
    }
@@ -12094,10 +12645,15 @@ function blocksMatchBlueprint(bp) {
      h.waterFallback.material.roughness = 0.06 + night * 0.06;
      h.waterFallback.material.envMapIntensity = 1.1 + 0.4 * (1 - night);
    }
-   if (h.shore) {
-     h.shore.material.color.copy(new THREE.Color(0xFFFFFF).lerp(new THREE.Color(0x44557A), night * 0.85));
-     h.shore.material.opacity = 0.6 * (0.75 + 0.25 * dayW) * (1 - 0.35 * night);
-   }
+  if (h.shore) {
+    h.shore.material.color.copy(new THREE.Color(0xFFFFFF).lerp(new THREE.Color(0x44557A), night * 0.85));
+    h.shore.material.opacity = 0.42 * (0.75 + 0.25 * dayW) * (1 - 0.35 * night);
+  }
+  if (h.wetShore) {
+    h.wetShore.material.opacity = (0.24 + 0.10 * goldenW + dew * 0.0004) * (1 - 0.4 * night);
+    h.wetShore.material.roughness = 0.18 + 0.12 * night;
+    h.wetShore.material.color.set(0x6B5B47).lerp(new THREE.Color(0x2E3A4C), night * 0.8);
+  }
 
    if (h.sunSprite) {
      h.sunSprite.position.copy(sunDir).multiplyScalar(58);
@@ -12466,11 +13022,14 @@ function bindHeroCanvasInteraction(h) {
        applyMaterializeVisuals(h.matProgress);
      }
 
-     const reduceMotion = !!(reduceMotionQuery && reduceMotionQuery.matches);
-     const motionScale = reduceMotion ? 0.18 : (getAudience() === "calm" ? 0.72 : 1);
-     h.animTime += dt * motionScale;
+    const reduceMotion = !!(reduceMotionQuery && reduceMotionQuery.matches);
+    const motionScale = reduceMotion ? 0.18 : (getAudience() === "calm" ? 0.72 : 1);
+    h.animTime += dt * motionScale;
+    h.windPhase = h.animTime;
+    if (h.windUniform) h.windUniform.value = h.animTime;
+    updateLightShafts(h, reduceMotion);
 
-     if (h.water) {
+    if (h.water) {
        h.water.material.uniforms.time.value = h.animTime * 0.8;
      } else if (h.waterFallback) {
        const nm = h.waterFallback.material.normalMap;
@@ -12511,10 +13070,16 @@ function bindHeroCanvasInteraction(h) {
        if (tw.t >= 1) h.cameraTween = null;
      }
 
-     h.controls.update();
-     if (h.composer) h.composer.render(dt);
-     else h.renderer.render(h.scene, h.camera);
-   }
+    h.controls.update();
+    if (h.composer) h.composer.render(dt);
+    else h.renderer.render(h.scene, h.camera);
+    /* One-time shader warm-up after the first frame: precompiles hidden cat/shell/path materials with the live
+       environment + light rig so the first path toggle or cat walk never hitches on iPad or software GL. */
+    if (!h.warmCompiled) {
+      h.warmCompiled = true;
+      try { if (h.renderer && h.renderer.compile) h.renderer.compile(h.scene, h.camera); } catch (err) {}
+    }
+  }
    h.frameId = requestAnimationFrame(frame);
  }
 
