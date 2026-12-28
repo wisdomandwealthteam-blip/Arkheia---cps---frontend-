@@ -1,0 +1,338 @@
+/**
+ * sensory.js — Volume, Voice, Calm Mode, lighting mood, and prefers-reduced-motion.
+ * No timers: audio uses Web Audio parameter automation and the browser's audio clock.
+ */
+
+export const MOODS = Object.freeze([
+  { id: 'sunlit', label: 'Sunlit', hint: 'Bright morning valley' },
+  { id: 'golden', label: 'Golden', hint: 'Warm late-afternoon light' },
+  { id: 'dusk', label: 'Dusk', hint: 'Soft blue hour with glowing windows' },
+]);
+
+const STORAGE_KEY = 'ridge-builder-sensory-v2';
+const VALID_MOODS = new Set(MOODS.map((mood) => mood.id));
+
+const CHIMES = Object.freeze({
+  snap: [
+    { f: 523.25, at: 0, dur: 0.5, level: 0.7 },
+    { f: 783.99, at: 0.07, dur: 0.55, level: 0.45 },
+  ],
+  complete: [
+    { f: 523.25, at: 0, dur: 0.7, level: 0.65 },
+    { f: 659.25, at: 0.09, dur: 0.7, level: 0.6 },
+    { f: 783.99, at: 0.18, dur: 0.8, level: 0.55 },
+    { f: 1046.5, at: 0.3, dur: 0.95, level: 0.42 },
+  ],
+  undo: [
+    { f: 392.0, at: 0, dur: 0.45, level: 0.5 },
+    { f: 329.63, at: 0.06, dur: 0.5, level: 0.4 },
+  ],
+  reset: [
+    { f: 440.0, at: 0, dur: 0.55, level: 0.4 },
+    { f: 329.63, at: 0.1, dur: 0.65, level: 0.35 },
+  ],
+});
+
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function loadState() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function makeNoiseBuffer(ctx, seconds, brown = false) {
+  const length = Math.floor(ctx.sampleRate * seconds);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < length; i += 1) {
+    const white = Math.random() * 2 - 1;
+    if (brown) {
+      last = (last + 0.02 * white) / 1.02;
+      data[i] = last * 3.4;
+    } else {
+      data[i] = white * 0.72;
+    }
+  }
+  return buffer;
+}
+
+export class SensoryController {
+  constructor({ onChange = () => {}, onMood = () => {} } = {}) {
+    const saved = loadState();
+    this.onChange = onChange;
+    this.onMood = onMood;
+    this.state = {
+      sound: Boolean(saved.sound),
+      volume: Number.isFinite(saved.volume) ? clamp(saved.volume, 0, 1) : 0.6,
+      voice: Boolean(saved.voice),
+      calm: Boolean(saved.calm),
+      mood: VALID_MOODS.has(saved.mood) ? saved.mood : 'sunlit',
+    };
+    this.voiceSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
+    this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.reducedMotion = this.motionQuery.matches;
+    this.audio = null;
+    this.needsUnlock = this.state.sound;
+
+    this._handleMotionChange = (event) => {
+      this.reducedMotion = event.matches;
+      this._applyRoot();
+      this._emit();
+    };
+    this.motionQuery.addEventListener('change', this._handleMotionChange);
+
+    this._handleUnlock = () => {
+      this.needsUnlock = false;
+      this._removeUnlockListeners();
+      if (!this.state.sound) return;
+      const audio = this._ensureAudio();
+      if (!audio) return;
+      audio.ctx.resume().then(() => this._syncAudio()).catch(() => {});
+    };
+
+    this._applyRoot();
+    if (this.needsUnlock) this._armUnlock();
+  }
+
+  get motionScale() {
+    if (this.reducedMotion) return 0;
+    return this.state.calm ? 0.5 : 1;
+  }
+
+  snapshot() {
+    return {
+      ...this.state,
+      reducedMotion: this.reducedMotion,
+      voiceSupported: this.voiceSupported,
+    };
+  }
+
+  set(key, value) {
+    if (key === 'sound') this.setSound(value);
+    else if (key === 'volume') this.setVolume(value);
+    else if (key === 'voice') this.setVoice(value);
+    else if (key === 'calm') this.setCalm(value);
+    else if (key === 'mood') this.setMood(value);
+  }
+
+  toggle(key) {
+    if (key === 'volume' || key === 'mood') return;
+    this.set(key, !this.state[key]);
+  }
+
+  setSound(on) {
+    this.state.sound = Boolean(on);
+    if (this.state.sound) {
+      const audio = this._ensureAudio();
+      if (audio) {
+        this.needsUnlock = false;
+        this._removeUnlockListeners();
+        audio.ctx.resume().then(() => this._syncAudio()).catch(() => {
+          this.needsUnlock = true;
+          this._armUnlock();
+        });
+      }
+    } else {
+      this._syncAudio();
+      if (this.audio) this.audio.ctx.suspend().catch(() => {});
+    }
+    this._commit();
+  }
+
+  setVolume(value) {
+    const numeric = Number(value);
+    this.state.volume = Number.isFinite(numeric) ? clamp(Math.round(numeric * 100) / 100, 0, 1) : 0.6;
+    this._commit();
+  }
+
+  setVoice(on) {
+    this.state.voice = Boolean(on) && this.voiceSupported;
+    if (!this.state.voice) this.stopSpeaking();
+    this._commit();
+  }
+
+  setCalm(on) {
+    this.state.calm = Boolean(on);
+    this._commit();
+  }
+
+  setMood(id) {
+    if (!VALID_MOODS.has(id)) return;
+    this.state.mood = id;
+    this._commit();
+    this.onMood(id);
+  }
+
+  cycleMood() {
+    const index = MOODS.findIndex((mood) => mood.id === this.state.mood);
+    this.setMood(MOODS[(index + 1) % MOODS.length].id);
+  }
+
+  speak(text) {
+    if (!this.state.voice || !this.voiceSupported || !text) return;
+    const synth = window.speechSynthesis;
+    try {
+      synth.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = this.state.calm ? 0.86 : 0.96;
+      utterance.pitch = 1.02;
+      utterance.volume = clamp(this.state.volume + 0.1, 0, 1);
+      const voices = synth.getVoices();
+      const preferred = voices.find((voice) => /^en(-|_)(US|GB)/i.test(voice.lang) && /samantha|aria|jenny|google us english|female/i.test(voice.name))
+        || voices.find((voice) => /^en(-|_)(US|GB)/i.test(voice.lang))
+        || voices.find((voice) => /^en/i.test(voice.lang));
+      if (preferred) utterance.voice = preferred;
+      synth.speak(utterance);
+    } catch {
+      // Speech is an enhancement; captions always remain visible.
+    }
+  }
+
+  stopSpeaking() {
+    if (!this.voiceSupported) return;
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // Ignore unsupported cancel implementations.
+    }
+  }
+
+  chime(kind = 'snap') {
+    if (!this.state.sound || !this.audio) return;
+    const { ctx, master } = this.audio;
+    if (ctx.state !== 'running') return;
+    const notes = CHIMES[kind] || CHIMES.snap;
+    const scale = this.state.volume * (this.state.calm ? 0.5 : 0.85);
+    if (scale <= 0.001) return;
+    const base = ctx.currentTime;
+    for (const note of notes) {
+      const start = base + note.at;
+      const oscillator = ctx.createOscillator();
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(note.f, start);
+      const envelope = ctx.createGain();
+      const peak = Math.max(0.0002, 0.115 * note.level * scale);
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.exponentialRampToValueAtTime(peak, start + 0.018);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, start + note.dur);
+      oscillator.connect(envelope);
+      envelope.connect(master);
+      oscillator.start(start);
+      oscillator.stop(start + note.dur + 0.04);
+    }
+  }
+
+  _ensureAudio() {
+    if (this.audio) return this.audio;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    try {
+      const ctx = new AudioCtx();
+      const master = ctx.createGain();
+      master.gain.value = 0;
+      master.connect(ctx.destination);
+
+      const ambient = ctx.createGain();
+      ambient.gain.value = this.state.calm ? 0.62 : 1;
+      ambient.connect(master);
+
+      const white = makeNoiseBuffer(ctx, 4.2, false);
+      const brown = makeNoiseBuffer(ctx, 5.2, true);
+
+      const addNoiseLayer = (buffer, filterType, frequency, q, gainValue, offset = 0) => {
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+        source.loopStart = 0;
+        source.loopEnd = buffer.duration;
+        const filter = ctx.createBiquadFilter();
+        filter.type = filterType;
+        filter.frequency.value = frequency;
+        filter.Q.value = q;
+        const gain = ctx.createGain();
+        gain.gain.value = gainValue;
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(ambient);
+        source.start(0, offset % buffer.duration);
+        return gain;
+      };
+
+      // Soft creek water: a band of bright water plus a low rounded body.
+      addNoiseLayer(white, 'bandpass', 1050, 0.55, 0.095);
+      addNoiseLayer(white, 'bandpass', 430, 0.4, 0.065, 1.3);
+      // Airy leaves high in the conifers.
+      addNoiseLayer(white, 'bandpass', 3600, 0.5, 0.009, 2.1);
+      // Slow breeze with a gentle Web Audio LFO (no JavaScript timer).
+      const breezeGain = addNoiseLayer(brown, 'lowpass', 260, 0.3, 0.055, 0.7);
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 0.07;
+      const lfoDepth = ctx.createGain();
+      lfoDepth.gain.value = 0.018;
+      lfo.connect(lfoDepth);
+      lfoDepth.connect(breezeGain.gain);
+      lfo.start();
+
+      this.audio = { ctx, master, ambient };
+      return this.audio;
+    } catch {
+      return null;
+    }
+  }
+
+  _syncAudio() {
+    if (!this.audio) return;
+    const { ctx, master, ambient } = this.audio;
+    const now = ctx.currentTime;
+    const target = this.state.sound ? this.state.volume * (this.state.calm ? 0.5 : 0.62) : 0;
+    master.gain.cancelScheduledValues(now);
+    master.gain.setTargetAtTime(target, now, 0.07);
+    ambient.gain.setTargetAtTime(this.state.calm ? 0.62 : 1, now, 0.15);
+  }
+
+  _armUnlock() {
+    window.addEventListener('pointerdown', this._handleUnlock, { once: true, passive: true });
+    window.addEventListener('keydown', this._handleUnlock, { once: true });
+  }
+
+  _removeUnlockListeners() {
+    window.removeEventListener('pointerdown', this._handleUnlock);
+    window.removeEventListener('keydown', this._handleUnlock);
+  }
+
+  _applyRoot() {
+    const root = document.documentElement;
+    root.dataset.calm = String(this.state.calm);
+    root.dataset.mood = this.state.mood;
+    root.dataset.reducedMotion = String(this.reducedMotion);
+  }
+
+  _save() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+    } catch {
+      // Private browsing or blocked storage: settings still work for this visit.
+    }
+  }
+
+  _commit() {
+    this._save();
+    this._applyRoot();
+    this._syncAudio();
+    this._emit();
+  }
+
+  _emit() {
+    this.onChange(this.snapshot());
+  }
+}

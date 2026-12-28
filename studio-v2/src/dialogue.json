@@ -1,0 +1,196 @@
+{
+  "speakers": {
+    "wisdom": {
+      "name": "Wisdom",
+      "role": "Older sister · Builder",
+      "color": "#d9794f",
+      "glyph": "W"
+    },
+    "forever": {
+      "name": "Forever",
+      "role": "Little sister · Invites",
+      "color": "#f0c84b",
+      "glyph": "F"
+    },
+    "cat": {
+      "name": "Cat",
+      "role": "Clue friend",
+      "color": "#e6a06a",
+      "glyph": "C"
+    },
+    "owl": {
+      "name": "Owl",
+      "role": "Clue friend",
+      "color": "#b89a7a",
+      "glyph": "O"
+    }
+  },
+  "lines": {
+    "forever.invite": {
+      "speaker": "forever",
+      "text": "Come on! Let's build something!",
+      "caption": "Forever waves you toward the sunlit ridge."
+    },
+    "wisdom.hello": {
+      "speaker": "wisdom",
+      "text": "I'm Wisdom. We'll take it one stone at a time.",
+      "caption": "Wisdom adjusts her backpack and smiles."
+    },
+    "wisdom.steps_intro": {
+      "speaker": "wisdom",
+      "text": "Golden previews show where each stone snaps. Tap the glow or press Add.",
+      "caption": "The cliffside steps climb toward the cabin."
+    },
+    "cat.steps_check": {
+      "speaker": "cat",
+      "text": "Meow! Check by the steps!",
+      "caption": "Cat pads toward the foot of the climb."
+    },
+    "forever.build": {
+      "speaker": "forever",
+      "text": "I'll follow you! Every piece snaps right where it belongs.",
+      "caption": "Forever stays close behind Wisdom."
+    },
+    "cat.steps_almost": {
+      "speaker": "cat",
+      "text": "Meow! One more step to the porch!",
+      "caption": "Cat watches the top step glow."
+    },
+    "wisdom.steps_done": {
+      "speaker": "wisdom",
+      "text": "The steps feel strong. Now the cabin is easy to reach.",
+      "caption": "The cliffside steps are complete."
+    },
+    "forever.steps_cheer": {
+      "speaker": "forever",
+      "text": "You did it! Let's see what's next!",
+      "caption": "Forever bounces on her heels."
+    },
+    "owl.bridge_intro": {
+      "speaker": "owl",
+      "text": "Hoo! The bridge needs one more stone!",
+      "caption": "Owl swivels toward the creek crossing."
+    },
+    "wisdom.bridge_plan": {
+      "speaker": "wisdom",
+      "text": "Four timber sections, one sure crossing. Start from the west bank.",
+      "caption": "Wisdom points to the golden bridge preview."
+    },
+    "owl.bridge_almost": {
+      "speaker": "owl",
+      "text": "Hoo! The bridge needs one more stone!",
+      "caption": "Owl lifts a wing toward the last gap."
+    },
+    "wisdom.bridge_done": {
+      "speaker": "wisdom",
+      "text": "Solid as cedar. The creek sounds close beneath it.",
+      "caption": "The timber bridge is complete."
+    },
+    "forever.bridge_cheer": {
+      "speaker": "forever",
+      "text": "We can cross! I'll race you—slowly.",
+      "caption": "Forever laughs by the rails."
+    },
+    "cat.lantern_intro": {
+      "speaker": "cat",
+      "text": "Meow! A little light for the trail?",
+      "caption": "Cat looks toward the first lantern post."
+    },
+    "wisdom.lantern_plan": {
+      "speaker": "wisdom",
+      "text": "Lanterns will keep the path warm when the valley dims.",
+      "caption": "Wisdom sets the next lantern in place."
+    },
+    "owl.lantern_almost": {
+      "speaker": "owl",
+      "text": "Hoo! One more lantern for the ridge.",
+      "caption": "Owl's feathers ruffle softly."
+    },
+    "wisdom.lanterns_done": {
+      "speaker": "wisdom",
+      "text": "Every path has its glow now.",
+      "caption": "All four lanterns stand along the trail."
+    },
+    "forever.lanterns_cheer": {
+      "speaker": "forever",
+      "text": "It looks like a storybook!",
+      "caption": "Forever spins once and points at the lights."
+    },
+    "wisdom.undo": {
+      "speaker": "wisdom",
+      "text": "We can set that piece aside and try again. No hurry.",
+      "caption": "Undo is instant."
+    },
+    "wisdom.reset": {
+      "speaker": "wisdom",
+      "text": "A clear ridge. Let's begin wherever you like.",
+      "caption": "Every build is reset, ready for a new idea."
+    },
+    "forever.select_steps": {
+      "speaker": "forever",
+      "text": "Steps first? I'll follow right behind you!",
+      "caption": "Forever points toward the climb."
+    },
+    "forever.select_bridge": {
+      "speaker": "forever",
+      "text": "The bridge! Let's connect the two sides.",
+      "caption": "Forever skips toward the west bank."
+    },
+    "forever.select_lanterns": {
+      "speaker": "forever",
+      "text": "Lanterns! I know just where they glow best.",
+      "caption": "Forever cups her hands around an imaginary light."
+    },
+    "wisdom.all_complete": {
+      "speaker": "wisdom",
+      "text": "Steps, bridge, lanterns. You built a place where everyone can gather.",
+      "caption": "The whole ridge is complete."
+    },
+    "forever.all_complete": {
+      "speaker": "forever",
+      "text": "Wisdom & Forever: Ridge Builder! We made it together.",
+      "caption": "Forever cheers, and the cabin glows softly."
+    },
+    "cat.all_complete": {
+      "speaker": "cat",
+      "text": "Meow! Best ridge ever!",
+      "caption": "Cat curls up by the warm steps."
+    },
+    "owl.all_complete": {
+      "speaker": "owl",
+      "text": "Hoo! A fine place to rest.",
+      "caption": "Owl settles on the perch."
+    },
+    "wisdom.calm_on": {
+      "speaker": "wisdom",
+      "text": "Calm mode on. Softer motion, softer sound.",
+      "caption": "Take all the time you need."
+    },
+    "forever.calm_off": {
+      "speaker": "forever",
+      "text": "Ready to explore the whole valley again!",
+      "caption": "Calm mode is off."
+    }
+  },
+  "sequences": {
+    "welcome": ["forever.invite", "wisdom.hello"],
+    "select_steps": ["forever.select_steps"],
+    "select_bridge": ["forever.select_bridge"],
+    "select_lanterns": ["forever.select_lanterns"],
+    "first_build": ["forever.build"],
+    "steps_intro": ["cat.steps_check", "wisdom.steps_intro"],
+    "steps_almost": ["cat.steps_almost"],
+    "steps_done": ["wisdom.steps_done", "forever.steps_cheer"],
+    "bridge_intro": ["owl.bridge_intro", "wisdom.bridge_plan"],
+    "bridge_almost": ["owl.bridge_almost"],
+    "bridge_done": ["wisdom.bridge_done", "forever.bridge_cheer"],
+    "lanterns_intro": ["cat.lantern_intro", "wisdom.lantern_plan"],
+    "lanterns_almost": ["owl.lantern_almost"],
+    "lanterns_done": ["wisdom.lanterns_done", "forever.lanterns_cheer"],
+    "undo": ["wisdom.undo"],
+    "reset": ["wisdom.reset"],
+    "all_complete": ["wisdom.all_complete", "forever.all_complete", "cat.all_complete", "owl.all_complete"],
+    "calm_on": ["wisdom.calm_on"],
+    "calm_off": ["forever.calm_off"]
+  }
+}
