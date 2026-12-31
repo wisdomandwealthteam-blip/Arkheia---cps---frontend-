@@ -34,6 +34,7 @@ const jsonResponse = (data, status = 200) => ({
 const formElement = (tree) => walk(tree, (element) => element.type === "form");
 const field = (tree, id) => walk(tree, (element) => element.props?.id === id);
 const preventDefault = () => {};
+const flush = () => new Promise((resolve) => setImmediate(resolve));
 
 function page() {
   const harness = componentHarness(GovernanceCheckPage, { apiKey: "test-api-key" });
@@ -172,6 +173,7 @@ test("editing while POST is pending removes loading and ignores the old receipt"
   const pending = formElement(harness.tree).props.onSubmit({ preventDefault });
   harness.render();
   assert.equal(button(harness.tree, "Generating preview...").props.disabled, true);
+  await flush();
   field(harness.tree, "governance-confidence").props.onChange(0.99);
   harness.render();
   resolve(jsonResponse(fixture()));
@@ -192,6 +194,7 @@ test("loading a preset while POST is pending invalidates the earlier response", 
   harness.render();
   const pending = formElement(harness.tree).props.onSubmit({ preventDefault });
   harness.render();
+  await flush();
   button(harness.tree, "Load Compliant AI Output (Triggers PASS)").props.onClick();
   harness.render();
   resolve(jsonResponse(fixture()));
@@ -233,6 +236,7 @@ test("pending GET is ignored after back navigation or unmount", async () => {
   globalThis.fetch = () => new Promise((done) => { resolve = done; });
   const pending = button(harness.tree, "View full receipt →").props.onClick();
   harness.render();
+  await flush();
   button(harness.tree, "← Back to preview").props.onClick();
   harness.render();
   resolve(jsonResponse(fixture()));
@@ -242,6 +246,7 @@ test("pending GET is ignored after back navigation or unmount", async () => {
   assert.equal(text(expand(harness.tree)).includes("SHA-256 digest"), false);
   const pendingAgain = button(harness.tree, "View full receipt →").props.onClick();
   harness.render();
+  await flush();
   harness.unmount();
   resolve(jsonResponse(fixture()));
   await pendingAgain;

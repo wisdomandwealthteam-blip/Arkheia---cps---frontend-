@@ -241,6 +241,7 @@ test("caller abort cancels and invalidates ignored-transport requests, including
   mockFetch(t, async (url, options) => { calls += 1; transportSignal = options.signal; return new Promise(() => {}); });
   const controller = new AbortController();
   const promise = fetchClearanceHead({ signal: controller.signal });
+  await flush();
   controller.abort();
   await assert.rejects(promise, { code: "aborted" });
   assert.equal(transportSignal.aborted, true);
@@ -310,6 +311,7 @@ test("all scenario buttons disable in flight and a ref prevents duplicate stale-
   harness.render();
   const staleClick = button(harness.tree, DEMO_SCENARIOS[0].label).props.onClick;
   const first = staleClick();
+  await flush();
   await staleClick();
   harness.render();
   for (const item of DEMO_SCENARIOS) assert.equal(button(harness.tree, item.label).props.disabled, true);
@@ -364,6 +366,7 @@ test("later telemetry refresh invalidates an earlier response even when fetch ig
     return response({ ...headFixture(), length: 99 });
   });
   const harness = renderVerifier(t);
+  await flush();
   await button(harness.tree, "Refresh live telemetry").props.onClick();
   assert.equal(firstSignal.aborted, true);
   assert.match(verifierText(harness), /Receipt count \(length\)99/);
@@ -383,6 +386,7 @@ test("unmount aborts both resources and discarded late success cannot render a v
   const harness = renderVerifier(t);
   const click = button(harness.tree, DEMO_SCENARIOS[0].label).props.onClick;
   const pendingClick = click();
+  await flush();
   harness.unmount();
   assert.ok(signals.every((signal) => signal.aborted));
   headPending.resolve(response(headFixture()));

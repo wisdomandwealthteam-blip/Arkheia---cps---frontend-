@@ -221,24 +221,24 @@ test("orders validates shapes, duplicate IDs and strips extra Stripe/customer/PI
 });
 test("bounded timeout covers fetch and response body even when transport ignores AbortSignal", async () => {
   globalThis.fetch = async () => new Promise(() => {});
-  await assert.rejects(request("/health", { timeoutMs: 5 }), { code: "timeout" });
+  await assert.rejects(request("/test-endpoint", { timeoutMs: 5 }), { code: "timeout" });
   globalThis.fetch = async () => json(null, 200, { json: () => new Promise(() => {}) });
-  await assert.rejects(request("/health", { timeoutMs: 5 }), { code: "timeout" });
+  await assert.rejects(request("/test-endpoint", { timeoutMs: 5 }), { code: "timeout" });
 });
 test("pre-aborted and in-flight caller cancellation is bounded and rejects ignored transports", async () => {
   let calls = 0; globalThis.fetch = async () => { calls++; return new Promise(() => {}); };
   const controller = new AbortController(); controller.abort();
-  await assert.rejects(request("/health", { signal: controller.signal }), { code: "aborted" }); assert.equal(calls, 0);
-  const active = new AbortController(); const pending = request("/health", { signal: active.signal }); active.abort();
+  await assert.rejects(request("/test-endpoint", { signal: controller.signal }), { code: "aborted" }); assert.equal(calls, 0);
+  const active = new AbortController(); const pending = request("/test-endpoint", { signal: active.signal }); active.abort();
   await assert.rejects(pending, { code: "aborted" });
 });
 test("unexpected JSON, redirects, echoed tokens and private network details never become success or visible capability text", async () => {
-  globalThis.fetch = async () => json({}, 200, { redirected: true }); await assert.rejects(request("/health"), { code: "invalid_response" });
-  globalThis.fetch = async () => json(null); await assert.rejects(request("/health"), { code: "invalid_response" });
+  globalThis.fetch = async () => json({}, 200, { redirected: true }); await assert.rejects(request("/test-endpoint"), { code: "invalid_response" });
+  globalThis.fetch = async () => json(null); await assert.rejects(request("/test-endpoint"), { code: "invalid_response" });
   globalThis.fetch = async () => json({ detail: `failed ${OWNER} cs_synthetic` }, 503);
-  await assert.rejects(request("/health"), (error) => !error.message.includes(OWNER) && !error.message.includes("cs_synthetic") && error.detail === undefined);
+  await assert.rejects(request("/test-endpoint"), (error) => !error.message.includes(OWNER) && !error.message.includes("cs_synthetic") && error.detail === undefined);
   globalThis.fetch = async () => { throw new Error(`private ${OWNER}`); };
-  await assert.rejects(request("/health"), (error) => !error.message.includes(OWNER) && error.code === "offline");
+  await assert.rejects(request("/test-endpoint"), (error) => !error.message.includes(OWNER) && error.code === "offline");
 });
 test("clearance head and demo share alternate origin but stay strictly credential-free", async () => {
   const calls = [];

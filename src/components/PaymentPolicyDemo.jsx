@@ -79,8 +79,9 @@ export function PilotInquiryForm() {
     try {
       await submitPilotInquiry({ name, email, workflow, prevent, botField });
       setSentTo(email.trim());
-    } catch {
-      setNotice("Delivery could not be confirmed. Your text is still here; please retry, or use the backup email link below.");
+    } catch (error) {
+      const detail = typeof error?.message === "string" ? ` ${error.message}` : "";
+      setNotice(`Delivery could not be confirmed. Your text is still here; please retry, or use the backup email link below.${detail}`);
     } finally { setSending(false); }
   }
 
