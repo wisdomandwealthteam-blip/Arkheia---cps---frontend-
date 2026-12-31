@@ -1,5 +1,6 @@
 // Dedicated credential-free demo transport sharing the configured API origin.
 import { API_BASE_URL } from "./apiOrigin.js";
+import { requireBackendContract } from "./backendContract.js";
 export const CLEARANCE_API_URL = API_BASE_URL;
 export const DEMO_SCHEMA = "ARKHEIA/clearance/demo-verify/response/v1";
 export const DEMO_POLICY_VERSION = "arkheia.mandate-aegis/1.0.1";
@@ -132,6 +133,14 @@ async function requestJson(path, { scenario, signal, timeoutMs = REQUEST_TIMEOUT
 
   const run = async () => {
     if (controller.signal.aborted) throw new ClearanceError("aborted", "The clearance request was cancelled.");
+    try {
+      await requireBackendContract({ signal: controller.signal, timeoutMs: timeout });
+    } catch (error) {
+      const code = error.code === "backend_timeout" ? "timeout"
+        : error.code === "backend_aborted" ? "aborted"
+        : error.code || "backend_unavailable";
+      throw new ClearanceError(code, error.message);
+    }
     const response = await fetch(`${CLEARANCE_API_URL}${path}`, {
       method: scenario === undefined ? "GET" : "POST",
       headers: scenario === undefined ? { Accept: "application/json" } : { Accept: "application/json", "Content-Type": "application/json" },

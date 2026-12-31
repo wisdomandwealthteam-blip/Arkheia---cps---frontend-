@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "../utils/apiOrigin.js";
+import { requireBackendContract } from "../utils/backendContract.js";
 import { readHarmonyPublicKey } from "../utils/harmonyGateway.js";
 import { canonical, sha256 } from "./core.js";
 
@@ -96,6 +97,7 @@ export async function requestHarmonyPhase2(path, payload, expected, {
 } = {}) {
   if (!publicKey) throw new Error("VITE_HARMONY_PUBLIC_KEY is not configured.");
   if (typeof fetchImpl !== "function") throw new Error("Fetch is unavailable.");
+  await requireBackendContract({ fetchImpl, timeoutMs: 10000 });
   const response = await fetchImpl(`${apiOrigin}${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -135,6 +137,7 @@ export async function attemptHarmonyScreen(text, {
 } = {}) {
   try {
     if (typeof fetchImpl !== "function") throw new Error("Fetch is unavailable.");
+    await requireBackendContract({ fetchImpl, timeoutMs: 10000 });
     const response = await fetchImpl(`${apiOrigin}/api/harmony/scratchpad/screen`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

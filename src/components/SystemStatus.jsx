@@ -10,10 +10,10 @@ export default function SystemStatus() {
     let cancelled = false;
     api
       .health()
-      .then((res) => {
+      .then((result) => {
         if (!cancelled) {
-          setStatus("online");
-          setInfo(res);
+          setStatus(result.state);
+          setInfo(result);
         }
       })
       .catch(() => {
@@ -24,25 +24,31 @@ export default function SystemStatus() {
     };
   }, []);
 
-  const dotColor =
-    status === "online"
-      ? "text-risk-low"
-      : status === "offline"
-      ? "text-risk-high"
-      : "text-gray-400";
+  const dotColor = status === "available" ? "text-risk-low"
+    : status === "checking" ? "text-gray-400"
+    : "text-risk-high";
+  const label = status === "checking" ? "Checking…"
+    : status === "available" ? "Online"
+    : status === "mismatch" ? "Version mismatch"
+    : "Offline";
+  const description = status === "mismatch"
+    ? "The backend API version is incompatible. Live actions are unavailable."
+    : status === "unavailable" || status === "offline"
+    ? "The backend is unavailable. Live actions are unavailable."
+    : undefined;
 
   return (
     <div
       className="flex items-center gap-1.5 font-display text-xs text-ink/60"
-      title={status === "online" ? `Backend v${info?.version ?? "?"}` : undefined}
+      title={description ?? (status === "available" ? `Backend API v${info?.api_contract_version}` : undefined)}
+      role="status"
+      aria-label={description ?? label}
     >
       <span className={dotColor} aria-hidden="true">
         ●
       </span>
       <span>
-        {status === "checking" && "Checking…"}
-        {status === "online" && "Online"}
-        {status === "offline" && "Offline"}
+        {label}
       </span>
     </div>
   );

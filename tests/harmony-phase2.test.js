@@ -54,6 +54,11 @@ const responseBody = (receipt) => ({
   candidate_sha256: candidateHash,
   receipt,
 });
+const healthy = () => ({
+  ok: true,
+  status: 200,
+  json: async () => ({ status: "ok", api_contract_version: "1.0.1" }),
+});
 
 test("Phase 2 accepts a trusted Ed25519 receipt bound to this verification request", async () => {
   const signed = await signedReceipt(request);
@@ -63,6 +68,7 @@ test("Phase 2 accepts a trusted Ed25519 receipt bound to this verification reque
     apiOrigin: "https://api.example.test",
     publicKey: signed.publicKey,
     fetchImpl: async (url, options) => {
+      if (url.endsWith("/health")) return healthy();
       calls.push({ url, options });
       return { ok: true, json: async () => body };
     },
@@ -77,7 +83,9 @@ test("Phase 2 accepts a trusted Ed25519 receipt bound to this verification reque
 
 test("Phase 2 fails closed on missing key, non-2xx, HOLD, absent receipt, and bad signatures", async () => {
   const signed = await signedReceipt(request);
-  const fetchWith = (body, ok = true) => async () => ({ ok, status: 503, json: async () => body });
+  const fetchWith = (body, ok = true) => async (url) => url.endsWith("/health")
+    ? healthy()
+    : ({ ok, status: 503, json: async () => body });
   const cases = [
     { name: "missing trusted key", options: { fetchImpl: fetchWith(responseBody(signed.receipt)) } },
     { name: "non-2xx response", options: { publicKey: signed.publicKey, fetchImpl: fetchWith({}, false) } },
@@ -114,7 +122,9 @@ test("Phase 2 rejects a signature with a mismatched request digest or result bin
   tampered.candidate_sha256 = "f".repeat(64);
   const attempt = await attemptHarmonyPhase2("/api/harmony/verify", request, expected, {
     publicKey: valid.publicKey,
-    fetchImpl: async () => ({ ok: true, json: async () => tampered }),
+    fetchImpl: async (url) => url.endsWith("/health")
+      ? healthy()
+      : ({ ok: true, json: async () => tampered }),
   });
   assert.equal(attempt.verified, false);
   assert.match(attempt.notice, /did not match the submitted Harmony operation/);
@@ -125,6 +135,7 @@ test("scratchpad gateway results stay unsigned advisory and HOLD blocks promotio
   const result = await attemptHarmonyScreen("A harmless draft.", {
     apiOrigin: "https://api.example.test",
     fetchImpl: async (url, options) => {
+      if (url.endsWith("/health")) return healthy();
       calls.push({ url, options });
       return {
         ok: true,
@@ -142,7 +153,7 @@ test("scratchpad gateway results stay unsigned advisory and HOLD blocks promotio
   assert.equal(calls[0].options.body, canonical({ content: "A harmless draft." }));
 
   const held = await attemptHarmonyScreen("person@example.com", {
-    fetchImpl: async () => ({
+    fetchImpl: async (url) => url.endsWith("/health") ? healthy() : ({
       ok: true,
       json: async () => ({
         status: "HOLD",
@@ -156,7 +167,7 @@ test("scratchpad gateway results stay unsigned advisory and HOLD blocks promotio
   assert.equal("verified" in held, false);
 
   const unavailable = await attemptHarmonyScreen("A harmless draft.", {
-    fetchImpl: async () => ({ ok: false, status: 503 }),
+    fetchImpl: async (url) => url.endsWith("/health") ? healthy() : ({ ok: false, status: 503 }),
   });
   assert.equal(unavailable.status, "UNAVAILABLE");
   assert.match(unavailable.notice, /HTTP 503/);

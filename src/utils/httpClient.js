@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "./apiOrigin.js";
+import { verifyBackendContract } from "./backendContract.js";
 export const REQUEST_TIMEOUT_MS = 15000;
 
 export class ApiError extends Error {
@@ -34,6 +35,14 @@ export async function request(path, { method = "GET", body, apiKey, ownerToken, 
   });
   const run = async () => {
     if (controller.signal.aborted) throw new ApiError("The request was cancelled.", 0, "aborted");
+    const contract = await verifyBackendContract({ signal: controller.signal, timeoutMs });
+    if (contract.state !== "available") {
+      const code = contract.state === "mismatch" ? "contract_mismatch"
+        : contract.reason === "timeout" ? "timeout"
+        : contract.reason === "aborted" ? "aborted"
+        : `backend_${contract.reason}`;
+      throw new ApiError(contract.message, 0, code);
+    }
     const response = await fetch(`${API_BASE_URL}${path}`, {
       method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       credentials: "omit", redirect: "error", cache: "no-store", mode: "cors", referrerPolicy: "no-referrer", signal: controller.signal,

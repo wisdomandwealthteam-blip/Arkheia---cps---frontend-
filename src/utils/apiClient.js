@@ -2,8 +2,10 @@ import { request, ApiError } from "./httpClient.js";
 import { ownerRequest, stripeRedirect } from "./ownerSession.js";
 import { validCheckId, validatePreview, validateReport, validateTrial, validateOrders } from "./clearCheckContracts.js";
 import { validStripeSessionId } from "./stripeSession.js";
+import { verifyBackendContract } from "./backendContract.js";
 export { API_BASE_URL } from "./apiOrigin.js";
 export { ApiError };
+export { EXPECTED_API_CONTRACT_VERSION, verifyBackendContract } from "./backendContract.js";
 function checkPath(checkId) {
   if (!validCheckId(checkId)) throw new ApiError("Invalid report identifier.", 0, "invalid_input");
   return `/api/clearcheck/report/${encodeURIComponent(checkId)}`;
@@ -17,7 +19,7 @@ function risk(data) {
 }
 const checkoutResponse = (data) => ({ checkout_url: stripeRedirect(data) });
 export const api = {
-  health: (options) => request("/health", options),
+  health: verifyBackendContract,
   evaluateAuto: (contract, apiKey) => request("/risk/auto", { method: "POST", body: contract, apiKey, validate: risk }),
   evaluateHousing: (contract, apiKey) => request("/risk/housing", { method: "POST", body: contract, apiKey, validate: risk }),
   evaluateAggregate: (payload, apiKey) => request("/risk/aggregate", { method: "POST", body: payload, apiKey }),

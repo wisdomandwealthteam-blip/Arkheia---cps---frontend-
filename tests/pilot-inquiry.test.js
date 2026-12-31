@@ -15,6 +15,11 @@ const RECEIPT = { status: "received", inquiry_id: "inq_" + "a".repeat(32) };
 const VALID = { name: "Sample Buyer", email: "buyer@example.test", workflow: "Automated vendor ACH payouts over $5,000", prevent: "AI agent releasing out-of-policy transfers before review" };
 const preventDefault = () => {};
 const response = (data = RECEIPT, status = 201) => ({ ok: status >= 200 && status < 300, status, redirected: false, json: async () => data });
+function mockFetch(t, fetchImpl) {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = fetchImpl;
+  t.after(() => { globalThis.fetch = originalFetch; });
+}
 const view = (harness) => { harness.render(); return expand(harness.tree); };
 const field = (tree, id) => walk(tree, (node) => node.type === "input" && node.props.id === id);
 const formOf = (tree) => walk(tree, (node) => node.type === "form");
@@ -63,7 +68,7 @@ test("form has required name/email/workflow fields and no Netlify delivery attri
 
 test("invalid input and a filled local honeypot are rejected before any network request", async (t) => {
   let calls = 0;
-  t.mock.method(globalThis, "fetch", async () => { calls++; return response(); });
+  mockFetch(t, async () => { calls++; return response(); });
   await assert.rejects(submitPilotInquiry({ ...VALID, workflow: "ACH account 1234 5678 9012 3456" }));
   await assert.rejects(submitPilotInquiry({ ...VALID, name: "" }));
   await assert.rejects(submitPilotInquiry({ ...VALID, botField: "robot" }));
@@ -78,7 +83,7 @@ test("invalid input and a filled local honeypot are rejected before any network 
 
 test("JSON submission uses the configured CPS origin, only the three contract fields and no credentials", async (t) => {
   const calls = [];
-  t.mock.method(globalThis, "fetch", async (url, options) => { calls.push({ url, options }); return response(); });
+  mockFetch(t, async (url, options) => { calls.push({ url, options }); return response(); });
   assert.deepEqual(await submitPilotInquiry({ ...VALID, name: "  Sample Buyer  " }), RECEIPT);
   assert.equal(calls.length, 1);
   const { url, options } = calls[0];
@@ -98,7 +103,7 @@ test("JSON submission uses the configured CPS origin, only the three contract fi
 });
 
 test("confirmation appears only after a valid backend receipt without echoing buyer details", async (t) => {
-  t.mock.method(globalThis, "fetch", async () => response());
+  mockFetch(t, async () => response());
   const harness = componentHarness(components.PilotInquiryForm);
   await formOf(fillValidInquiry(harness)).props.onSubmit({ preventDefault });
   const after = view(harness);
@@ -107,6 +112,26 @@ test("confirmation appears only after a valid backend receipt without echoing bu
   assert.equal(text(after).includes(VALID.name), false);
   assert.equal(formOf(after), null);
   harness.unmount();
+});
+
+test("contract mismatch blocks pilot submission and explains the incompatibility", async (t) => {
+  let submissions = 0;
+  mockFetch(t, async () => { submissions += 1; return response(); });
+  globalThis.__backendHealthFetchOverride = async () => response({
+    status: "ok",
+    api_contract_version: "0.9.0",
+  });
+  const harness = componentHarness(components.PilotInquiryForm);
+  try {
+    await formOf(fillValidInquiry(harness)).props.onSubmit({ preventDefault });
+    const alert = walk(view(harness), (node) => node.props?.role === "alert");
+    assert.match(text(alert), /backend API version is incompatible/i);
+    assert.equal(submissions, 0);
+    assert.equal(formOf(view(harness)) !== null, true);
+  } finally {
+    delete globalThis.__backendHealthFetchOverride;
+    harness.unmount();
+  }
 });
 
 for (const [label, failingFetch] of [
@@ -120,7 +145,7 @@ for (const [label, failingFetch] of [
   ["redirected response", async () => ({ ...response(), redirected: true })],
 ]) {
   test(`${label} never confirms and keeps all text for retry plus the mailto backup`, async (t) => {
-    t.mock.method(globalThis, "fetch", failingFetch);
+    mockFetch(t, failingFetch);
     const harness = componentHarness(components.PilotInquiryForm);
     await formOf(fillValidInquiry(harness)).props.onSubmit({ preventDefault });
     const after = view(harness);
@@ -136,7 +161,7 @@ for (const [label, failingFetch] of [
 }
 
 test("timeout and cancellation fail closed rather than leaving Sending indefinitely", async (t) => {
-  t.mock.method(globalThis, "fetch", () => new Promise(() => {}));
+  mockFetch(t, () => new Promise(() => {}));
   await assert.rejects(submitPilotInquiry(VALID, { timeoutMs: 10 }), { code: "timeout" });
   const controller = new AbortController(); controller.abort();
   await assert.rejects(submitPilotInquiry(VALID, { signal: controller.signal }), { code: "aborted" });

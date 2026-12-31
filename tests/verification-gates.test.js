@@ -18,6 +18,7 @@ const fixture = (gate, decision = "PASS") => ({
   sha256: "c".repeat(64), timestamp: "2026-11-27T14:00:00.000Z",
 });
 const submit = (harness) => walk(harness.tree, (node) => node.type === "form").props.onSubmit({ preventDefault() {} });
+const flush = () => new Promise((resolve) => setImmediate(resolve));
 
 for (const [gate, config] of Object.entries(VERIFICATION_GATES)) {
   test(`${gate}: presets are fresh, editable inputs with genuinely defective and compliant declarations`, () => {
@@ -130,12 +131,14 @@ for (const [gate, config] of Object.entries(VERIFICATION_GATES)) {
       assert.equal(walk(harness.tree, (node) => node.type === "button" && node.props.type === "submit").props.disabled, true);
       walk(expand(harness.tree), (node) => node.type === "input" && node.props.id === `${gate}-subject`).props.onChange({ target: { value: "EDIT-0002" } });
       harness.render();
+      await flush();
       finish();
       await pending;
       harness.render();
       assert.equal(text(expand(harness.tree)).includes("GATE: PASS"), false);
       const second = submit(harness);
       harness.render();
+      await flush();
       button(harness.tree, `Load Defective ${config.sampleName} (Triggers HOLD)`).props.onClick();
       harness.render();
       finish();
@@ -145,6 +148,7 @@ for (const [gate, config] of Object.entries(VERIFICATION_GATES)) {
       button(harness.tree, `Load Compliant ${config.sampleName} (Triggers PASS)`).props.onClick();
       harness.render();
       const third = submit(harness);
+      await flush();
       harness.unmount();
       finish();
       await third;
@@ -908,6 +912,7 @@ test("provenance: audio selection, studio edits, presets, and unmount invalidate
         const pending = submit(harness);
         harness.render();
         assert.equal(walk(harness.tree, (node) => node.type === "button" && node.props.type === "submit").props.disabled, true);
+        await flush();
         if (action === "unmount") harness.unmount();
         else if (action === "preset") button(harness.tree, "Load Defective Music Provenance (Triggers HOLD)").props.onClick();
         else if (action === "picker" || action === "drop") {

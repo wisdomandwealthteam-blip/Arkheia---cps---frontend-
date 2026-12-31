@@ -301,6 +301,7 @@ test("pending pilot submission disables all buyer fields and submit, rejects dup
     assert.equal(form(page.tree).props["aria-busy"], true);
     assert.equal(button(page.tree, "Sending…").props.disabled, true);
     for (const id of ["pilot-inquiry-name", "pilot-inquiry-email", "pilot-inquiry-workflow", "pilot-inquiry-prevent"]) assert.equal(field(page.tree, id).props.disabled, true, id);
+    await new Promise((resolve) => setImmediate(resolve));
     await form(page.tree).props.onSubmit({ preventDefault });
     assert.equal(calls, 1);
     assert.equal(text(page.tree).includes("We received your pilot inquiry."), false);
