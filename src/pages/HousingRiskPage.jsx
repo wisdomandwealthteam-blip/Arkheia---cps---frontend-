@@ -2,7 +2,7 @@
 import { useState } from "react";
 import FormField from "../components/FormField";
 import ResultPanel from "../components/ResultPanel";
-import { api } from "../utils/apiClient";
+import { api, redactHousing } from "../utils/apiClient";
 import { useApiCall } from "../hooks/useApiCall";
 
 const initialState = {
@@ -25,7 +25,7 @@ export default function HousingRiskPage({ apiKey, onResult }) {
     e.preventDefault();
     try {
       const result = await run(form);
-      if (result) onResult?.({ type: "housing", input: form, output: result });
+      if (result) onResult?.({ type: "housing", input: redactHousing(form), output: result });
     } catch {
       // error state already captured
     }
@@ -41,6 +41,7 @@ export default function HousingRiskPage({ apiKey, onResult }) {
           type="text"
           value={form.address}
           onChange={set("address")}
+          hint="It stays in your browser: it is not sent and does not affect the score."
         />
         <FormField
           label="Home value (USD)"
