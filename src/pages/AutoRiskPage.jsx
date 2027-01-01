@@ -2,7 +2,7 @@
 import { useState } from "react";
 import FormField from "../components/FormField";
 import ResultPanel from "../components/ResultPanel";
-import { api } from "../utils/apiClient";
+import { api, redactAuto } from "../utils/apiClient";
 import { useApiCall } from "../hooks/useApiCall";
 
 const initialState = {
@@ -25,7 +25,7 @@ export default function AutoRiskPage({ apiKey, onResult }) {
     e.preventDefault();
     try {
       const result = await run(form);
-      if (result) onResult?.({ type: "auto", input: form, output: result });
+      if (result) onResult?.({ type: "auto", input: redactAuto(form), output: result });
     } catch {
       // error state already captured by useApiCall
     }
@@ -41,7 +41,7 @@ export default function AutoRiskPage({ apiKey, onResult }) {
           type="text"
           value={form.vin}
           onChange={set("vin")}
-          hint="Vehicle identification number"
+          hint="Vehicle identification number. It stays in your browser: it is not sent and does not affect the score."
         />
         <FormField
           label="Driver age"

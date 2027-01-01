@@ -74,6 +74,12 @@ export default function App() {
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
+  // The browser looks for the fragment before React has rendered the page, so
+  // repeat that jump once on first load (for example /proof#grid-harness).
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id) window.document?.getElementById(id)?.scrollIntoView();
+  }, []);
   function navigateTab(nextTab) {
     if (["clearcheck", "clearcheck-product"].includes(nextTab) && !["clearcheck", "clearcheck-product"].includes(tab)) setClearCheckId(null);
     setMenuOpen(false);

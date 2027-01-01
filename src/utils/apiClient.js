@@ -17,11 +17,16 @@ function risk(data) {
   }
   return data;
 }
+// The API requires a non-empty vin/address but scores neither, so the typed value
+// is replaced here and never leaves the browser.
+const REDACTED = "REDACTED";
+export const redactAuto = (contract) => ({ ...contract, vin: REDACTED });
+export const redactHousing = (contract) => ({ ...contract, address: REDACTED });
 const checkoutResponse = (data) => ({ checkout_url: stripeRedirect(data) });
 export const api = {
   health: verifyBackendContract,
-  evaluateAuto: (contract, apiKey) => request("/risk/auto", { method: "POST", body: contract, apiKey, validate: risk }),
-  evaluateHousing: (contract, apiKey) => request("/risk/housing", { method: "POST", body: contract, apiKey, validate: risk }),
+  evaluateAuto: (contract, apiKey) => request("/risk/auto", { method: "POST", body: redactAuto(contract), apiKey, validate: risk }),
+  evaluateHousing: (contract, apiKey) => request("/risk/housing", { method: "POST", body: redactHousing(contract), apiKey, validate: risk }),
   evaluateAggregate: (payload, apiKey) => request("/risk/aggregate", { method: "POST", body: payload, apiKey }),
   clearCheckPreview: (payload, options = {}) => ownerRequest("/api/clearcheck/preview", { ...options, method: "POST", body: payload, validate: validatePreview }, true),
   clearCheckReport: (checkId, options = {}) => ownerRequest(checkPath(checkId), { ...options, validate: (data) => validateReport(data, checkId) }),
