@@ -18,6 +18,11 @@ export function ProofPage() {
         <a className={ACTION} href="/#payment-demo">Try the payment demo and download sample proof</a>
       </section>
 
+      <section id="grid-harness" aria-labelledby="grid-harness-heading" className={`${PANEL} scroll-mt-8`}>
+        <h2 id="grid-harness-heading" className="text-xl font-semibold text-ink">ARKHEIA Grid Harness (v1.0) verification milestone</h2>
+        <p className="text-sm leading-relaxed text-ink/70">Merged to <code>univ_engine</code> main at <code>7e5e084</code>, with Rust CI passing on 1.85.0 and stable. The milestone includes seven adversarial red-team scenario proofs and in-memory proof validation.</p>
+      </section>
+
       <section className={PANEL} aria-labelledby="ip-boundaries-heading">
         <h2 id="ip-boundaries-heading" className="text-xl font-semibold">Simulation and technical evidence are different</h2>
         <dl className="space-y-5 text-sm leading-relaxed text-ink/70">
