@@ -64,13 +64,14 @@ test("public resource tab clicks and back/forward restore exact routes without g
 test("docs, proof, pilots and industry pages have substantive distinct content and real actions", () => {
   for (const [Component, props, heading, expected] of [
     [DocsPage, {}, paths["/docs"][2], ["POST /api/clearcheck/session", "GET /api/clearcheck/orders", "Authorization Bearer", "15 seconds", "Production mandate requests"]],
-    [ProofPage, {}, paths["/proof"][2], ["independent verification", "does not independently", "ClearCheck evidence is different"]],
+    [ProofPage, {}, paths["/proof"][2], ["independent verification", "does not independently", "ClearCheck evidence is different", "univ_engine", "7e5e084", "Rust CI passing on 1.85.0 and stable", "seven adversarial red-team scenario proofs", "in-memory proof validation"]],
     [PilotsPage, {}, paths["/pilots"][2], ["30-day design-pilot plan", "scope sign-off", "Send pilot inquiry"]],
     [IndustryPage, { industry: "ai-governance" }, paths["/industries/ai-governance"][2], ["two-layer governance", "PASS means", "Open GovernanceCheck"]],
     [IndustryPage, { industry: "devops" }, paths["/industries/devops"][2], ["bounded deployment workflow", "wrong environment", "Try mandate scenarios"]],
   ]) {
     const page = componentHarness(Component, props); const content = expand(page.render());
     assert.ok(walk(content, (node) => node.type === "h1" && text(node) === heading));
+    if (Component === ProofPage) assert.ok(walk(content, (node) => node.props.id === "grid-harness"));
     for (const phrase of expected) assert.ok(text(content).includes(phrase), phrase);
     assert.equal(text(content).includes("Catch Inconsistent Account Dates, Balances"), false);
     assert.ok(walk(content, (node) => node.type === "a" && typeof node.props.href === "string")); page.unmount();

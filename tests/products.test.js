@@ -93,7 +93,7 @@ test("directory leads with ARKHEIA 7, then names all tools and links to their in
   assert.deepEqual(cards.map((card) => walk(card, (node) => node.type === "a").props.href), [
     "/products/clearcheck", "/products/musicguard", "/products/edgeverify", "/sandbox",
     "/settlement", "/governance", "/custody",
-    "https://github.com/wisdomandwealthteam-blip/ARKHEIA--CPS--/blob/main/VERSION.md", "/auto", "/housing",
+    "/proof#grid-harness", "/auto", "/housing",
   ]);
   assert.match(text(cards[1]), /technical name: ProvenanceCheck/);
   for (const card of cards.slice(3, 7)) assert.match(text(card), /(?:[Dd]emo|[Tt]echnical) \/ reference/);
@@ -101,8 +101,8 @@ test("directory leads with ARKHEIA 7, then names all tools and links to their in
   assert.equal(text(walk(harnessCard, (node) => node.type === "p")), "TECHNICAL / REFERENCE");
   assert.ok(text(harnessCard).includes("Hardened checkpoint verification with authenticated audit checkpoints, signature-to-lineage binding, monotonic lease/replay guards, and seven adversarial red-team scenario proofs. Merged to univ_engine main (7e5e084) with passing Rust CI on 1.85.0 and stable. (In-memory proof validation.)"));
   const milestone = link(harnessCard, "View verification milestone");
-  assert.equal(milestone.props.target, "_blank");
-  assert.equal(milestone.props.rel, "noopener noreferrer");
+  assert.equal(milestone.props.target, undefined);
+  assert.equal(milestone.props.rel, undefined);
   for (const card of cards.slice(8)) assert.match(text(card), /Illustrative evaluator/);
   assert.match(text(section(tree, "ARKHEIA 7™")), /not a ready-made guarantee across all systems/);
 });
