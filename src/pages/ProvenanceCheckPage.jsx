@@ -351,7 +351,7 @@ function VerificationOutcome({ receipt, input, full = false }) {
   return (
     <section data-testid="verification-outcome" role="status" aria-live="polite"
       aria-labelledby="provenance-outcome-heading"
-      className={`space-y-5 rounded-lg border-2 bg-ink p-6 text-white shadow-lg ${hold ? "border-amber-400" : "border-emerald-400"}`}>
+      className={`space-y-5 rounded-lg border-2 bg-ink p-6 text-paper shadow-lg ${hold ? "border-amber-400" : "border-emerald-400"}`}>
       <h2 id="provenance-outcome-heading" className="font-display text-sm font-bold uppercase tracking-[0.2em]">VERIFICATION OUTCOME</h2>
       <p className={`inline-flex rounded-lg px-4 py-3 font-display text-3xl font-bold sm:text-4xl ${hold ? "bg-amber-400 text-amber-950" : "bg-emerald-400 text-emerald-950"}`}>Status: {receipt.gate}</p>
       <ul className="space-y-3 text-base font-medium leading-relaxed">
