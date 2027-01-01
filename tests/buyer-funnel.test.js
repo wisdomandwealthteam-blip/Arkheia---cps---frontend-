@@ -393,3 +393,17 @@ test("delegated internal links leave fragments, standalone pages, downloads and 
   assert.equal(window.history.length, 1);
   app.unmount();
 });
+
+test("a direct link to a page section scrolls there once the page has rendered", () => {
+  const scrolled = [];
+  const open = (path) => {
+    globalThis.window = mockBrowser(path);
+    window.document = { getElementById: (id) => id === "grid-harness" ? { scrollIntoView: () => scrolled.push(id) } : null };
+    const app = componentHarness(App);
+    app.render(); app.render(); app.unmount();
+  };
+  open("/proof#grid-harness");
+  assert.deepEqual(scrolled, ["grid-harness"]);
+  open("/proof"); open("/proof#missing");
+  assert.deepEqual(scrolled, ["grid-harness"]);
+});
