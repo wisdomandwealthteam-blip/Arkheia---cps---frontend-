@@ -250,10 +250,10 @@ export default function EdgeWasmPanel() {
               {receiptLog.length === 0 ? (
                 <p className="py-16 text-center text-xs text-slate-400">Run a preset or manual check to begin the receipt chain.</p>
               ) : receiptLog.map((entry, index) => (
-                <div key={`${entry.current_digest}-${index}`} className="mb-3 border-b border-paper/10 pb-3 last:border-0">
-                  <p className="text-[10px] uppercase tracking-wider text-paper/50">{entry.preset} · step {entry.step}</p>
-                  <p className="mt-2 break-all font-mono text-[10px] text-paper/70"><span className="text-risk-low">prev_digest</span> {entry.prev_digest}</p>
-                  <p className="mt-1 break-all font-mono text-[10px] text-paper"><span className="text-risk-high">→</span> <span className="text-paper/70">current_digest</span> {entry.current_digest}</p>
+                <div key={`${entry.current_digest}-${index}`} className="mb-3 border-b border-ink/10 pb-3 last:border-0">
+                  <p className="text-[10px] uppercase tracking-wider text-ink/50">{entry.preset} · step {entry.step}</p>
+                  <p className="mt-2 break-all font-mono text-[10px] text-ink/70"><span className="text-risk-low">prev_digest</span> {entry.prev_digest}</p>
+                  <p className="mt-1 break-all font-mono text-[10px] text-ink"><span className="text-risk-high">→</span> <span className="text-ink/70">current_digest</span> {entry.current_digest}</p>
                 </div>
               ))}
             </div>

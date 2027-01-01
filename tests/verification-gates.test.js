@@ -1027,7 +1027,7 @@ for (const decision of ["PASS", "HOLD"]) {
         assert.equal(card.props.role, "status");
         assert.equal(card.props["aria-live"], "polite");
         assert.match(card.props.className, /bg-ink/);
-        assert.match(card.props.className, /text-white/);
+        assert.match(card.props.className, /text-paper/);
         assert.match(card.props.className, decision === "HOLD" ? /border-amber-400/ : /border-emerald-400/);
         assert.equal(text(walk(card, (node) => node.type === "h2")), "VERIFICATION OUTCOME");
         const status = walk(card, (node) => node.type === "p" && text(node) === `Status: ${decision}`);
